@@ -24,6 +24,7 @@ The audit uses synthetic data and a blocking stub. A true value for `restart_rea
 
 | Area | Evidence |
 |---|---|
+| Python dependencies | [Configuration, validation, testing and planned HTTP integration](requirements.txt) |
 | Policy decisions and execution | [Gate](core/policy.py), [executor](core/executor.py), [tools](registries/tools/tools.yaml) |
 | Registry validation | [Loader](core/registry.py), [owner](registries/owners/mosisa.yaml), [rules](registries/rules/rules.yaml), [agent definitions](registries/agents/) |
 | Offers pending owner confirmation | [Delivery harness](registries/products/delivery-harness.yaml), [routing audit](registries/products/routing-audit.yaml) |
@@ -37,4 +38,7 @@ The offline checker validates the saved record and world structure. Admission ha
 
 A shared executor gives each role one place to enforce permissions and record actions. Retries create a second decision point. When a receipt is missing, recheck consent, kill state and the approved payload before retrying. When a receipt exists, reconcile it without repeating the effect. The [audit probe](docs/review/review_safety.py) shows why passing the existing crash tests alone is insufficient.
 
-This repository builds on Mosisa Olana's supplied Week 3 handoff. AI assistance contributed to scenario authoring, review, repository preparation and documentation. The [dependencies](requirements.txt) support Python configuration, validation, testing and planned HTTP integration. See [prior work and Factory v1](docs/review/prior-work.md) for the source evidence and integration gaps. AI assistance also contributed the local safety fixes and regression tests.
+## Contributors
+
+- **[Mosisa Olana](https://github.com/mosisaolana)** — Project owner and lead developer. Built the [Week 1 routing plugin and Week 2 delivery harness](docs/review/prior-work.md), supplied the Week 3 implementation and ran the [test suite](tests/) on Windows.
+- **ChatGPT (OpenAI)** — AI assistant. Helped author and check [Sim Hours scenarios](docs/review/project-status.json), reviewed the [safety failures](CLAIMS.md), and contributed [retry safeguards](core/executor.py), [approval checks](core/approvals.py), [regression tests](tests/test_policy_recovery.py) and documentation.
