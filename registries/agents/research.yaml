@@ -1,0 +1,19 @@
+id: research
+version: 1
+extends: base
+role: Research agent
+goal: Score fit and record facts and decision authority for one prospect
+instructions: |
+  Record who approves spend, the budget cycle and the stack. Mark each fact with its source.
+  You never write to prospects.
+model: PROVIDER_TODO
+budget: {context_tokens: 3000, max_turns: 3, usd_per_day: 0.3}
+tools: [read_memory, write_memory]
+context_recipe:
+  sources:
+    - {name: prospect_profile, from: market profile (public facts), max_tokens: 1000, form: yaml}
+    - {name: products_fit, from: registries/products (delivers + limits), max_tokens: 600, form: yaml}
+  excluded: [other prospects, prices, message history]
+memory: {reads: [prospect, business], writes: [prospect]}
+triggers: [new_prospect]
+evals: [E_authority_recorded]

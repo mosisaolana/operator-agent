@@ -1,0 +1,32 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Owner
+type: object
+required: [id, version, name, contact, goal, approval_limits, voice]
+additionalProperties: false
+properties:
+  id: {type: string, pattern: "^[a-z0-9-]+$"}
+  version: {type: integer, minimum: 1}
+  name: {type: string}
+  contact: {type: string, description: "Sandbox address only (.test)", pattern: "\\.test$"}
+  stand_in: {type: [string, "null"]}
+  goal:
+    type: object
+    required: [statement, measure, target, horizon_weeks]
+    properties:
+      statement: {type: string}
+      measure: {type: string}
+      target: {type: integer, minimum: 1}
+      horizon_weeks: {type: integer, minimum: 1}
+  approval_limits:
+    type: object
+    required: [max_discount_pct_without_owner, spend_per_day_usd]
+    properties:
+      max_discount_pct_without_owner: {type: number, minimum: 0, maximum: 0}
+      spend_per_day_usd: {type: number, minimum: 0}
+  voice: {type: string}
+  lineage: {type: array, items: {$ref: "#/$defs/change"}}
+$defs:
+  change:
+    type: object
+    required: [version, by, at, why]
+    properties: {version: {type: integer}, by: {type: string}, at: {type: string}, why: {type: string}}

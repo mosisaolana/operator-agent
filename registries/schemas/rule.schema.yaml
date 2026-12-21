@@ -1,0 +1,19 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Rule
+type: object
+required: [number, text, owner, scope, version, enforced_by, source]
+additionalProperties: false
+properties:
+  number: {type: integer, minimum: 1}
+  text: {type: string}
+  owner: {type: string}
+  scope:
+    type: object
+    required: [level]
+    properties:
+      level: {enum: [business, product, agent]}
+      target: {type: [string, "null"]}
+  version: {type: integer, minimum: 1}
+  enforced_by: {type: string, description: "Gate check id or 'owner review'"}
+  source: {enum: [owner, staff, discovered]}
+  effective_from: {type: [string, "null"]}

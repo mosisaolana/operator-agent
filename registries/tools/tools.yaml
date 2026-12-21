@@ -1,0 +1,15 @@
+tools:
+  - {id: read_memory, tier: act, side_effect: false, idempotent: true}
+  - {id: write_memory, tier: act, side_effect: true, idempotent: true}
+  - {id: draft_message, tier: act, side_effect: false, idempotent: true}
+  - {id: send_message, tier: wait_for_approval, side_effect: true, idempotent: false, description: "Until the owner trusts a template"}
+  - {id: send_followup_approved_template, tier: act_and_notify, side_effect: true, idempotent: false}
+  - {id: quote_price, tier: wait_for_approval, side_effect: true, idempotent: false}
+  - {id: offer_discount, tier: wait_for_approval, side_effect: true, idempotent: false}
+  - {id: book_call, tier: act_and_notify, side_effect: true, idempotent: false}
+  - {id: submit_order, tier: wait_for_approval, side_effect: true, idempotent: false}
+  - {id: order_status, tier: act, side_effect: false, idempotent: true}
+  - {id: hand_to_owner, tier: act_and_notify, side_effect: true, idempotent: true}
+  - {id: record_opt_out, tier: act_and_notify, side_effect: true, idempotent: true}
+  - {id: ask_owner_staff, tier: act, side_effect: true, idempotent: true, description: "Discover unwritten owner rules"}
+  - {id: change_registry, tier: never, side_effect: true, idempotent: false, description: "Only the owner edits registries"}

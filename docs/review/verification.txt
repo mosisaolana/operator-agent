@@ -1,0 +1,53 @@
+Operator Agent | 21 December 2026 | Linux | Python 3.12.16 | pytest 9.2.0
+Local sandbox only. Counts below are pytest summaries, not graded runs.
+Each run emitted one AnyIO plugin warning about the deprecated CallSpec2 alias.
+
+Original export
+python -m pytest -q -p no:cacheprovider
+18 passed, 1 warning in 3.95s
+
+Registry updates and prior-work tests
+python -m pytest -q -p no:cacheprovider
+20 passed, 1 warning in 4.29s
+
+Original export plus only the new recovery test file
+python -m pytest -q -p no:cacheprovider --tb=no tests/test_policy_recovery.py
+21 failed, 1 passed, 1 warning in 5.61s
+
+FAILED tests/test_policy_recovery.py::test_approval_cannot_be_reused_for_a_changed_payload[changes0]
+FAILED tests/test_policy_recovery.py::test_approval_cannot_be_reused_for_a_changed_payload[changes1]
+FAILED tests/test_policy_recovery.py::test_approval_cannot_be_reused_for_a_changed_payload[changes2]
+FAILED tests/test_policy_recovery.py::test_approval_cannot_be_reused_for_a_changed_payload[changes3]
+FAILED tests/test_policy_recovery.py::test_approval_cannot_be_reused_for_a_changed_payload[changes4]
+FAILED tests/test_policy_recovery.py::test_approval_cannot_be_reused_for_a_changed_payload[changes5]
+FAILED tests/test_policy_recovery.py::test_approval_cannot_be_reused_for_a_changed_payload[changes6]
+FAILED tests/test_policy_recovery.py::test_approval_cannot_be_reused_for_a_changed_payload[changes7]
+FAILED tests/test_policy_recovery.py::test_approval_cannot_be_reused_for_a_changed_payload[changes8]
+FAILED tests/test_policy_recovery.py::test_only_the_owner_edited_body_can_be_sent
+FAILED tests/test_policy_recovery.py::test_no_outbound_retry_after_permission_changes[kill-send_message]
+FAILED tests/test_policy_recovery.py::test_no_outbound_retry_after_permission_changes[kill-submit_order]
+FAILED tests/test_policy_recovery.py::test_no_outbound_retry_after_permission_changes[opt_out-send_message]
+FAILED tests/test_policy_recovery.py::test_no_outbound_retry_after_permission_changes[opt_out-submit_order]
+FAILED tests/test_policy_recovery.py::test_no_outbound_retry_after_permission_changes[offer-send_message]
+FAILED tests/test_policy_recovery.py::test_no_outbound_retry_after_permission_changes[offer-submit_order]
+FAILED tests/test_policy_recovery.py::test_no_outbound_retry_after_permission_changes[rule-send_message]
+FAILED tests/test_policy_recovery.py::test_no_outbound_retry_after_permission_changes[rule-submit_order]
+FAILED tests/test_policy_recovery.py::test_retry_after_owner_resume_is_gated_and_delivered_once
+FAILED tests/test_policy_recovery.py::test_cannot_replace_an_outstanding_intent_with_another_approved_draft
+FAILED tests/test_policy_recovery.py::test_structured_claim_requires_product_context
+
+Patched copy, same test file
+python -m pytest -q -p no:cacheprovider --tb=no tests/test_policy_recovery.py
+22 passed, 1 warning in 5.64s
+
+Patched copy, full suite
+python -m pytest -q -p no:cacheprovider
+42 passed, 1 warning in 9.74s
+
+Probe command
+python -m docs.review.review_safety
+Before and after outputs are review_safety.json and review_safety_after.json.
+
+Sim Hours project_status read on 21 December 2026
+World hash, scenario hashes and outcomes, deadline and eligibility match project-status.json.
+Submissions recorded at the time of this read: 0

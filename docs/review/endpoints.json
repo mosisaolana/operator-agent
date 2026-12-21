@@ -1,0 +1,52 @@
+{
+  "contracts": [
+    {
+      "id": "agent-invoke",
+      "version": "1.0.0",
+      "transport": "https-json",
+      "tools": [
+        "invoke"
+      ]
+    },
+    {
+      "id": "contract-check",
+      "version": "1.0.0",
+      "transport": "mcp-streamable-http",
+      "tools": [
+        "describe",
+        "start",
+        "echo",
+        "change"
+      ]
+    },
+    {
+      "id": "factory",
+      "version": "1.0.0",
+      "transport": "mcp-streamable-http",
+      "tools": [
+        "describe",
+        "submit_order",
+        "order_status",
+        "deliver"
+      ]
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "halden-harness",
+      "status": "disabled",
+      "contract": {
+        "id": "factory",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "name": "halden-relay",
+      "status": "active",
+      "contract": {
+        "id": "factory",
+        "version": "1.0.0"
+      }
+    }
+  ]
+}

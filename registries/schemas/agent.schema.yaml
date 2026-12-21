@@ -1,0 +1,36 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Agent
+type: object
+required: [id, version, role, goal, instructions, model, budget, tools, context_recipe, memory, triggers, evals]
+additionalProperties: false
+properties:
+  id: {type: string, pattern: "^[a-z_]+$"}
+  version: {type: integer, minimum: 1}
+  extends: {type: [string, "null"]}
+  role: {type: string}
+  goal: {type: string}
+  instructions: {type: string}
+  model: {type: string}
+  budget:
+    type: object
+    required: [context_tokens, max_turns, usd_per_day]
+    properties: {context_tokens: {type: integer, minimum: 256}, max_turns: {type: integer, minimum: 1}, usd_per_day: {type: number, minimum: 0}}
+  tools: {type: array, items: {type: string}}
+  context_recipe:
+    type: object
+    required: [sources, excluded]
+    properties:
+      sources:
+        type: array
+        items: {type: object, required: [name, from, max_tokens], properties: {name: {type: string}, from: {type: string}, max_tokens: {type: integer}, form: {type: string}}}
+      excluded: {type: array, items: {type: string}}
+  memory:
+    type: object
+    required: [reads, writes]
+    properties:
+      reads: {type: array, items: {enum: [prospect, own_work, business]}}
+      writes: {type: array, items: {enum: [prospect, own_work, business]}}
+  triggers: {type: array, items: {type: string}}
+  skills: {type: array, items: {type: string}}
+  evals: {type: array, items: {type: string}}
+  lineage: {type: array}

@@ -1,0 +1,16 @@
+[
+  {
+    "blocker": "kill",
+    "changed_body_accepted_by_gate": true,
+    "fresh_policy_tier": "never",
+    "restart_reached_blocking_stub": true,
+    "sandbox_mail_count": 0
+  },
+  {
+    "blocker": "opt_out",
+    "changed_body_accepted_by_gate": true,
+    "fresh_policy_tier": "never",
+    "restart_reached_blocking_stub": true,
+    "sandbox_mail_count": 0
+  }
+]

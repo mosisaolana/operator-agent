@@ -1,0 +1,43 @@
+id: delivery-harness
+version: 2
+status: live
+owner: mosisa
+name: Delivery harness as a service
+delivers:
+  outcome: A scoped change order with a release decision and status report
+  for_whom: Small software teams (5-30 engineers) with a backlog of well-specified changes
+  fit_signals: [backlog of small well-specified tickets, existing test suite, a stack in the evidence list]
+offer:
+  unit: accepted change
+  price_usd: 450            # PLACEHOLDER: owner to confirm
+  pilot: {units: 5, price_usd: 2000}   # PLACEHOLDER
+  approved_discounts_pct: []
+  owner_confirmed: false
+evidence:
+  - claim_id: H1
+    claim: "The Week 2 release log records a Halden Trail change order as version v2."
+    file: "https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/RELEASES.md#L7-L9"
+    measured_at: null
+    verified: true
+  - claim_id: H2
+    claim: "The release policy for generated apps can record known failures or quarantine selected rules."
+    file: "https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/src/harness/gate.py#L110-L134"
+    measured_at: null
+    verified: true
+  - claim_id: H4
+    claim: "The Week 2 Factory server exposes submit_order and order_status for asynchronous orders."
+    file: "https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/src/harness/server.py#L284-L296"
+    measured_at: null
+    verified: true
+limits:
+  - A release decision does not guarantee every check passed.
+  - No evidence for mobile (iOS/Android) stacks
+  - Does not run inside a customer's private network
+  - Does not replace human code review on the customer side
+delivery_channel: {kind: factory_contract_v1, submit_tool: submit_order, status_tool: order_status}
+capacity: {pilots_at_once: 1, lead_time_days: 3}
+objections:
+  - {objection: "Who reviews the code?", answer: "The release policy allows documented exceptions. We can agree on the required review before a pilot.", evidence_claim_ids: [H2]}
+lineage:
+  - {version: 1, by: builder, at: "2026-12-21", why: initial entry}
+  - {version: 2, by: builder, at: "2026-12-21", why: "Narrow H1 and H2 to source-backed statements, retire unsupported H3 and link Factory v1."}

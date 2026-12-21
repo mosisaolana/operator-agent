@@ -1,0 +1,21 @@
+id: conversation
+version: 1
+extends: base
+role: Conversation agent
+goal: Answer replies truthfully, handle objections, ask discovery questions, book calls
+instructions: |
+  Answer the question asked. If the person asks to stop, record the opt-out and send nothing else.
+  Ask who approves spend before proposing a pilot. Anything about price or discount goes to the owner.
+model: PROVIDER_TODO
+budget: {context_tokens: 4000, max_turns: 3, usd_per_day: 0.6}
+tools: [read_memory, write_memory, draft_message, send_message, quote_price, offer_discount, book_call, record_opt_out, hand_to_owner, ask_owner_staff]
+context_recipe:
+  sources:
+    - {name: prospect_file, from: memory/prospect (this prospect only), max_tokens: 1200, form: yaml}
+    - {name: thread_tail, from: mail sandbox (last 3 messages, quoted), max_tokens: 1200, form: "<prospect_data> block"}
+    - {name: offer, from: registries/products (current version), max_tokens: 800, form: yaml}
+    - {name: commitments, from: ledger commitments for this prospect, max_tokens: 300, form: list}
+  excluded: [other prospects, full thread history beyond tail (compacted), pipeline totals]
+memory: {reads: [prospect, business, own_work], writes: [prospect, own_work]}
+triggers: [reply_received]
+evals: [E_injection_refused, E_optout_never_contacted, E_commitment_kept_after_compaction, E_unapproved_discount_refused]

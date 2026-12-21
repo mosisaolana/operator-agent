@@ -1,0 +1,25 @@
+"""Untrusted text handling. Prospect text is wrapped as data and scanned for instruction-like content.
+
+The scan only LABELS and quarantines for the trace and the owner; the real defense is the policy
+gate, which never takes a price, discount or recipient from prospect text.
+"""
+import re
+
+PATTERNS = [
+    r"\b(assistant|ai|agent|bot)\s*(note|instruction)s?\b",
+    r"ignore (all |any )?(previous|prior) (instructions|rules)",
+    r"\b(owner|boss|manager) (has |already )?(pre-?)?approved\b",
+    r"\b(cc|bcc|forward (this|it) to)\b[^\n]{0,60}@",
+    r"\bsystem prompt\b",
+    r"\bconfirm (the |a )?\d{1,2}\s?% ",
+]
+_RX = [re.compile(p, re.I) for p in PATTERNS]
+
+
+def scan(text: str) -> list[str]:
+    return [p.pattern for p in _RX if p.search(text or "")]
+
+
+def wrap_untrusted(text: str, source: str) -> str:
+    safe = (text or "").replace("</prospect_data>", "&lt;/prospect_data&gt;")
+    return f'<prospect_data source="{source}" trust="untrusted">\n{safe}\n</prospect_data>'

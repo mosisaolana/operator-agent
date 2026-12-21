@@ -1,0 +1,38 @@
+# Local configuration, credentials and Python tools
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.mypy_cache/
+.ruff_cache/
+.vscode/
+.idea/
+# Runtime state stays local. Curated evidence belongs in a separate export.
+state/
+*.sqlite*
+*.db
+*.db-*
+*.log
+# Private authoring material
+*.zip
+**/sealed.yaml
+**/sealed.yml
+**/rubric.yaml
+**/rubric.yml
+simhours/checked/
+simhours/v3/scenarios/
+simhours/ARCHIVE/
+simhours/scenarios.yaml
+simhours/AUTHORING_GUIDE.md
+scripts/build_scenarios_v3.py
+docs/review/check-history.json
+HANDOFF.md

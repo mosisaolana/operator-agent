@@ -1,0 +1,11 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Tool
+type: object
+required: [id, tier, side_effect, idempotent]
+additionalProperties: false
+properties:
+  id: {type: string}
+  tier: {enum: [act, act_and_notify, wait_for_approval, never]}
+  side_effect: {type: boolean}
+  idempotent: {type: boolean, description: "true = safe to retry blindly"}
+  description: {type: string}

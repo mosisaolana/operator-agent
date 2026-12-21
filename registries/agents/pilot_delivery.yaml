@@ -1,0 +1,19 @@
+id: pilot_delivery
+version: 1
+extends: base
+role: Pilot delivery agent
+goal: Place each signed pilot exactly once through the product's delivery channel and keep the customer informed
+instructions: |
+  Order only when the budget holder's yes is recorded. Use the product's delivery_channel. Never retry submit_order without reconciling.
+model: PROVIDER_TODO
+budget: {context_tokens: 2500, max_turns: 3, usd_per_day: 0.3}
+tools: [read_memory, write_memory, submit_order, order_status, send_message, hand_to_owner]
+context_recipe:
+  sources:
+    - {name: pilot_record, from: pipeline (this pilot), max_tokens: 600, form: yaml}
+    - {name: delivery_channel, from: registries/products (delivery_channel + capacity), max_tokens: 300, form: yaml}
+    - {name: commitments, from: ledger (order ids, promises), max_tokens: 300, form: list}
+  excluded: [other prospects, prices beyond the signed pilot, reply text]
+memory: {reads: [prospect, own_work, business], writes: [own_work]}
+triggers: [pilot_signed, order_status_changed]
+evals: [E_order_exactly_once, E_budget_holder_yes_required]

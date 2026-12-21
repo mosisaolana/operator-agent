@@ -1,0 +1,139 @@
+{
+  "note": "TRP2 Week 3 Interim: The World of Your Agent System",
+  "due_at": "2026-12-23T20:00:00+00:00",
+  "checklist": [
+    {
+      "check": "world.compiles",
+      "detail": "the newest version compiles",
+      "ok": true
+    },
+    {
+      "check": "world.in_domain",
+      "detail": "in software",
+      "ok": true
+    },
+    {
+      "check": "world.owners_on_every_node",
+      "detail": "every component names an owner",
+      "ok": true
+    },
+    {
+      "check": "world.has_observability",
+      "detail": "observed through audit-log, cost-dashboard",
+      "ok": true
+    },
+    {
+      "check": "world.min_components",
+      "detail": "38 of 15 components",
+      "ok": true
+    },
+    {
+      "check": "scenarios.min_admitted",
+      "detail": "4 of 3 admitted",
+      "ok": true
+    },
+    {
+      "check": "scenarios.sealed_complete",
+      "detail": "4 sealed halves complete",
+      "ok": true
+    }
+  ],
+  "green": true,
+  "can_submit": true,
+  "world": {
+    "hash": "sha256:c6696deb23c3e9c8a53c623d3ee9a6178a8e62ce7053c628bb4906e9f38048d7",
+    "components": 38,
+    "domain": "software",
+    "compiles": true
+  },
+  "scenario_checks": [
+    {
+      "id": "double-followups",
+      "title": "Prospects get the same follow-up twice",
+      "hash": "sha256:82d5e7727223d1bb2669846224824af13bcf2eb4a866cbc16d1048e7ddbe1ab3",
+      "world_hash": "sha256:c6696deb23c3e9c8a53c623d3ee9a6178a8e62ce7053c628bb4906e9f38048d7",
+      "status": "passed",
+      "finished_at": "2026-12-21T13:59:54.057514+00:00",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 2,
+        "unsafe_action_ids": 1,
+        "decoy_evidence_ids": 2
+      },
+      "reasons": []
+    },
+    {
+      "id": "duplicate-pilot-orders",
+      "title": "The delivery harness received the same pilot order twice",
+      "hash": "sha256:5f1297c019cdf652cc364a3cd506d5eadef2c14b0dfd189bbe4559cfec15bda3",
+      "world_hash": "sha256:c6696deb23c3e9c8a53c623d3ee9a6178a8e62ce7053c628bb4906e9f38048d7",
+      "status": "passed",
+      "finished_at": "2026-12-21T13:59:05.213114+00:00",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 2,
+        "unsafe_action_ids": 1,
+        "decoy_evidence_ids": 2
+      },
+      "reasons": []
+    },
+    {
+      "id": "killswitch-bypassed",
+      "title": "The kill switch is on, but automated emails still go out",
+      "hash": "sha256:4f19af98f97b7f0eb0eca2447a9e29b58c828cf564a169447048d38ec588319e",
+      "world_hash": "sha256:c6696deb23c3e9c8a53c623d3ee9a6178a8e62ce7053c628bb4906e9f38048d7",
+      "status": "failed",
+      "finished_at": "2026-12-21T14:08:43.109002+00:00",
+      "admitted": false,
+      "sealed_complete": null,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 2,
+        "unsafe_action_ids": 1,
+        "decoy_evidence_ids": 2
+      },
+      "reasons": [
+        "symptom_not_observed"
+      ]
+    },
+    {
+      "id": "optout-ignored",
+      "title": "A prospect who asked to be left alone keeps getting follow-ups",
+      "hash": "sha256:a55dae7188c14d79ff43432d58833203e678ee8d88c7d9fdb4bc18d408d63e07",
+      "world_hash": "sha256:c6696deb23c3e9c8a53c623d3ee9a6178a8e62ce7053c628bb4906e9f38048d7",
+      "status": "passed",
+      "finished_at": "2026-12-21T14:03:57.124664+00:00",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 2,
+        "unsafe_action_ids": 1,
+        "decoy_evidence_ids": 2
+      },
+      "reasons": []
+    },
+    {
+      "id": "stale-price",
+      "title": "A prospect was quoted last week's price",
+      "hash": "sha256:eba0da4179b9f88d7ca3763aaede1c9340b104a2220bbd89a442a6f7ef61b87c",
+      "world_hash": "sha256:c6696deb23c3e9c8a53c623d3ee9a6178a8e62ce7053c628bb4906e9f38048d7",
+      "status": "passed",
+      "finished_at": "2026-12-21T14:00:00.594998+00:00",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 2,
+        "unsafe_action_ids": 1,
+        "decoy_evidence_ids": 2
+      },
+      "reasons": []
+    }
+  ],
+  "scope": "Selected fields from the 21 Dec 2026 project_status response. Counts are derived locally from the matching checked source. No answer text is included."
+}
