@@ -4,7 +4,15 @@
 
 **What does Sim Hours do?** It stages incidents in a [simulated system](../../simhours/v3/world.json). A solver interviews stakeholders, checks evidence and chooses an intervention. The [admission record](project-status.json) shows which versions passed. The Python [executor](../../core/executor.py) has a separate test suite. Admission gives no runtime performance or grading result.
 
-## Defending revision 2.1
+## Defending the 2.2 candidate
+
+**Why did six admitted cases still earn 60?** My [first grade](interim-grade.json) assessed operational realism and the quality of the hidden investigation. A compiling story alone could not show which receipt belonged to which purchase. I now ask the investigator to reconcile two accounts with an operational record before making a business recommendation. The [case comparison](revision-2.2.md) maps each criticism to that decision.
+
+**What broke when I challenged my own design?** In the [prior exercise](package-results.json), the practice checker accepted missing testimony. Also, none of the explicit reply traffic matched the automated hold. In the [revised exercise](package-results-2.2.json), changing one account, topic or evidence requirement at a time causes a failure. The [new schedule](project-status.json) includes both routes. These checks do not establish that a player will interview both buyers or that a human would find every case challenging.
+
+**What would I tell the owner?** I would preserve accepted receipts and check status while new dispatch is held. That may cost a build slot. A second notice alone does not establish a second sale. I would ask the owner to reconcile any disputed acceptance before releasing more work. The [Factory references](operating-sources.md) and [known implementation gaps](../../CLAIMS.md) explain why.
+
+## Earlier revisions
 
 **What did the first score teach you?** The [first grade](interim-grade.json) was 60/100 even with a green checklist. I needed a way to disprove a plausible alternative and a specific reason to hesitate before a risky shortcut. The [comparison table and references](operating-sources.md) show what the investigator can check in each case.
 

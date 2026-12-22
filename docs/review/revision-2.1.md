@@ -1,6 +1,6 @@
 # Revision 2.1 · How to review the six incidents
 
-[Attempt one](interim-grade.json) earned 60/100. [Version 2.0](revision-2.0.json) added concrete exhibits, sources and interview paths. Review then showed that every reference investigator read every diagnostic record before the first buyer question. [Version 2.1](project-status.json) changes the order of investigation and the scoring of protective actions. Only the first version was submitted.
+[Attempt one](interim-grade.json) earned 60/100. [Version 2.0](revision-2.0.json) added concrete exhibits, sources and interview paths. Review then showed that every reference investigator read every diagnostic record before the first buyer question. [Version 2.1](revision-2.1.json) changes the order of investigation and the scoring of protective actions. Only the first version was submitted.
 
 ## What you should challenge
 
@@ -15,7 +15,7 @@
 
 ## What the private reference paths do
 
-The following counts are derived from the [current record](project-status.json). The early fraction is the number of distinct diagnostic records read before buyer questioning divided by the total diagnostic citations. It measures ordering only.
+The following counts are derived from the [2.1 record](revision-2.1.json). The early fraction is the number of distinct diagnostic records read before buyer questioning divided by the total diagnostic citations. It measures ordering only.
 
 | Incident | Early records | Buyer interviews requiring evidence | Containment checks | Later observation cited |
 |---|---:|---:|---:|---|
@@ -41,4 +41,4 @@ From the project root with the dependencies in the [README](../../README.md) ins
 
 The last command exits 1 while the [open defects](../../CLAIMS.md) remain. Compare the [recorded run](revision-2.1-tests.txt). The [outcome tests](../../tests/test_incident_outcomes.py) call the policy-gated executor with synthetic data. [Snapshot tests](../../tests/test_revision_two.py) validate published counts, not private case contents.
 
-The private backup includes the exact versions, an offline exercise and its checker. The [paired-test results](decision-checks.json) count withheld testimony, changed testimony and premature access controls. Neither a platform practice run nor a grading result is inferred. For interview practice, name a fact that would reverse your business decision and a separate record that would still justify containment.
+The private backup includes the exact versions, an offline exercise and its checker. The [paired-test results](decision-checks-2.1.json) count withheld testimony, changed testimony and premature access controls. Neither a platform practice run nor a grading result is inferred. For interview practice, name a fact that would reverse your business decision and a separate record that would still justify containment.

@@ -38,6 +38,12 @@ The documentation describes possible failure modes. The Week 2 links point to th
 17. [Week 3 consent store](https://github.com/mosisaolana/operator-agent/blob/da8cc81254d46b67abb3d1e7336aedb230ac909b/core/memory.py) — The local suppression record is separate from the replaceable prospect file.
 18. [Week 3 approval checks](https://github.com/mosisaolana/operator-agent/blob/da8cc81254d46b67abb3d1e7336aedb230ac909b/core/approvals.py) — The approval covers content and its owner edit, with a registry snapshot.
 19. [Week 3 offer change test](https://github.com/mosisaolana/operator-agent/blob/da8cc81254d46b67abb3d1e7336aedb230ac909b/tests/test_core.py#L144-L162) — The test reloads an edited registry and checks a formerly approved quotation.
+20. [Retry after a send](https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L49-L58) — Week 3 sandbox outcome test.
+21. [One pilot scope and polling](https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L61-L78) — Week 3 sandbox outcome test.
+22. [Both dispatch paths under a stop](https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L81-L92) — Week 3 sandbox outcome test.
+23. [Preapproved mail and opt-out](https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L95-L108) — Week 3 sandbox outcome test.
+24. [New recipient and prior approval](https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L111-L123) — Week 3 sandbox outcome test.
+25. [Registry change and fresh quote](https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L126) — Week 3 sandbox outcome test.
 
 ## Exhibits by case
 
@@ -45,12 +51,12 @@ The numbers below refer to the source index. The [world description](../../simho
 
 | Case | Handbook references |
 |---|---|
-| Ledgerline receives two copies before a discovery call | 1, 2, 14 |
-| Two Factory references before the build slot closes | 3, 11, 12, 13 |
-| A hold is active and Tallyhop still sees a Factory receipt | 4, 6, 11, 12, 14 |
-| Contact after a stop during an address migration | 2, 5, 6, 17 |
-| A forwarded billing request appears approved | 7, 8, 18 |
-| A customer asks to lock yesterday’s pilot terms | 6, 9, 15, 19 |
+| Ledgerline receives two copies before a discovery call | 1, 2, 14, 20 |
+| Two Factory references before the build slot closes | 3, 11, 12, 13, 21 |
+| A hold is active and Tallyhop still sees a Factory receipt | 4, 6, 11, 12, 14, 22 |
+| Contact after a stop during an address migration | 2, 5, 6, 17, 23 |
+| A forwarded billing request appears approved | 7, 8, 18, 24 |
+| A customer asks to lock yesterday’s pilot terms | 6, 9, 15, 19, 25 |
 
 ## What changed after feedback
 

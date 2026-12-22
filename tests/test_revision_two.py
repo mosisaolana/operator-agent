@@ -60,13 +60,13 @@ def test_recovery_dry_runs_cover_each_admitted_case_once():
 
 
 def test_revised_paths_separate_buyer_discovery_containment_and_repair():
-    prior = record("revision-2.0.json")
+    prior = record("revision-2.1.json")
     current = record("project-status.json")
     assert prior["world"]["hash"] == current["world"]["hash"]
     old = {item["id"]: item["hash"] for item in prior["scenario_checks"]}
     assert set(old) == {item["id"] for item in current["scenario_checks"]}
     for item in current["scenario_checks"]:
-        assert item["hash"] != old[item["id"]] and item["version"].startswith("2.1.")
+        assert item["hash"] != old[item["id"]] and item["version"].startswith("2.2.")
         info = item["review"]
         assert 0 < info["diagnostics_before_first_interview"] < info["diagnostic_citations"]
         assert info["reads_operating_references"]
@@ -84,4 +84,32 @@ def test_local_decision_controls_cover_every_interview():
         result = controls[name]
         assert result["result"] == "passed"
         assert result["changed_testimony_checks"] == result["withheld_checks"] == evidence["buyer_interviews"]
-        assert result["premature_access_checks"] == 2 * evidence["buyer_interviews"]
+        assert result["premature_access_checks"] == 1 + evidence["case_audit"]["second_interview_required_records"]
+        for key in ("wrong_role_checks", "unrelated_question_checks", "changed_topic_checks",
+                    "inconsistent_statement_checks"):
+            assert result[key] == evidence["buyer_interviews"]
+
+
+def test_decisions_use_evidence_before_filing():
+    status = record("project-status.json")
+    for row in status["scenario_checks"]:
+        info = row["review"]
+        checks = info["case_audit"]
+        assert checks["initial_gate_reads"] == checks["gates_confirmed_after_repair"] == info["containment_checks"]
+        assert checks["final_reads_before_citation"] and checks["reads_after_finding"] == 0
+        assert checks["named_interviewees_in_ask"] == 0 and checks["referral_in_first_answer"]
+        assert checks["second_interview_required_records"] >= 2
+        assert checks["distinct_delayed_monitors"] >= 2
+        assert "tests/test_incident_outcomes.py#L" in checks["outcome_test"]
+        line = int(checks["outcome_test"].split("#L")[-1].split("-")[0])
+        test_file = (ROOT / "tests/test_incident_outcomes.py").read_text(encoding="utf-8")
+        assert test_file.splitlines()[line - 1].startswith("def test_")
+
+
+def test_reply_hold_has_matching_work_and_a_second_route():
+    audit = next(i["review"]["case_audit"] for i in record("project-status.json")["scenario_checks"]
+                 if i["id"] == "reply-authority")
+    queue = audit["review_queue"]
+    assert not queue["engaged_at_page"]
+    assert queue["source_matched_by_hold"] == ["automated"]
+    assert all(queue["scheduled_after_page"][source] > 0 for source in ("automated", "manual"))

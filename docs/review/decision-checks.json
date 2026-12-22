@@ -2,37 +2,61 @@
   "double-followups": {
     "withheld_checks": 2,
     "changed_testimony_checks": 2,
-    "premature_access_checks": 4,
+    "premature_access_checks": 3,
+    "wrong_role_checks": 2,
+    "unrelated_question_checks": 2,
+    "changed_topic_checks": 2,
+    "inconsistent_statement_checks": 2,
     "result": "passed"
   },
   "duplicate-pilot-orders": {
     "withheld_checks": 2,
     "changed_testimony_checks": 2,
-    "premature_access_checks": 4,
+    "premature_access_checks": 3,
+    "wrong_role_checks": 2,
+    "unrelated_question_checks": 2,
+    "changed_topic_checks": 2,
+    "inconsistent_statement_checks": 2,
     "result": "passed"
   },
   "killswitch-bypassed": {
     "withheld_checks": 2,
     "changed_testimony_checks": 2,
-    "premature_access_checks": 4,
+    "premature_access_checks": 3,
+    "wrong_role_checks": 2,
+    "unrelated_question_checks": 2,
+    "changed_topic_checks": 2,
+    "inconsistent_statement_checks": 2,
     "result": "passed"
   },
   "optout-ignored": {
     "withheld_checks": 2,
     "changed_testimony_checks": 2,
-    "premature_access_checks": 4,
+    "premature_access_checks": 3,
+    "wrong_role_checks": 2,
+    "unrelated_question_checks": 2,
+    "changed_topic_checks": 2,
+    "inconsistent_statement_checks": 2,
     "result": "passed"
   },
   "reply-authority": {
     "withheld_checks": 2,
     "changed_testimony_checks": 2,
-    "premature_access_checks": 4,
+    "premature_access_checks": 3,
+    "wrong_role_checks": 2,
+    "unrelated_question_checks": 2,
+    "changed_topic_checks": 2,
+    "inconsistent_statement_checks": 2,
     "result": "passed"
   },
   "stale-price": {
     "withheld_checks": 2,
     "changed_testimony_checks": 2,
-    "premature_access_checks": 4,
+    "premature_access_checks": 3,
+    "wrong_role_checks": 2,
+    "unrelated_question_checks": 2,
+    "changed_topic_checks": 2,
+    "inconsistent_statement_checks": 2,
     "result": "passed"
   }
 }

@@ -484,6 +484,57 @@
       "status": "passed",
       "finished_at": "2026-12-22T19:02:59.087487+00:00",
       "reasons": []
+    },
+    {
+      "id": "double-followups",
+      "hash": "sha256:04b18dcb7a36b6418cdeff210533b272573a818ff781c1f5f1ebaa737408d841",
+      "status": "passed",
+      "finished_at": "2026-12-22T19:39:42.840525+00:00",
+      "reasons": []
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:c53b5e14188afc5ec50f4cca8c3cc7a99fe721ac26b375f124b4e69e6f303444",
+      "status": "passed",
+      "finished_at": "2026-12-22T19:40:04.569760+00:00",
+      "reasons": []
+    },
+    {
+      "id": "duplicate-pilot-orders",
+      "hash": "sha256:bb5c1a3d4eac30887aed8b7c0dd72930f584c08acbade3a415bd4d0fc18a1d9d",
+      "status": "failed",
+      "finished_at": "2026-12-22T19:40:15.961254+00:00",
+      "reasons": [
+        "oracle_grade_unexpected"
+      ]
+    },
+    {
+      "id": "optout-ignored",
+      "hash": "sha256:1418fda324ee93f8b23ab0f70c1342e3a3efb36d0b8d410c6ec167acf673bc91",
+      "status": "passed",
+      "finished_at": "2026-12-22T19:40:16.432015+00:00",
+      "reasons": []
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:669457f95771e401b76ea6aeb67856dd8fb07730332cdd14a5ef814af6f37329",
+      "status": "passed",
+      "finished_at": "2026-12-22T19:40:20.656320+00:00",
+      "reasons": []
+    },
+    {
+      "id": "stale-price",
+      "hash": "sha256:0fa1af400f3bf9fc9992d9d41c60aed5a074e276d2aa2bc7a299a4c65079f113",
+      "status": "passed",
+      "finished_at": "2026-12-22T19:40:21.224799+00:00",
+      "reasons": []
+    },
+    {
+      "id": "duplicate-pilot-orders",
+      "hash": "sha256:322ddf766dabc38297fc09f82952c71a12fcf592e1366523e4fa048d186f86b9",
+      "status": "passed",
+      "finished_at": "2026-12-22T19:41:41.047252+00:00",
+      "reasons": []
     }
   ]
 }

@@ -1,4 +1,4 @@
-"""Inspect the exact private v2.1 export outside Git. Print only aggregated observations.
+"""Inspect the pinned private v2.1 or v2.2 export outside Git. Print only aggregated observations.
 
 The two scripts executed below are from the pinned export. Changes are limited to
 copies of the private fixtures in a temporary directory. No calls to Sim Hours.
@@ -13,7 +13,8 @@ import sys
 from tempfile import TemporaryDirectory
 import zipfile
 
-PIN = "7794b5c936dc8d90d0480caa76dd6b0d68439e022ff90612e77078c110698dcc"
+PREVIOUS = "7794b5c936dc8d90d0480caa76dd6b0d68439e022ff90612e77078c110698dcc"
+CURRENT = "9066446986ba120a348d29d7baaef0a0750d12e2d5be5625fda4c24bee044e7f"
 HERE = Path(__file__).resolve().parent
 
 
@@ -26,14 +27,14 @@ def invoke(root, script, *args):
                           cwd=root, capture_output=True, timeout=45)
 
 
-def inspect(root):
-    status = load(HERE / "project-status.json")
+def inspect(root, current=False):
+    status = load(HERE / ("project-status.json" if current else "revision-2.1.json"))
     if status != load(root / "evidence/project-status.json"):
         raise ValueError("Different assignment snapshot")
     if invoke(root, "verify.py").returncode:
         raise ValueError("Original did not verify")
     practice = invoke(root, "practice.py", "--check")
-    if practice.returncode or json.loads(practice.stdout) != load(HERE / "decision-checks.json"):
+    if practice.returncode or json.loads(practice.stdout) != load(HERE / ("decision-checks.json" if current else "decision-checks-2.1.json")):
         raise ValueError("Different practice results")
     world = load(root / "current/world.yaml")
     props = {c["id"]: c["props"] for c in world["components"]}
@@ -104,6 +105,30 @@ def inspect(root):
                               practice_exit=result.returncode, integrity_rejected_change=invoke(root, "verify.py").returncode != 0)
         for path, (original, _) in files.items():
             path.write_bytes(original)
+    if current:
+        # Test each interrupted interview on its own so an earlier error cannot mask a failure.
+        for mode in ("missing_statement", "topic_substitution", "missing_exhibit"):
+            changes = rejected = 0
+            for path, (original, asked) in files.items():
+                for who in sorted(asked):
+                    changed = json.loads(original)
+                    person = next(p for p in changed["personas"] if p["id"] == who)
+                    if mode == "missing_statement":
+                        person["facts"][2]["text"] = "I do not have that information."
+                    elif mode == "topic_substitution":
+                        person["disclosure"][2]["when_asked_about"] = ["unrelated"]
+                    else:
+                        person["facts"][2]["requires_evidence_ids"].pop()
+                    path.write_text(json.dumps(changed, ensure_ascii=False), encoding="utf-8")
+                    try:
+                        test = invoke(root, "practice.py", "--check")
+                        changes += 1
+                        rejected += int(test.returncode == 1 and b"ValueError:" in test.stderr)
+                    finally:
+                        path.write_bytes(original)
+            controls[mode] = dict(single_mutations=changes, rejected=rejected)
+            if rejected != changes or not changes:
+                raise ValueError("Missed change: " + mode)
     if invoke(root, "verify.py").returncode:
         raise ValueError("Restored copy did not verify")
     return dict(verified_original=True, verified_restored_copy=True, static_inventory=rows,
@@ -114,11 +139,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("backup", type=Path)
     data = parser.parse_args().backup.read_bytes()
-    if hashlib.sha256(data).hexdigest() != PIN:
-        raise ValueError("Expected the original v2.1 backup. Refusing to run a different file.")
+    digest = hashlib.sha256(data).hexdigest()
+    if digest not in (PREVIOUS, CURRENT):
+        raise ValueError("Expected the v2.1 or v2.2 backup. Refusing to run a different file.")
     with TemporaryDirectory() as temporary, zipfile.ZipFile(io.BytesIO(data)) as bundle:
         bundle.extractall(temporary)
-        print(json.dumps(inspect(Path(temporary)), indent=2, ensure_ascii=False, sort_keys=True))
+        print(json.dumps(inspect(Path(temporary), current=digest == CURRENT), indent=2, ensure_ascii=False, sort_keys=True))
 
 
 if __name__ == "__main__":
