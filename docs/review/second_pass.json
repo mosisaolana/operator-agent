@@ -1,0 +1,140 @@
+{
+  "controls": {
+    "completed_stop_survives": true,
+    "first_factory_order_accepted": true,
+    "forget_without_pending_write": true,
+    "fourth_standard_message_refused": true,
+    "rejection_stops_dispatch": true,
+    "replacement_without_pending_write": true
+  },
+  "interim_referrals": [
+    {
+      "buyer": "amara",
+      "referred_to": "dorian",
+      "scenario": "double-followups"
+    },
+    {
+      "buyer": "amara",
+      "referred_to": "dorian",
+      "scenario": "optout-ignored"
+    },
+    {
+      "buyer": "jules",
+      "referred_to": "mina",
+      "scenario": "stale-price"
+    }
+  ],
+  "observations": {
+    "cadence": {
+      "fourth_normal": "refused",
+      "quote": "done",
+      "sandbox_messages": 4,
+      "unanswered": 4
+    },
+    "duplicate_request": {
+      "outcome": "done",
+      "pending_after_retry": 0,
+      "pending_before_decisions": 2,
+      "sandbox_messages": 1,
+      "states_before_dispatch": [
+        "approved",
+        "rejected"
+      ]
+    },
+    "factory": {
+      "attempts": [
+        {
+          "outcome": "done",
+          "stage": "new"
+        },
+        {
+          "outcome": "done",
+          "stage": "new"
+        }
+      ],
+      "capacity": 1,
+      "channel": "factory_contract_v1",
+      "factory_statuses": [
+        "accepted",
+        "accepted"
+      ]
+    },
+    "forget_control": {
+      "after_reconcile": null,
+      "before_reconcile": null,
+      "history_entries": 1,
+      "recovered": []
+    },
+    "forget_interrupted": {
+      "after_reconcile": "initial",
+      "before_reconcile": null,
+      "history_entries": 2,
+      "recovered": [
+        "done_after_reconcile"
+      ]
+    },
+    "inbound_control": {
+      "pipeline_stage": "new",
+      "recovered_actions": 0,
+      "replay_treated_as_new": false,
+      "sandbox_messages": 0,
+      "suppressed": true
+    },
+    "inbound_interrupted": {
+      "pipeline_stage": "new",
+      "recovered_actions": 0,
+      "replay_treated_as_new": false,
+      "sandbox_messages": 0,
+      "suppressed": false
+    },
+    "owner_handoff": {
+      "attempts": [
+        {
+          "outcome": "done",
+          "stage": "new"
+        }
+      ],
+      "capacity": 2,
+      "channel": "owner_handoff",
+      "factory_statuses": [
+        "accepted"
+      ]
+    },
+    "replace_control": {
+      "after_reconcile": "updated",
+      "before_reconcile": "updated",
+      "history_entries": 2,
+      "recovered": []
+    },
+    "replace_interrupted": {
+      "after_reconcile": "initial",
+      "before_reconcile": "updated",
+      "history_entries": 3,
+      "recovered": [
+        "done_after_reconcile"
+      ]
+    },
+    "single_rejection": {
+      "outcome": "queued_for_approval",
+      "pending_after_retry": 1,
+      "pending_before_decisions": 1,
+      "sandbox_messages": 0,
+      "states_before_dispatch": [
+        "rejected"
+      ]
+    }
+  },
+  "target_invariants": {
+    "accepted_pilot_updates_pipeline": false,
+    "factory_respects_capacity": false,
+    "forgotten_value_stays_absent": false,
+    "interrupted_stop_event_recovered": false,
+    "newest_value_survives_recovery": false,
+    "no_dispatch_after_conflicting_decisions": false,
+    "one_approval_per_pending_action": false,
+    "owner_handoff_avoids_factory": false,
+    "recorded_stop_updates_pipeline": false,
+    "rejected_request_stays_closed": false,
+    "unanswered_cap_includes_quotes": false
+  }
+}

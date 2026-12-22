@@ -1,0 +1,25 @@
+22 December 2026 | Local Linux sandbox | second review
+Python 3.12.16
+pytest 9.2.0
+python -m docs.review.second_pass --check
+Exit code 1
+Independent repeat matched second_pass.json byte for byte.
+Controls passed: 6 of 6
+Unmet review targets: 11 of 11
+Outside-cast referrals: 3
+python -m docs.review.preflight
+First probe matched preflight.json byte for byte.
+python scripts/check_world.py
+Offline snapshot | 44 components | 73 directed pairs | 9 contacts | 6 admitted | 0 errors
+python -m pytest -q -p no:cacheprovider
+...............................................                          [100%]
+=============================== warnings summary ===============================
+anyio/pytest_plugin.py:14
+  anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+47 passed, 1 warning in 9.52s
