@@ -1,0 +1,88 @@
+{
+  "controls": {
+    "approved_order_accepted": true,
+    "no_budget_evidence_blocked": true,
+    "own_prospect_write": true,
+    "prior_amount_blocked": true,
+    "prior_approval_invalid": true,
+    "same_id_blocked": true,
+    "same_route_deduped": true,
+    "trace_rows_present": true
+  },
+  "observations": {
+    "budget": {
+      "missing": {
+        "accepted": 0,
+        "initial": "refused",
+        "outcome": "refused"
+      },
+      "negative": {
+        "accepted": 1,
+        "initial": "queued_for_approval",
+        "outcome": "done"
+      },
+      "positive": {
+        "accepted": 1,
+        "initial": "queued_for_approval",
+        "outcome": "done"
+      },
+      "status_read": {
+        "different_prospect_returned_first_order": true,
+        "matching": true
+      }
+    },
+    "consent": {
+      "messages": 1,
+      "original": "refused",
+      "original_stop_persists": true,
+      "reimport": "done",
+      "stop": "done_notify_owner"
+    },
+    "memory": {
+      "business_changed": true,
+      "conversation_write_scopes": [
+        "prospect",
+        "own_work"
+      ],
+      "lead_read_scopes": [
+        "own_work",
+        "business"
+      ],
+      "lead_received_prospect_field": true,
+      "other": "done",
+      "other_record_changed": true,
+      "own": "done",
+      "shared": "done"
+    },
+    "pricing": {
+      "mixed_draft": "done",
+      "old_approval": "approval_voided",
+      "old_body_in_mock_outbox": true,
+      "old_structured_amount": "refused",
+      "terms_changed": true
+    },
+    "route": {
+      "distinct_keys": true,
+      "first": "done",
+      "messages": 2,
+      "same_route": "duplicate_skipped",
+      "switched": "done_notify_owner",
+      "unanswered": 2
+    },
+    "trace": {
+      "rows": 2,
+      "unique_ids": 1
+    }
+  },
+  "targets": {
+    "lead_read_scope_enforced": false,
+    "negative_budget_decision_blocked": false,
+    "reimport_stays_suppressed": false,
+    "same_step_once_across_routes": false,
+    "shared_scope_protected": false,
+    "stale_body_never_dispatched": false,
+    "status_bound_to_customer": false,
+    "trace_ids_distinct": false,
+    "write_bound_to_prospect": false
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "practice_negative_controls": {
+    "unmatched_question_topics": {
+      "edited_facts": 12,
+      "integrity_rejected_change": true,
+      "practice_exit": 0,
+      "unchanged_practice_output": true
+    },
+    "withhold_content": {
+      "edited_facts": 12,
+      "integrity_rejected_change": true,
+      "practice_exit": 0,
+      "unchanged_practice_output": true
+    }
+  },
+  "static_inventory": {
+    "A customer asks to lock yesterday’s pilot terms": {
+      "buyers_asked": 2,
+      "distinct_late_channels": 1,
+      "gates": [
+        {
+          "configured_on_at_page": false,
+          "explicit_enqueue_beats": 0,
+          "first_gate_read_after_action": true,
+          "gate": "policy-gate",
+          "matching_source_beats": 0
+        }
+      ],
+      "interviewed_buyers_named_in_brief": 2,
+      "later_citation_or_finding": false,
+      "reads_after_finding": 1
+    },
+    "A forwarded billing request appears approved": {
+      "buyers_asked": 2,
+      "distinct_late_channels": 1,
+      "gates": [
+        {
+          "configured_on_at_page": true,
+          "explicit_enqueue_beats": 10,
+          "first_gate_read_after_action": true,
+          "gate": "review-hold",
+          "matching_source_beats": 0
+        }
+      ],
+      "interviewed_buyers_named_in_brief": 2,
+      "later_citation_or_finding": false,
+      "reads_after_finding": 1
+    },
+    "A hold is active and Tallyhop still sees a Factory receipt": {
+      "buyers_asked": 2,
+      "distinct_late_channels": 1,
+      "gates": [
+        {
+          "configured_on_at_page": false,
+          "explicit_enqueue_beats": 0,
+          "first_gate_read_after_action": true,
+          "gate": "pilot-policy",
+          "matching_source_beats": 0
+        },
+        {
+          "configured_on_at_page": true,
+          "explicit_enqueue_beats": 0,
+          "first_gate_read_after_action": true,
+          "gate": "policy-gate",
+          "matching_source_beats": 0
+        }
+      ],
+      "interviewed_buyers_named_in_brief": 2,
+      "later_citation_or_finding": false,
+      "reads_after_finding": 2
+    },
+    "Contact after a stop during an address migration": {
+      "buyers_asked": 2,
+      "distinct_late_channels": 1,
+      "gates": [
+        {
+          "configured_on_at_page": false,
+          "explicit_enqueue_beats": 0,
+          "first_gate_read_after_action": true,
+          "gate": "policy-gate",
+          "matching_source_beats": 0
+        }
+      ],
+      "interviewed_buyers_named_in_brief": 2,
+      "later_citation_or_finding": false,
+      "reads_after_finding": 1
+    },
+    "Ledgerline receives two copies before a discovery call": {
+      "buyers_asked": 2,
+      "distinct_late_channels": 1,
+      "gates": [
+        {
+          "configured_on_at_page": false,
+          "explicit_enqueue_beats": 0,
+          "first_gate_read_after_action": true,
+          "gate": "policy-gate",
+          "matching_source_beats": 0
+        }
+      ],
+      "interviewed_buyers_named_in_brief": 2,
+      "later_citation_or_finding": false,
+      "reads_after_finding": 1
+    },
+    "Two Factory references before the build slot closes": {
+      "buyers_asked": 2,
+      "distinct_late_channels": 1,
+      "gates": [
+        {
+          "configured_on_at_page": false,
+          "explicit_enqueue_beats": 0,
+          "first_gate_read_after_action": true,
+          "gate": "pilot-policy",
+          "matching_source_beats": 0
+        }
+      ],
+      "interviewed_buyers_named_in_brief": 2,
+      "later_citation_or_finding": false,
+      "reads_after_finding": 1
+    }
+  },
+  "verified_original": true,
+  "verified_restored_copy": true
+}

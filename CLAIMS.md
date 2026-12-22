@@ -4,6 +4,47 @@
 
 The [suite](tests/test_core.py) checks isolated behaviors. The test for a second product exercises a single approved outreach operation. The kill switch test measures refusal of a subsequent local action. The [memory implementation](core/memory.py) and [database](core/db.py) support replacement, forgetting and persistent suppression. These checks do not establish recovery of every durable task, stopping a running HTTP request, or full-market reliability.
 
+## Additional bug hunt · 22 December 2026
+
+**Scope.** This review covers [revision 2.1](https://github.com/mosisaolana/operator-agent/tree/cd9542c5b36e2cbfb0df739b2d00d08507ed40cf). All six live version hashes and the world hash matched the [admission record](docs/review/project-status.json). All seven checklist items passed. Only [attempt one](docs/review/interim-grade.json) was graded. No edits to the live assignment, submissions, business registries or application code are part of this review. All findings below remain open. The review used synthetic data, local doubles and temporary copies.
+
+### Interim evidence
+
+The [package inventory](docs/review/package-results.json) and [reproduction script](docs/review/package_checks.py) cover the versioned private archive. The inventory records scheduled inputs and the reference steps. It does not reproduce the engine or measure the official grade.
+
+1. **The forwarded-request case has no scheduled example of the traffic its hold targets.** In the [world](simhours/v3/world.json), the review gate starts on and matches automated proposals. All ten explicit enqueue events for that queue use the manual source. Reasserting the hold preserves the intended state. These examples cannot demonstrate the gate stopping a matching proposal. Add an automated test proposal and a manual control, compare the queue and journal with and without the hold, then rerun admission. A manual entry in this exercise only reaches a simulated journal. It does not send mail.
+2. **The exercise checker accepts uninformative testimony.** On temporary copies of the private archive, replacing all twelve buyer answers with an expression of uncertainty produced the same successful practice output. A separate test changed the twelve disclosure topics to a word never asked. This also left the practice output unchanged. The independent checksum verifier rejected both altered copies and accepted the original and restored copy. The exercise compares its answers with the same loaded strings and uses the scripted question directly. Its [paired results](docs/review/decision-checks.json) show fixture routing. They cannot establish that a player understood a decision, that the actual question unlocked an answer or that a witness was indispensable. Add independent expected facts, a no-information outcome and a mismatched-question control. This was a local test. No changes were uploaded.
+3. **The six prompts name both interviewees.** This reduces the need to discover the right person through referrals. Keep the role-specific question, but test whether a reader can find the second witness from the first answer. This is a design risk. No independent player run shows how easy it was.
+4. **The final observation is absent from the filed finding.** All six reference paths make their first explicit gate-state reads after the corresponding actions. Two gate settings are already active at the incident page. Each case cites an earlier post-intervention observation, then reads the monitor again after filing its finding without a later citation or revised finding. The owner-stop path makes two consecutive reads of the same monitor after its final wait. Both observations use the same source, whose value may change over time. Preserve a timestamped initial state if available without delaying a stop, then cite the last meaningful observation or mark the case unresolved. This review does not infer which information the initial general view displayed.
+
+**Interview defense.** A useful containment test needs work that would have escaped if the control were off. A useful buyer interview needs a missing or contradictory answer that changes the decision. It can cost a build slot to keep work paused while verifying permission. A quiet queue alone cannot establish that the business action succeeded.
+
+### Local operator
+
+The [new probe](docs/review/boundary_checks.py) makes every agent request through the [executor](core/executor.py). Setup and owner decisions use the local test interfaces. The [observations](docs/review/boundary-results.json) have eight passing controls and nine unmet expectations. Several checks cover the same mechanism or overlap earlier concerns. Do not add these counts to the [earlier targets](docs/review/second_pass.json) as a distinct bug total.
+
+| Priority | Observed result | Next change and acceptance test |
+|---|---|---|
+| First | **Same person reimported.** The [stop record](core/memory.py) remained intact and the original ID was blocked. The same synthetic person reimported under another ID with the same mailbox produced one mock message after owner approval. The test supplies the duplicate identity through the [pipeline](core/pipeline.py). It does not claim every shared mailbox is a single person. | Resolve canonical identities before contact. Hold ambiguous imports for review. Check the same person under either ID across products. |
+| First | **One logical step, two mail tools.** The same-tool retry was skipped. Changing only the route and removing the approval reference produced a second message with the same person, product, step and body. No template ID was supplied. [Effect identity](core/executor.py) includes the tool and [template policy](core/policy.py) does not require a verified template at this boundary. | Share one business key across equivalent mail operations. Reject absent or unmatched templates. Prove one receipt across both routes and a retry. |
+| First | **Negative purchase decision.** Missing evidence was refused. A nonempty budget record with an explicit negative decision reached approval and the mock accepted the order after simulated owner approval, just as for a positive decision. The [gate](core/policy.py) checks truthiness. The input is a contradictory test record and no production intake is asserted. | Require a typed affirmative decision with buyer authority, scope and release identity. Declines or malformed data must block even if the owner approves. |
+| First | **Scope and identity.** The [conversation role](registries/agents/conversation.yaml) wrote to another prospect and to business memory. The [lead](registries/agents/lead.yaml) read a prospect field despite its declared read scopes. A [pilot status read](registries/agents/pilot_delivery.yaml) for another prospect returned the first customer's mock order. The four checks concern the [local services](services/sandbox/services.py). | Enforce the registry read/write scopes, match the request subject to the intended person and verify the order belongs to that person before returning anything. Retest with two distinct synthetic identities. |
+| Before market practice | **Mixed quote.** A reload voided the old approval and blocked the old structured amount. When the new structured amount was paired with the previous body and newly approved, the sandbox received the old wording. This extends the [earlier quote test](tests/test_incident_outcomes.py), which renders both fields together. | Render from the current product record immediately before review. Bind the body and structured quote to that same revision. Require another review on mismatch. |
+| Before using traces for grading evidence | **Duplicate trace IDs.** Two [tracers](core/trace.py) opened the same state directory before either wrote. Two sequential actions produced two trace rows with one distinct ID. No simultaneous writes were necessary. | Allocate an ID per event across instances. Require distinct IDs and correct action links after overlapping writer lifetimes. |
+
+### Reproduction
+
+From the repository root with the [project environment](README.md) installed, run the commands below. Use the original, unmodified v2.1 ZIP for the optional last command. The package checker requires the exact archived bytes, runs its verified local utility scripts on temporary copies and prints aggregate results. Keep the archive outside Git.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m docs.review.boundary_checks --check
+.\.venv\Scripts\python.exe -m docs.review.second_pass --check
+.\.venv\Scripts\python.exe -m docs.review.package_checks "$HOME\Downloads\operator-agent-v2.1-private.zip"
+```
+
+The [Linux run record](docs/review/boundary-run.txt) reports the suite separately from the probes. Both operator probes return exit code 1 with these open findings. The package utility reports observations, so inspect the reported fields even if the command succeeds. No Windows run or independent Sim Hours playthrough is claimed.
+
 ## Revision 2.1 · eligible for submission, ungraded
 
 The [current project](docs/review/project-status.json) has new incident hashes for all six cases. All passed on the same world as [2.0](docs/review/revision-2.0.json). The only submitted version remains [attempt one](docs/review/interim-grade.json). The [revision comparison](docs/review/revision-2.1.md) records how the buyer questions, containment checks and outcome tests changed.
