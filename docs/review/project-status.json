@@ -194,5 +194,32 @@
         "teo"
       ]
     }
-  ]
+  ],
+  "backup_verification": {
+    "mode": "dry_run",
+    "single_bundle": "request_exceeded_limit",
+    "connection_limit_bytes": 65536,
+    "parts": [
+      {
+        "file": "admitted-part-1.zip",
+        "sha256": "2f62585034ba7cf4c74964b1e73f110ae762bf4c060a2db1cf2f6b4fc30e147d",
+        "scenarios": [
+          "double-followups",
+          "duplicate-pilot-orders",
+          "killswitch-bypassed"
+        ],
+        "world_and_scenarios": "unchanged"
+      },
+      {
+        "file": "admitted-part-2.zip",
+        "sha256": "7967909e5893d4ba5c116ce7bb98e477c21ceecbdfb3ee1054b57e5a42f23004",
+        "scenarios": [
+          "optout-ignored",
+          "reply-authority",
+          "stale-price"
+        ],
+        "world_and_scenarios": "unchanged"
+      }
+    ]
+  }
 }
