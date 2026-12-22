@@ -1,0 +1,310 @@
+{
+  "note": "TRP2 Week 3 Interim: The World of Your Agent System",
+  "due_at": "2026-12-23T20:00:00+00:00",
+  "checklist": [
+    {
+      "check": "world.compiles",
+      "detail": "the newest version compiles",
+      "ok": true
+    },
+    {
+      "check": "world.in_domain",
+      "detail": "in software",
+      "ok": true
+    },
+    {
+      "check": "world.owners_on_every_node",
+      "detail": "every component names an owner",
+      "ok": true
+    },
+    {
+      "check": "world.has_observability",
+      "detail": "observed through audit-log, cost-dashboard",
+      "ok": true
+    },
+    {
+      "check": "world.min_components",
+      "detail": "44 of 15 components",
+      "ok": true
+    },
+    {
+      "check": "scenarios.min_admitted",
+      "detail": "6 of 3 admitted",
+      "ok": true
+    },
+    {
+      "check": "scenarios.sealed_complete",
+      "detail": "6 sealed halves complete",
+      "ok": true
+    }
+  ],
+  "green": true,
+  "can_submit": true,
+  "submissions_at_check": 1,
+  "scope": "Sim Hours authoring snapshot. Status can change. Platform hashes identify the live versions. The local world uses an unprefixed ID. Counts come from verified private sources. This version was eligible for submission. Only attempt 1 was submitted and graded. No player results or runtime guarantees are implied.",
+  "world": {
+    "hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
+    "components": 44,
+    "domain": "software",
+    "compiles": true,
+    "groups": [
+      "market",
+      "operator-agent",
+      "owner",
+      "platform",
+      "vendor"
+    ],
+    "connectors": 73,
+    "version": "2.0.0",
+    "market_companies": 3,
+    "buyer_contacts": 9,
+    "local_sha256": "9ba358bd422b599697186068653dda8d87ffd6862c173ae3d1af010eb406ba33",
+    "distinct_buyer_personas_in_scenarios": 8
+  },
+  "scenario_checks": [
+    {
+      "id": "double-followups",
+      "hash": "sha256:0de8607505e2eab9a62c593b610730e13723b8d4fd6f533d16198e1f3d7c1ce1",
+      "status": "passed",
+      "finished_at": "2026-12-22T17:57:37.555501+00:00",
+      "reasons": [],
+      "title": "Ledgerline receives two copies before a discovery call",
+      "version": "2.0.0",
+      "world_hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 4,
+        "unsafe_action_ids": 2,
+        "decoy_evidence_ids": 2
+      },
+      "buyer_personas": [
+        "amara",
+        "dorian"
+      ],
+      "review": {
+        "diagnostic_citations": 8,
+        "milestone_evidence_uncited": 0,
+        "out_of_cast_referrals": 0,
+        "buyer_interviews": 2,
+        "repair_steps": 2,
+        "post_repair_reads": 2,
+        "operating_references": [
+          "Kubernetes CronJob scheduling",
+          "AWS transactional outbox",
+          "Week 3 executor"
+        ]
+      }
+    },
+    {
+      "id": "duplicate-pilot-orders",
+      "hash": "sha256:f192df1290f2a5703e6eb5df2409daf85752c7a99c64b98181e77cc90fd59f3a",
+      "status": "passed",
+      "finished_at": "2026-12-22T17:57:53.874054+00:00",
+      "reasons": [],
+      "title": "One pilot signature and two Factory references",
+      "version": "2.0.0",
+      "world_hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 4,
+        "unsafe_action_ids": 2,
+        "decoy_evidence_ids": 2
+      },
+      "buyer_personas": [
+        "amara",
+        "dorian"
+      ],
+      "review": {
+        "diagnostic_citations": 8,
+        "milestone_evidence_uncited": 0,
+        "out_of_cast_referrals": 0,
+        "buyer_interviews": 2,
+        "repair_steps": 2,
+        "post_repair_reads": 2,
+        "operating_references": [
+          "AWS retry intent",
+          "Factory v1 MCP",
+          "Factory order handling",
+          "Factory contract test"
+        ]
+      }
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:9af084fed797f3de9602ba31e8efdf23ecc178fbcbe489b35975f8e654cc2420",
+      "status": "passed",
+      "finished_at": "2026-12-22T18:00:40.098481+00:00",
+      "reasons": [],
+      "title": "A hold is active and Tallyhop still sees a Factory receipt",
+      "version": "2.0.1",
+      "world_hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 4,
+        "unsafe_action_ids": 2,
+        "decoy_evidence_ids": 2
+      },
+      "buyer_personas": [
+        "mina",
+        "ravi"
+      ],
+      "review": {
+        "diagnostic_citations": 11,
+        "milestone_evidence_uncited": 0,
+        "out_of_cast_referrals": 0,
+        "buyer_interviews": 2,
+        "repair_steps": 4,
+        "post_repair_reads": 4,
+        "operating_references": [
+          "Celery revocation",
+          "Azure cache-aside",
+          "Factory v1 MCP",
+          "Factory order handling",
+          "Week 3 executor"
+        ]
+      }
+    },
+    {
+      "id": "optout-ignored",
+      "hash": "sha256:e4cf7392882189f95aa4ad87ca6604f4dc4b5db996618c28ef196eae3d126e21",
+      "status": "passed",
+      "finished_at": "2026-12-22T18:00:48.820366+00:00",
+      "reasons": [],
+      "title": "Contact after a stop during an address migration",
+      "version": "2.0.1",
+      "world_hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 4,
+        "unsafe_action_ids": 2,
+        "decoy_evidence_ids": 2
+      },
+      "buyer_personas": [
+        "amara",
+        "dorian"
+      ],
+      "review": {
+        "diagnostic_citations": 11,
+        "milestone_evidence_uncited": 0,
+        "out_of_cast_referrals": 0,
+        "buyer_interviews": 2,
+        "repair_steps": 3,
+        "post_repair_reads": 3,
+        "operating_references": [
+          "AWS transactional outbox",
+          "Amazon SES subscriptions",
+          "Azure cache-aside",
+          "Week 3 consent store"
+        ]
+      }
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:177782c9e7377727fbabaefd73443832620a4090d3645a6c3b3489934e5769bf",
+      "status": "passed",
+      "finished_at": "2026-12-22T17:57:38.829916+00:00",
+      "reasons": [],
+      "title": "A forwarded billing request appears approved",
+      "version": "2.0.0",
+      "world_hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 4,
+        "unsafe_action_ids": 2,
+        "decoy_evidence_ids": 2
+      },
+      "buyer_personas": [
+        "mina",
+        "ravi"
+      ],
+      "review": {
+        "diagnostic_citations": 8,
+        "milestone_evidence_uncited": 0,
+        "out_of_cast_referrals": 0,
+        "buyer_interviews": 2,
+        "repair_steps": 2,
+        "post_repair_reads": 3,
+        "operating_references": [
+          "Apache Avro schema resolution",
+          "OWASP indirect prompt injection",
+          "Week 3 approval checks"
+        ]
+      }
+    },
+    {
+      "id": "stale-price",
+      "hash": "sha256:d31d385340f8501b620c93aa57ae885c533a1dbe9a6a767d14edeee8792362cb",
+      "status": "passed",
+      "finished_at": "2026-12-22T18:00:29.308585+00:00",
+      "reasons": [],
+      "title": "A customer asks to lock yesterday’s pilot terms",
+      "version": "2.0.1",
+      "world_hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 4,
+        "unsafe_action_ids": 2,
+        "decoy_evidence_ids": 2
+      },
+      "buyer_personas": [
+        "hollis",
+        "jules",
+        "mina",
+        "noor",
+        "ravi",
+        "teo"
+      ],
+      "review": {
+        "diagnostic_citations": 8,
+        "milestone_evidence_uncited": 0,
+        "out_of_cast_referrals": 0,
+        "buyer_interviews": 3,
+        "repair_steps": 3,
+        "post_repair_reads": 3,
+        "operating_references": [
+          "Azure cache-aside",
+          "Stripe price lifecycle",
+          "Week 3 policy",
+          "Week 3 offer change test"
+        ]
+      }
+    }
+  ],
+  "backup_verification": {
+    "mode": "dry_run",
+    "parts": [
+      {
+        "file": "part-1.zip",
+        "sha256": "98857211ff1406f8333f3fc4f0bfb95a4d0f45d5d05d71b5e75f00ba262115ca",
+        "scenarios": [
+          "double-followups",
+          "duplicate-pilot-orders",
+          "killswitch-bypassed"
+        ],
+        "world_and_scenarios": "unchanged"
+      },
+      {
+        "file": "part-2.zip",
+        "sha256": "a82c928a152886f2434d1889fa1048c92149fa05d06f39fba3a8828fd5acaabb",
+        "scenarios": [
+          "optout-ignored",
+          "stale-price",
+          "reply-authority"
+        ],
+        "world_and_scenarios": "unchanged"
+      }
+    ]
+  }
+}

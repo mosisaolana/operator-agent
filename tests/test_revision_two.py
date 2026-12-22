@@ -57,3 +57,31 @@ def test_recovery_dry_runs_cover_each_admitted_case_once():
         assert len(bytes.fromhex(part["sha256"])) == 32
         restored.extend(part["scenarios"])
     assert sorted(restored) == sorted(r["id"] for r in status["scenario_checks"] if r["admitted"])
+
+
+def test_revised_paths_separate_buyer_discovery_containment_and_repair():
+    prior = record("revision-2.0.json")
+    current = record("project-status.json")
+    assert prior["world"]["hash"] == current["world"]["hash"]
+    old = {item["id"]: item["hash"] for item in prior["scenario_checks"]}
+    assert set(old) == {item["id"] for item in current["scenario_checks"]}
+    for item in current["scenario_checks"]:
+        assert item["hash"] != old[item["id"]] and item["version"].startswith("2.1.")
+        info = item["review"]
+        assert 0 < info["diagnostics_before_first_interview"] < info["diagnostic_citations"]
+        assert info["reads_operating_references"]
+        assert info["evidence_gated_interviews"] == info["buyer_interviews"] >= 2
+        assert info["containment_checks"] >= 1 and info["containment_points"] > 0
+        assert info["maximum_points"] - info["containment_points"] < info["high_tier_minimum"]
+        assert info["delayed_dynamic_observation_cited_after_action"]
+
+
+def test_local_decision_controls_cover_every_interview():
+    controls = record("decision-checks.json")
+    cases = {item["id"]: item["review"] for item in record("project-status.json")["scenario_checks"]}
+    assert set(cases) == set(controls)
+    for name, evidence in cases.items():
+        result = controls[name]
+        assert result["result"] == "passed"
+        assert result["changed_testimony_checks"] == result["withheld_checks"] == evidence["buyer_interviews"]
+        assert result["premature_access_checks"] == 2 * evidence["buyer_interviews"]

@@ -1,0 +1,38 @@
+{
+  "double-followups": {
+    "withheld_checks": 2,
+    "changed_testimony_checks": 2,
+    "premature_access_checks": 4,
+    "result": "passed"
+  },
+  "duplicate-pilot-orders": {
+    "withheld_checks": 2,
+    "changed_testimony_checks": 2,
+    "premature_access_checks": 4,
+    "result": "passed"
+  },
+  "killswitch-bypassed": {
+    "withheld_checks": 2,
+    "changed_testimony_checks": 2,
+    "premature_access_checks": 4,
+    "result": "passed"
+  },
+  "optout-ignored": {
+    "withheld_checks": 2,
+    "changed_testimony_checks": 2,
+    "premature_access_checks": 4,
+    "result": "passed"
+  },
+  "reply-authority": {
+    "withheld_checks": 2,
+    "changed_testimony_checks": 2,
+    "premature_access_checks": 4,
+    "result": "passed"
+  },
+  "stale-price": {
+    "withheld_checks": 2,
+    "changed_testimony_checks": 2,
+    "premature_access_checks": 4,
+    "result": "passed"
+  }
+}

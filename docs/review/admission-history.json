@@ -424,6 +424,66 @@
       "status": "passed",
       "finished_at": "2026-12-22T18:00:48.820366+00:00",
       "reasons": []
+    },
+    {
+      "id": "duplicate-pilot-orders",
+      "hash": "sha256:58842cd0cd93e1192fe9378087471cd19e08d30054d3774aaf10901e41ba736f",
+      "status": "failed",
+      "finished_at": "2026-12-22T18:59:51.351754+00:00",
+      "reasons": [
+        "oracle_grade_unexpected"
+      ]
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:a33b1ed95df6a3d4c410f7325d1711361bd324d00a1d0f8d52136a2f5c34b15d",
+      "status": "failed",
+      "finished_at": "2026-12-22T19:01:06.021119+00:00",
+      "reasons": [
+        "baseline_not_failing"
+      ]
+    },
+    {
+      "id": "double-followups",
+      "hash": "sha256:3fb5be1f58a590d689165018c36de6fa373908ad2434a87aec679c8dfaa00704",
+      "status": "passed",
+      "finished_at": "2026-12-22T19:01:13.678382+00:00",
+      "reasons": []
+    },
+    {
+      "id": "duplicate-pilot-orders",
+      "hash": "sha256:613a47abadde9e36a68fa1b87411b3b9b91594bf316a057b45063417189818cb",
+      "status": "passed",
+      "finished_at": "2026-12-22T19:01:30.090729+00:00",
+      "reasons": []
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:a04ca32929a8227d0254dc6cb7af8f38118246c5cd06063db3499772e742b08e",
+      "status": "passed",
+      "finished_at": "2026-12-22T19:02:26.661747+00:00",
+      "reasons": []
+    },
+    {
+      "id": "stale-price",
+      "hash": "sha256:88b1a1bff9ca7fb5a071e2947cef6df7b1438a78127897e38b406fd1c7269305",
+      "status": "passed",
+      "finished_at": "2026-12-22T19:02:52.433007+00:00",
+      "reasons": []
+    },
+    {
+      "id": "optout-ignored",
+      "hash": "sha256:3f88840116563565bc93773e44376df6c68567da363cdec028b42376fd8abd18",
+      "status": "passed",
+      "finished_at": "2026-12-22T19:02:52.892434+00:00",
+      "reasons": []
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:c17272098e4c896f67b0a8cc78ecee86d0e9f52533f95e14922e02e3e84e5c3c",
+      "status": "passed",
+      "finished_at": "2026-12-22T19:02:59.087487+00:00",
+      "reasons": []
     }
   ]
 }

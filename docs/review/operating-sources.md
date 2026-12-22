@@ -46,7 +46,7 @@ The numbers below refer to the source index. The [world description](../../simho
 | Case | Handbook references |
 |---|---|
 | Ledgerline receives two copies before a discovery call | 1, 2, 14 |
-| One pilot signature and two Factory references | 3, 11, 12, 13 |
+| Two Factory references before the build slot closes | 3, 11, 12, 13 |
 | A hold is active and Tallyhop still sees a Factory receipt | 4, 6, 11, 12, 14 |
 | Contact after a stop during an address migration | 2, 5, 6, 17 |
 | A forwarded billing request appears approved | 7, 8, 18 |

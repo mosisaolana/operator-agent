@@ -4,13 +4,17 @@
 
 **What does Sim Hours do?** It stages incidents in a [simulated system](../../simhours/v3/world.json). A solver interviews stakeholders, checks evidence and chooses an intervention. The [admission record](project-status.json) shows which versions passed. The Python [executor](../../core/executor.py) has a separate test suite. Admission gives no runtime performance or grading result.
 
-## Defending revision two
+## Defending revision 2.1
 
 **What did the first score teach you?** The [first grade](interim-grade.json) was 60/100 even with a green checklist. I needed a way to disprove a plausible alternative and a specific reason to hesitate before a risky shortcut. The [comparison table and references](operating-sources.md) show what the investigator can check in each case.
 
 **Show one decision.** A second Factory notice could mean a delayed notification, a retry or a separate purchase. Ask who signed for the work, compare that scope against the release and check the order and run identities before requesting anything else. In [Factory v1](prior-work.md), an accepted request may still be running. Protecting the customer from a second order can cost a delivery slot.
 
-**What broke in this revision?** In three [initial checks](admission-history.json), the scripted investigator ran out of virtual time after filing the finding. I reduced idle waits and kept the interviews, containment actions and follow-up reads. The [updated record](project-status.json) shows all six checks passed. The [test log](revision-tests.txt) also shows why I would keep the operator in test mode.
+**What broke in 2.0?** In three [initial checks](admission-history.json), the scripted investigator ran out of virtual time after filing the finding. I reduced idle waits and kept the interviews, containment actions and follow-up reads. The [2.0 record](revision-2.0.json) shows all six checks passed. The [test log](revision-tests.txt) also shows why I would keep the operator in test mode.
+
+**What changed my mind about readiness?** In 2.0 my investigator could collect every milestone record before speaking to a buyer. The [revised paths](revision-2.1.md) ask two buyers for evidence after a targeted record check. I can vary either buyer’s statement in the private exercise and explain what that changes. Holding the affected work has its own checks. I also check a later observation and name the remaining uncertainty.
+
+**What did the new checks catch?** A pilot reference run missed its expected grade. A simple strategy did too well on the owner stop. I changed the timing of the first investigation and required a stronger diagnosis for the second. Both revised cases passed. The [check history](admission-history.json) retains the failures and the [local run](revision-2.1-tests.txt) distinguishes the six sandbox outcomes from open defects.
 
 **What remains uncertain?** A fixed exhibit can explain a timeline without measuring it. A scripted solution can succeed without establishing difficulty for a new player. The [current limitations](../../CLAIMS.md) distinguish those questions from the behavior of the operator.
 
