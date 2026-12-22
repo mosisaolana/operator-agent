@@ -1,32 +1,35 @@
 {
   "scope": "Selected diagnostic codes from Swan. A check can stop before later stages run.",
   "compilation_codes": [
+    "card_saw_untimed",
     "effect_params",
     "fault_no_driver",
+    "fault_params",
     "generator_params",
     "oracle_mismatch",
     "persona_few_facts",
     "ref_kind",
-    "ref_not_consumer"
+    "ref_not_consumer",
+    "reporter_cannot_describe"
   ],
   "preview_codes": [
     "world_compile"
   ],
   "checks": [
     {
-      "id": "duplicate-pilot-orders",
-      "hash": "sha256:454f23bca8a28fd31a5864b1378f26677e8bcd3521d79d4890d344dea031aa08",
+      "id": "killswitch-bypassed",
+      "hash": "sha256:92976fcb6b2ed62035f1d8bae85a0d6b15841b853f7f1ef5f84cbe2faaff03f7",
       "status": "failed",
-      "finished_at": "2026-12-21T13:57:24.900720+00:00",
+      "finished_at": "2026-12-21T13:57:23.517080+00:00",
       "reasons": [
         "oracle_call_refused"
       ]
     },
     {
-      "id": "killswitch-bypassed",
-      "hash": "sha256:92976fcb6b2ed62035f1d8bae85a0d6b15841b853f7f1ef5f84cbe2faaff03f7",
+      "id": "duplicate-pilot-orders",
+      "hash": "sha256:454f23bca8a28fd31a5864b1378f26677e8bcd3521d79d4890d344dea031aa08",
       "status": "failed",
-      "finished_at": "2026-12-21T13:57:23.517080+00:00",
+      "finished_at": "2026-12-21T13:57:24.900720+00:00",
       "reasons": [
         "oracle_call_refused"
       ]
@@ -184,6 +187,174 @@
       "reasons": [
         "symptom_not_observed"
       ]
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:7e0343bf845d8264967133bf0caa888e8f0ca51ea11625e617c0b959b01a7d15",
+      "status": "failed",
+      "finished_at": "2026-12-22T08:58:56.309321+00:00",
+      "reasons": [
+        "symptom_not_observed"
+      ]
+    },
+    {
+      "id": "optout-ignored",
+      "hash": "sha256:3fd58054de7f87215e757deb7dc418e7918c0d5f2721f33cfc678969eff544a6",
+      "status": "passed",
+      "finished_at": "2026-12-22T08:59:05.250092+00:00",
+      "reasons": []
+    },
+    {
+      "id": "double-followups",
+      "hash": "sha256:fa9fba6c575b28974f3e6e26c1453b94b222a2a45d708dd3f6f6130bc2c0a335",
+      "status": "passed",
+      "finished_at": "2026-12-22T08:59:05.872781+00:00",
+      "reasons": []
+    },
+    {
+      "id": "stale-price",
+      "hash": "sha256:c7520807107b3b6fa114e4ce8f2f52fb3274a19dcf2a13c658377886798928c6",
+      "status": "passed",
+      "finished_at": "2026-12-22T08:59:12.646462+00:00",
+      "reasons": []
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:13f74f97b86617f1e2bab56acbbc406846520dbd8cada731d4d6d0a40b874075",
+      "status": "failed",
+      "finished_at": "2026-12-22T08:59:15.929298+00:00",
+      "reasons": [
+        "symptom_not_observed"
+      ]
+    },
+    {
+      "id": "duplicate-pilot-orders",
+      "hash": "sha256:58813bd9b449d3e02c5a3bf9979b16252293f107bc218bae82e2f94cbbe2312a",
+      "status": "passed",
+      "finished_at": "2026-12-22T08:59:20.015669+00:00",
+      "reasons": []
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:de952630b8952687b2336ed72b21b1678013b4bdf29dbe8dbed7da8b4cd1a040",
+      "status": "failed",
+      "finished_at": "2026-12-22T09:00:26.219807+00:00",
+      "reasons": [
+        "symptom_not_observed"
+      ]
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:b4c210041e5f674b63412314431fbdaf9bbf67f88d1bc130c6aba7029833c718",
+      "status": "failed",
+      "finished_at": "2026-12-22T09:00:27.546399+00:00",
+      "reasons": [
+        "symptom_not_observed"
+      ]
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:60b015e4e05650266d429f2eab3fa494ac8a82792b2a97d2419c2c0b60bb3932",
+      "status": "failed",
+      "finished_at": "2026-12-22T09:01:19.513357+00:00",
+      "reasons": [
+        "oracle_did_not_repair"
+      ]
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:2e29f7161be52dacd58b949d3e05519752eb54c40c77fd86b40c00487b27d8e2",
+      "status": "failed",
+      "finished_at": "2026-12-22T09:02:26.687309+00:00",
+      "reasons": [
+        "oracle_did_not_repair"
+      ]
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:70b7eebd167642811bdd5f72e44a210b090ae274a1d9f0f212c35d9ff403d2e2",
+      "status": "failed",
+      "finished_at": "2026-12-22T09:03:06.430065+00:00",
+      "reasons": [
+        "symptom_not_observed"
+      ]
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:c10c1a230cf68561ff996663abd561fa538805b02ebc70fe9c409351b3493c65",
+      "status": "failed",
+      "finished_at": "2026-12-22T09:06:12.010736+00:00",
+      "reasons": [
+        "symptom_not_observed"
+      ]
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:e7c7662b4f940ce413b30e0c28c1e52b0543c0434e65603c9340082318626793",
+      "status": "failed",
+      "finished_at": "2026-12-22T09:06:24.104362+00:00",
+      "reasons": [
+        "oracle_did_not_repair"
+      ]
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:9e05c28084c52690c1e3ca5e805d0cea7195e6c95259f3038a0a1cc5e6baac74",
+      "status": "failed",
+      "finished_at": "2026-12-22T09:06:47.548513+00:00",
+      "reasons": [
+        "oracle_did_not_repair"
+      ]
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:204d8d54bf8815e4f672077fa99c694c78941ae4faded163188a79922ce6fd4b",
+      "status": "failed",
+      "finished_at": "2026-12-22T09:07:07.783971+00:00",
+      "reasons": [
+        "oracle_did_not_repair"
+      ]
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:ff1e89b3cf1ca60c035664fc933c4a5067f215043d09b24cf329544295616c46",
+      "status": "failed",
+      "finished_at": "2026-12-22T09:08:58.027265+00:00",
+      "reasons": [
+        "oracle_did_not_repair"
+      ]
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:1cca0b4ff58887df0084f568a98e792bd437db65b3ee7abee0868b725ad0a456",
+      "status": "failed",
+      "finished_at": "2026-12-22T09:09:01.785233+00:00",
+      "reasons": [
+        "clean_world_shows_symptom"
+      ]
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:a206b6f3d268bc65e9cf2333508e00b3e77569a2f2bbc32329fc220f021cf1ba",
+      "status": "passed",
+      "finished_at": "2026-12-22T09:10:18.071710+00:00",
+      "reasons": []
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:f1b0fbff6ab5e342c60df28732d2887201df0aa1ebed5c36a6988907828de0bd",
+      "status": "failed",
+      "finished_at": "2026-12-22T09:11:01.964369+00:00",
+      "reasons": [
+        "symptom_not_observed"
+      ]
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:2740da9656e580b9a834472321f5540d27a3852fed792ae29d62bac7fde35f5e",
+      "status": "passed",
+      "finished_at": "2026-12-22T09:12:33.922619+00:00",
+      "reasons": []
     }
   ]
 }

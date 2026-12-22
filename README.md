@@ -34,6 +34,10 @@ The audit uses synthetic data and a blocking stub. A true value for `restart_rea
 
 The offline checker validates the saved record and world structure. Admission happens on Sim Hours. Sealed scenario files, answer keys, private rubrics, credentials and local database state stay outside Git. Keep product terms in the product registry and business policy in the rules registry. No API key is required to run this version.
 
+## Interim checkpoint
+
+[Sim Hours recorded six admissions](docs/review/project-status.json) against the same world on 22 December 2026. All seven assignment checks were green and the submission count was zero. The [interview guide](docs/review/interim-defense.md) explains the business decisions and the limits of the evidence. See the [latest local tests](docs/review/interim-tests.txt) and [earlier failed versions](docs/review/admission-history.json). Recheck the live assignment before submitting.
+
 ## Interview notes
 
 A shared executor gives each role one place to enforce permissions and record actions. Retries create a second decision point. When a receipt is missing, recheck consent, kill state and the approved payload before retrying. When a receipt exists, reconcile it without repeating the effect. The [audit probe](docs/review/review_safety.py) shows why passing the existing crash tests alone is insufficient.
