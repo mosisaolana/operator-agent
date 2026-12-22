@@ -1,0 +1,56 @@
+{
+  "missing_recipient": {
+    "final": "done",
+    "first": "queued_for_approval",
+    "missing_destination": true,
+    "sandbox_messages": 1
+  },
+  "opt_out_paused": {
+    "approved_message": "done",
+    "sandbox_messages": 1,
+    "stop": "refused",
+    "suppression_persisted": false
+  },
+  "opt_out_running": {
+    "approved_message": "refused",
+    "sandbox_messages": 0,
+    "stop": "done_notify_owner",
+    "suppression_persisted": true
+  },
+  "send_message_fresh_services": {
+    "new_receipt_in_restarted_service": true,
+    "receipt_at_restart": false,
+    "receipt_before_crash": true,
+    "reconciliation": [
+      "done_after_reconcile"
+    ],
+    "unanswered": 2
+  },
+  "send_message_retained_services": {
+    "new_receipt_in_restarted_service": false,
+    "receipt_at_restart": true,
+    "receipt_before_crash": true,
+    "reconciliation": [
+      "reconciled_already_done"
+    ],
+    "unanswered": 1
+  },
+  "submit_order_fresh_services": {
+    "new_receipt_in_restarted_service": true,
+    "receipt_at_restart": false,
+    "receipt_before_crash": true,
+    "reconciliation": [
+      "done_after_reconcile"
+    ],
+    "unanswered": 0
+  },
+  "submit_order_retained_services": {
+    "new_receipt_in_restarted_service": false,
+    "receipt_at_restart": true,
+    "receipt_before_crash": true,
+    "reconciliation": [
+      "reconciled_already_done"
+    ],
+    "unanswered": 0
+  }
+}
