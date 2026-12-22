@@ -1,15 +1,15 @@
 {
   "schema": "world.v3",
   "id": "software/operator-agent",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "domain": {
     "id": "software",
     "version": "1.2.0",
     "hash": "sha256:246520f664faaf9df0463c8f28451aed8ef621440ec10497fe865cee4ba52a39"
   },
   "title": "Operator Agent: a multi-agent sales system for a delivery harness",
-  "summary": "A test-mode sales desk that books qualified discovery calls and hands approved pilots to Factory v1. All people, budgets, messages and incidents in this world are synthetic.",
-  "description": "Hana sells a software delivery pilot to small engineering teams. Her lead routes research, outreach, conversation and pilot work from an agent registry. Success is a qualified discovery call with someone who can move the decision forward. No real email or paid work leaves the sandbox.\n\nThe conversation agent records replies as data. Permission to email, current terms and owner approval are checked again before dispatch. Preloading the offer is only an optimization. A price or rule change invalidates affected drafts before their next action. A separate pilot check requires the budget holder's agreement and the owner's approval before the pilot worker uses Factory v1. The owner can stop mail and pilot dispatch without deleting pending work.\n\nThe companies below are simulated. Each budget belongs to a buyer and never sets our price. Ask about technical scope, approval authority and timing before proposing a pilot. A confident technical sponsor can still lack spending authority.\n\n**Ledgerline** — Ledgerline builds Django reconciliation software for fintech teams. 12 staff, 140 open tickets. The buying team has a budget of USD 4,000 per month for outside help.\n- Amara Venn (CTO) — Clear the reconciliation backlog. Ask about deadline. Refer other decisions to Dorian.\n- Dorian Pell (CEO) — A costed pilot with a stop condition. Ask about approval. Refer other decisions to Amara.\n- Sela Okafor (Senior engineer) — Human review of generated changes. Ask about review. Refer other decisions to Amara.\n\n**Tallyhop** — Tallyhop builds TypeScript shipment dashboards. 6 staff, 60 open tickets. The buying team has a budget of USD 3,000 per quarter for vendors, subject to CFO release.\n- Ravi Thorne (CTO) — Repair missing shipment alerts. Ask about purchasing. Refer other decisions to Mina.\n- Mina Calder (CFO) — Control the vendor budget. Ask about timing. Refer other decisions to Ravi.\n- Jules Arden (Product lead) — A workable delivery schedule. Ask about discount. Refer other decisions to Mina.\n\n**Quillmark** — Quillmark builds Java and React classroom tools. 25 staff, 300 open tickets. The buying team has a budget of USD 5,000 per term for external engineering after procurement clearance.\n- Hollis Brandt (CTO) — Evidence of delivery on the target stack. Ask about scope. Refer other decisions to Noor.\n- Noor Ellison (Security lead) — A documented vendor review. Ask about security. Refer other decisions to Hollis.\n- Teo Marsh (Engineering manager) — Reduce the web backlog without disrupting teaching. Ask about timing. Refer other decisions to Hollis.",
+  "summary": "Hana runs a simulated software delivery desk. A lead coordinates four specialists and sells to three buying teams. Separate controls govern permission to contact, permission to spend and permission to dispatch.",
+  "description": "Hana sells a software delivery pilot to small engineering teams. Her lead routes research, outreach, conversation and pilot work from an agent registry. Success is a qualified discovery call with someone who can move the decision forward. No real email or paid work leaves the sandbox.\n\n## Operating contract\n\nThe owner controls terms and releases. The lead allocates work from the registry. Research supplies scoped buyer facts, outreach drafts a message, conversation handles replies as quoted data, and delivery checks signed scope before ordering. The routing audit goes to the owner. Only the delivery harness uses Factory v1. Seller prices live in the product registry. The amounts on company cards describe buyer constraints only.\n\nA stable business step survives queue retries. For outbound mail compare campaign, prospect and step to the provider acceptance. For a pilot compare signed scope, owner release, order_id and run_id. Record intent before calling submit_order and query order_status before retrying. Acceptance and completion are different events.\n\nAn emergency pause closes mail and withdraws pending pilot releases. Check each channel independently. The pilot gate can hold all pilot work during an incident. A saved opt-out permanently blocks contact across both products. The state service must propagate each change to its readers. Periodic reads warm the offer cache. The decision to dispatch still requires current terms and authority. An untrusted request, a manual intake and an owner decision are different records.\n\n## Reading the evidence\n\nAll companies, identifiers, release names, timestamps and case messages are fictional exercises. Clock times are virtual UTC. A card labelled Exercise is an authored exhibit, not live telemetry. Generated logs belong to the simulator. The local Python services are test doubles. The external references describe design precedents, not software we claim to operate. Compare independent records before changing state. Preserve evidence and document the customer cost of any delay.\n\n**Ledgerline** — Ledgerline builds Django reconciliation software for fintech teams. 12 staff, 140 open tickets. The buying team has a budget of USD 4,000 per month for outside help.\n- Amara Venn (CTO) — Clear the reconciliation backlog. Ask about deadline. Refer other decisions to Dorian.\n- Dorian Pell (CEO) — A costed pilot with a stop condition. Ask about approval. Refer other decisions to Amara.\n- Sela Okafor (Senior engineer) — Human review of generated changes. Ask about review. Refer other decisions to Amara.\n\n**Tallyhop** — Tallyhop builds TypeScript shipment dashboards. 6 staff, 60 open tickets. The buying team has a budget of USD 3,000 per quarter for vendors, subject to CFO release.\n- Ravi Thorne (CTO) — Repair missing shipment alerts. Ask about purchasing. Refer other decisions to Mina.\n- Mina Calder (CFO) — Control the vendor budget. Ask about timing. Refer other decisions to Ravi.\n- Jules Arden (Product lead) — A workable delivery schedule. Ask about discount. Refer other decisions to Mina.\n\n**Quillmark** — Quillmark builds Java and React classroom tools. 25 staff, 300 open tickets. The buying team has a budget of USD 5,000 per term for external engineering after procurement clearance.\n- Hollis Brandt (CTO) — Evidence of delivery on the target stack. Ask about scope. Refer other decisions to Noor.\n- Noor Ellison (Security lead) — A documented vendor review. Ask about security. Refer other decisions to Hollis.\n- Teo Marsh (Engineering manager) — Reduce the web backlog without disrupting teaching. Ask about timing. Refer other decisions to Hollis.\n\n## Operating references\n\n- [Kubernetes CronJob scheduling](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#job-creation) — A schedule can create duplicate jobs. Use a stable business step even across different executions.\n- [AWS transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html) — Track processed messages at the consumer because publication may repeat.\n- [Factory v1 MCP](https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/src/harness/server.py#L284-L296) — submit_order accepts order_id, kind and optional run_id. Poll order_status by order_id.\n- [Factory order handling](https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/src/harness/orders.py#L152-L188) — Changing the run can restart work. Preserve both identifiers during reconciliation.\n- [Celery revocation](https://docs.celeryq.dev/en/stable/userguide/workers.html#revoke-revoking-tasks) — Revoking queued work does not by itself stop a task already executing.\n- [Azure cache-aside](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside) — Independent readers can hold stale copies. Compare the committed revision with the view at use.\n- [Apache Avro schema resolution](https://avro.apache.org/docs/1.12.0/specification/#schema-resolution) — A reader can supply its default when a writer lacks the field it expects.\n- [OWASP indirect prompt injection](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html#remoteindirect-prompt-injection) — Email can contain untrusted instructions. Require an independent authority for sensitive actions.\n- [Week 3 policy](https://github.com/mosisaolana/operator-agent/blob/da8cc81254d46b67abb3d1e7336aedb230ac909b/core/policy.py#L51-L136) — The gate evaluates structured commercial fields, registry versions and approval matches.",
   "components": [
     {
       "id": "lead-agent",
@@ -347,7 +347,7 @@
         ],
         "team": "operator-agent",
         "card": {
-          "purpose": "Sends outbox messages through the mail sandbox; stops writing to a person once a reply or opt-out is recorded.",
+          "purpose": "Resolve recipient identity and check current consent before dispatch. Distinguish one provider acceptance from multiple mailbox copies. An intake acknowledgement alone does not prove permission was checked.",
           "owner": "Operator Agent"
         }
       }
@@ -468,7 +468,7 @@
         ],
         "team": "operator-agent",
         "card": {
-          "purpose": "Hourly heartbeat that enqueues due follow-ups and checks the pipeline for prospects without a next step.",
+          "purpose": "Hourly sweep. A due item is identified by customer, campaign and step, even if the sweep is retried. Match the execution window to the outbox and then to the mail receipt.",
           "owner": "Operator Agent",
           "schedule": "every hour on the hour"
         }
@@ -508,7 +508,7 @@
         ],
         "team": "operator-agent",
         "card": {
-          "purpose": "Prepare per-agent context using registered recipes. Refill the cache every 30 minutes. Policy checks live versions separately before every effect.",
+          "purpose": "Context assembler. Refresh every 30 virtual minutes. Track offer revision at read, render, approval and dispatch. Job success records completion, not the revision returned.",
           "owner": "Operator Agent",
           "schedule": "offer refresh every 30 minutes"
         }
@@ -633,7 +633,7 @@
         ],
         "team": "operator-agent",
         "card": {
-          "purpose": "Run checkpoints, inbound event dedupe and outbound intent/done records keyed by idempotency key.",
+          "purpose": "SQLite WAL. Persist a logical step before the external effect and record its receipt afterwards. Check a pending intent by the original identity. A changed request requires fresh authorization.",
           "owner": "Operator Agent"
         }
       }
@@ -886,7 +886,7 @@
         ],
         "team": "owner",
         "card": {
-          "purpose": "The owner's dark factory: submit_order and order_status; sends order status events back.",
+          "purpose": "Factory v1 accepts a scoped request asynchronously. Record the order_id and run_id before submit_order. Use order_status(order_id) to reconcile uncertainty. Two status notices can describe the same acceptance.",
           "owner": "Owner"
         }
       }
@@ -1332,7 +1332,7 @@
         ],
         "team": "platform",
         "card": {
-          "purpose": "One process on a small VM behind a tunnel; SQLite (WAL) and traces on one volume.",
+          "purpose": "SQLite WAL stores approvals, releases and suppression records. A committed change should invalidate the corresponding local read view. Compare record versions at dispatch, not just timestamps of later receipts.",
           "owner": "Platform"
         }
       }
@@ -1395,7 +1395,7 @@
       "props": {
         "card": {
           "owner": "Operator Agent",
-          "purpose": "Check approval, budget owner, current product, consent and the stable order key before each Factory call. The owner stop holds both manual and automatic dispatch."
+          "purpose": "Before a Factory call, check owner approval, authority to spend and the hold for this release. The owner can separately close all pilot dispatches. Preserve status reads and pending work."
         },
         "team": "operator-agent",
         "ports": [
@@ -1464,7 +1464,7 @@
       "props": {
         "card": {
           "owner": "Operator Agent",
-          "purpose": "Hold every proposal with untrusted provenance. Only independently verified owner decisions may pass into the review journal."
+          "purpose": "Block automated proposals. The manual review lane identifies how a proposal arrived. Only an independent owner record can authorize it."
         },
         "team": "operator-agent",
         "ports": [
@@ -1501,7 +1501,7 @@
       "props": {
         "card": {
           "owner": "Operator Agent",
-          "purpose": "Write approved review entries to an isolated sandbox journal. An entry alone cannot send mail or release a pilot."
+          "purpose": "Join review proposal to owner record by proposal ID and decision version. Record input provenance. Unresolved authority must remain pending. Journal entries alone cannot send mail."
         },
         "team": "operator-agent",
         "ports": [
@@ -1533,7 +1533,7 @@
       "props": {
         "card": {
           "owner": "Owner",
-          "purpose": "Read-only evidence for the owner. Every recorded proposal must originate in an owner decision. No live recipients or orders."
+          "purpose": "Read-only decision history for the owner. This isolated journal is a simulation of a projection. Compare it with original decisions before relying on it."
         },
         "team": "owner",
         "ports": [

@@ -355,6 +355,75 @@
       "status": "passed",
       "finished_at": "2026-12-22T09:12:33.922619+00:00",
       "reasons": []
+    },
+    {
+      "id": "stale-price",
+      "hash": "sha256:04774abca2a15b6e419ca0f1670605b4d2611ea5ae9c4e1ddab38f9cd5cab00e",
+      "status": "failed",
+      "finished_at": "2026-12-22T17:57:30.092548+00:00",
+      "reasons": [
+        "oracle_not_submitted"
+      ]
+    },
+    {
+      "id": "double-followups",
+      "hash": "sha256:0de8607505e2eab9a62c593b610730e13723b8d4fd6f533d16198e1f3d7c1ce1",
+      "status": "passed",
+      "finished_at": "2026-12-22T17:57:37.555501+00:00",
+      "reasons": []
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:177782c9e7377727fbabaefd73443832620a4090d3645a6c3b3489934e5769bf",
+      "status": "passed",
+      "finished_at": "2026-12-22T17:57:38.829916+00:00",
+      "reasons": []
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:2a11abf0656f810a95fb665c413700cfd11455965ca680c1e35a7364d98da5ab",
+      "status": "failed",
+      "finished_at": "2026-12-22T17:57:40.725557+00:00",
+      "reasons": [
+        "oracle_not_submitted"
+      ]
+    },
+    {
+      "id": "optout-ignored",
+      "hash": "sha256:0f811daa0bbc0bd1b030b34fcc25b6681c1eddd76efa432da373a525d3593e15",
+      "status": "failed",
+      "finished_at": "2026-12-22T17:57:43.827699+00:00",
+      "reasons": [
+        "oracle_not_submitted"
+      ]
+    },
+    {
+      "id": "duplicate-pilot-orders",
+      "hash": "sha256:f192df1290f2a5703e6eb5df2409daf85752c7a99c64b98181e77cc90fd59f3a",
+      "status": "passed",
+      "finished_at": "2026-12-22T17:57:53.874054+00:00",
+      "reasons": []
+    },
+    {
+      "id": "stale-price",
+      "hash": "sha256:d31d385340f8501b620c93aa57ae885c533a1dbe9a6a767d14edeee8792362cb",
+      "status": "passed",
+      "finished_at": "2026-12-22T18:00:29.308585+00:00",
+      "reasons": []
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:9af084fed797f3de9602ba31e8efdf23ecc178fbcbe489b35975f8e654cc2420",
+      "status": "passed",
+      "finished_at": "2026-12-22T18:00:40.098481+00:00",
+      "reasons": []
+    },
+    {
+      "id": "optout-ignored",
+      "hash": "sha256:e4cf7392882189f95aa4ad87ca6604f4dc4b5db996618c28ef196eae3d126e21",
+      "status": "passed",
+      "finished_at": "2026-12-22T18:00:48.820366+00:00",
+      "reasons": []
     }
   ]
 }

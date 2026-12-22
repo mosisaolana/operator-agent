@@ -36,7 +36,9 @@ The offline checker validates the saved record and world structure. Admission ha
 
 ## Interim checkpoint
 
-[Sim Hours recorded six admissions](docs/review/project-status.json) against the same world on 22 December 2026. All seven assignment checks were green and the submission count was zero. The [interview guide](docs/review/interim-defense.md) explains the business decisions and the limits of the evidence. See the [latest local tests](docs/review/interim-tests.txt) and [earlier failed versions](docs/review/admission-history.json). Recheck the live assignment before submitting.
+**Revision two is saved in Sim Hours and awaits the owner’s decision.** The [current snapshot](docs/review/project-status.json) shows six admitted scenarios on world 2.0.0, all seven checks green and one earlier submission. Only [attempt one](docs/review/interim-grade.json) has a grade, 60/100. The [original snapshot](docs/review/attempt-one.json) and [check history](docs/review/admission-history.json) preserve the comparison.
+
+Start with the [six decisions and source index](docs/review/operating-sources.md). Then read the [interview brief](docs/review/interim-defense.md), [test log](docs/review/revision-tests.txt) and [open issues](CLAIMS.md). In Sim Hours, review the saved project under Play → Projects before the Wednesday 23 December 2026 deadline at 20:00 UTC. No upload is needed for the existing drafts. Keep the recovery files private.
 
 ## Interview notes
 

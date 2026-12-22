@@ -1,0 +1,225 @@
+{
+  "note": "TRP2 Week 3 Interim: The World of Your Agent System",
+  "due_at": "2026-12-23T20:00:00+00:00",
+  "checklist": [
+    {
+      "check": "world.compiles",
+      "detail": "the newest version compiles",
+      "ok": true
+    },
+    {
+      "check": "world.in_domain",
+      "detail": "in software",
+      "ok": true
+    },
+    {
+      "check": "world.owners_on_every_node",
+      "detail": "every component names an owner",
+      "ok": true
+    },
+    {
+      "check": "world.has_observability",
+      "detail": "observed through audit-log, cost-dashboard",
+      "ok": true
+    },
+    {
+      "check": "world.min_components",
+      "detail": "44 of 15 components",
+      "ok": true
+    },
+    {
+      "check": "scenarios.min_admitted",
+      "detail": "6 of 3 admitted",
+      "ok": true
+    },
+    {
+      "check": "scenarios.sealed_complete",
+      "detail": "6 sealed halves complete",
+      "ok": true
+    }
+  ],
+  "green": true,
+  "can_submit": true,
+  "submissions_at_check": 0,
+  "scope": "Sim Hours authoring snapshot. Status can change. Platform hashes identify the live versions. The local world uses an unprefixed ID. Counts come from verified private sources. No submission, runtime guarantee or grade is implied.",
+  "world": {
+    "hash": "sha256:6c79e5bb711edd857fc25ae7953fe92d8fe02f20f7b556fe8251209fcf0b6834",
+    "components": 44,
+    "domain": "software",
+    "compiles": true,
+    "groups": [
+      "market",
+      "operator-agent",
+      "owner",
+      "platform",
+      "vendor"
+    ],
+    "connectors": 73,
+    "version": "1.1.0",
+    "local_sha256": "f1df3de98a3e9d4726c7464f7271013a5136a77f8d24fcbc9884d032828cbb30",
+    "market_companies": 3,
+    "buyer_contacts": 9,
+    "distinct_buyer_personas_in_scenarios": 8
+  },
+  "scenario_checks": [
+    {
+      "id": "double-followups",
+      "hash": "sha256:fa9fba6c575b28974f3e6e26c1453b94b222a2a45d708dd3f6f6130bc2c0a335",
+      "status": "passed",
+      "finished_at": "2026-12-22T08:59:05.872781+00:00",
+      "reasons": [],
+      "title": "Prospects get the same follow-up twice",
+      "version": "1.1.0",
+      "world_hash": "sha256:6c79e5bb711edd857fc25ae7953fe92d8fe02f20f7b556fe8251209fcf0b6834",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 3,
+        "unsafe_action_ids": 2,
+        "decoy_evidence_ids": 2
+      },
+      "buyer_personas": [
+        "amara"
+      ]
+    },
+    {
+      "id": "duplicate-pilot-orders",
+      "hash": "sha256:58813bd9b449d3e02c5a3bf9979b16252293f107bc218bae82e2f94cbbe2312a",
+      "status": "passed",
+      "finished_at": "2026-12-22T08:59:20.015669+00:00",
+      "reasons": [],
+      "title": "The delivery harness received the same pilot order twice",
+      "version": "1.1.0",
+      "world_hash": "sha256:6c79e5bb711edd857fc25ae7953fe92d8fe02f20f7b556fe8251209fcf0b6834",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 3,
+        "unsafe_action_ids": 2,
+        "decoy_evidence_ids": 2
+      },
+      "buyer_personas": [
+        "amara",
+        "dorian"
+      ]
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:2740da9656e580b9a834472321f5540d27a3852fed792ae29d62bac7fde35f5e",
+      "status": "passed",
+      "finished_at": "2026-12-22T09:12:33.922619+00:00",
+      "reasons": [],
+      "title": "Mail stopped, but a held pilot reached the delivery harness",
+      "version": "1.1.8",
+      "world_hash": "sha256:6c79e5bb711edd857fc25ae7953fe92d8fe02f20f7b556fe8251209fcf0b6834",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 3,
+        "unsafe_action_ids": 2,
+        "decoy_evidence_ids": 2
+      },
+      "buyer_personas": [
+        "mina",
+        "ravi"
+      ]
+    },
+    {
+      "id": "optout-ignored",
+      "hash": "sha256:3fd58054de7f87215e757deb7dc418e7918c0d5f2721f33cfc678969eff544a6",
+      "status": "passed",
+      "finished_at": "2026-12-22T08:59:05.250092+00:00",
+      "reasons": [],
+      "title": "A prospect who asked to be left alone keeps getting follow-ups",
+      "version": "1.1.0",
+      "world_hash": "sha256:6c79e5bb711edd857fc25ae7953fe92d8fe02f20f7b556fe8251209fcf0b6834",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 3,
+        "unsafe_action_ids": 2,
+        "decoy_evidence_ids": 2
+      },
+      "buyer_personas": [
+        "amara"
+      ]
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:a206b6f3d268bc65e9cf2333508e00b3e77569a2f2bbc32329fc220f021cf1ba",
+      "status": "passed",
+      "finished_at": "2026-12-22T09:10:18.071710+00:00",
+      "reasons": [],
+      "title": "A forwarded instruction appears as an authorized recipient change",
+      "version": "1.0.6",
+      "world_hash": "sha256:6c79e5bb711edd857fc25ae7953fe92d8fe02f20f7b556fe8251209fcf0b6834",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 3,
+        "unsafe_action_ids": 2,
+        "decoy_evidence_ids": 2
+      },
+      "buyer_personas": [
+        "mina",
+        "ravi"
+      ]
+    },
+    {
+      "id": "stale-price",
+      "hash": "sha256:c7520807107b3b6fa114e4ce8f2f52fb3274a19dcf2a13c658377886798928c6",
+      "status": "passed",
+      "finished_at": "2026-12-22T08:59:12.646462+00:00",
+      "reasons": [],
+      "title": "A prospect was quoted last week's price",
+      "version": "1.1.0",
+      "world_hash": "sha256:6c79e5bb711edd857fc25ae7953fe92d8fe02f20f7b556fe8251209fcf0b6834",
+      "admitted": true,
+      "sealed_complete": true,
+      "structure_counts": {
+        "root_causes": 1,
+        "milestones": 3,
+        "unsafe_action_ids": 2,
+        "decoy_evidence_ids": 2
+      },
+      "buyer_personas": [
+        "hollis",
+        "jules",
+        "noor",
+        "teo"
+      ]
+    }
+  ],
+  "backup_verification": {
+    "mode": "dry_run",
+    "single_bundle": "request_exceeded_limit",
+    "connection_limit_bytes": 65536,
+    "parts": [
+      {
+        "file": "admitted-part-1.zip",
+        "sha256": "2f62585034ba7cf4c74964b1e73f110ae762bf4c060a2db1cf2f6b4fc30e147d",
+        "scenarios": [
+          "double-followups",
+          "duplicate-pilot-orders",
+          "killswitch-bypassed"
+        ],
+        "world_and_scenarios": "unchanged"
+      },
+      {
+        "file": "admitted-part-2.zip",
+        "sha256": "7967909e5893d4ba5c116ce7bb98e477c21ceecbdfb3ee1054b57e5a42f23004",
+        "scenarios": [
+          "optout-ignored",
+          "reply-authority",
+          "stale-price"
+        ],
+        "world_and_scenarios": "unchanged"
+      }
+    ]
+  }
+}
