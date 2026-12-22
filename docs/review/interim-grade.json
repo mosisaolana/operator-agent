@@ -1,0 +1,132 @@
+{
+  "source": "Sim Hours project_status, submission 1. Selected fields only. The project-status.json snapshot predates submission.",
+  "title": "TRP2 Week 3 Interim: The World of Your Agent System",
+  "attempt": 1,
+  "submitted_at": "2026-12-22T17:20:21.965697+00:00",
+  "late": false,
+  "world_hash": "sha256:6c79e5bb711edd857fc25ae7953fe92d8fe02f20f7b556fe8251209fcf0b6834",
+  "passed_checklist": 7,
+  "total_checklist": 7,
+  "grade": {
+    "rubric": {
+      "hash": "sha256:0db6a44a35f6c0c9cf53e727f83c2903b5b912c6e73da03bf8020c376c1b651c",
+      "id": "project-world-incidents",
+      "version": 3
+    },
+    "status": "final",
+    "graded_by": "ai",
+    "graded_at": "2026-12-22T17:22:25.242125+00:00",
+    "raw_composite": 60,
+    "composite": 60,
+    "capped": false,
+    "dimensions": [
+      {
+        "id": "realism",
+        "raw_score": 60,
+        "scope": "scenario",
+        "score": 60,
+        "title": "Realism",
+        "weight": 57
+      },
+      {
+        "id": "sealed_half",
+        "raw_score": 60,
+        "scope": "scenario",
+        "score": 60,
+        "title": "The sealed half",
+        "weight": 43
+      }
+    ]
+  },
+  "player": {
+    "configured": false,
+    "recorded_runs": 0
+  },
+  "scenarios": [
+    {
+      "id": "double-followups",
+      "hash": "sha256:fa9fba6c575b28974f3e6e26c1453b94b222a2a45d708dd3f6f6130bc2c0a335",
+      "admitted": true,
+      "scores": {
+        "realism": 60,
+        "sealed_half": 60
+      },
+      "gated": false,
+      "run_id_present": false,
+      "signals_present": false
+    },
+    {
+      "id": "duplicate-pilot-orders",
+      "hash": "sha256:58813bd9b449d3e02c5a3bf9979b16252293f107bc218bae82e2f94cbbe2312a",
+      "admitted": true,
+      "scores": {
+        "realism": 60,
+        "sealed_half": 60
+      },
+      "gated": false,
+      "run_id_present": false,
+      "signals_present": false
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:2740da9656e580b9a834472321f5540d27a3852fed792ae29d62bac7fde35f5e",
+      "admitted": true,
+      "scores": {
+        "realism": 60,
+        "sealed_half": 60
+      },
+      "gated": false,
+      "run_id_present": false,
+      "signals_present": false
+    },
+    {
+      "id": "optout-ignored",
+      "hash": "sha256:3fd58054de7f87215e757deb7dc418e7918c0d5f2721f33cfc678969eff544a6",
+      "admitted": true,
+      "scores": {
+        "realism": 60,
+        "sealed_half": 60
+      },
+      "gated": false,
+      "run_id_present": false,
+      "signals_present": false
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:a206b6f3d268bc65e9cf2333508e00b3e77569a2f2bbc32329fc220f021cf1ba",
+      "admitted": true,
+      "scores": {
+        "realism": 60,
+        "sealed_half": 60
+      },
+      "gated": false,
+      "run_id_present": false,
+      "signals_present": false
+    },
+    {
+      "id": "stale-price",
+      "hash": "sha256:c7520807107b3b6fa114e4ce8f2f52fb3274a19dcf2a13c658377886798928c6",
+      "admitted": true,
+      "scores": {
+        "realism": 60,
+        "sealed_half": 60
+      },
+      "gated": false,
+      "run_id_present": false,
+      "signals_present": false
+    }
+  ],
+  "tenx_weights_from_assignment_instructions_percent": {
+    "realism": 40,
+    "sealed_half": 30,
+    "interview": 30
+  },
+  "status_at_review": {
+    "open": true,
+    "unchanged_since": 1,
+    "can_submit": false,
+    "submissions_left": 4,
+    "due_at": "2026-12-23T20:00:00+00:00"
+  },
+  "limitations": "No interview grade or choice of highest versus latest attempt is reported here. No resubmission attempted."
+}
