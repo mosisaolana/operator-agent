@@ -1,0 +1,50 @@
+23 December 2026 | Revision 3.0 | Linux | synthetic data only
+Python 3.12.16
+pytest 9.2.0
+python scripts/check_world.py
+Offline snapshot | 44 components | 73 directed pairs | 9 contacts | 6 admitted | 0 errors
+python -m pytest -q -p no:cacheprovider
+..............................................................           [100%]
+=============================== warnings summary ===============================
+anyio/pytest_plugin.py:14
+  anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+62 passed, 1 warning in 11.66s
+python -m docs.review.preflight
+python -m docs.review.second_pass --check
+Exit code 1
+Preflight observations match preflight.json.
+Outside-cast referrals, earlier and revised 3 0
+All other fields match second_pass.json.
+Controls passed 6 of 6
+Unmet targets 11 of 11
+UNMET accepted_pilot_updates_pipeline
+UNMET factory_respects_capacity
+UNMET forgotten_value_stays_absent
+UNMET interrupted_stop_event_recovered
+UNMET newest_value_survives_recovery
+UNMET no_dispatch_after_conflicting_decisions
+UNMET one_approval_per_pending_action
+UNMET owner_handoff_avoids_factory
+UNMET recorded_stop_updates_pipeline
+UNMET rejected_request_stays_closed
+UNMET unanswered_cap_includes_quotes
+python -m docs.review.boundary_checks --check
+Exit code 1
+All fields match boundary-results.json.
+Controls passed 8 of 8
+Unmet targets 9 of 9
+UNMET lead_read_scope_enforced
+UNMET negative_budget_decision_blocked
+UNMET reimport_stays_suppressed
+UNMET same_step_once_across_routes
+UNMET shared_scope_protected
+UNMET stale_body_never_dispatched
+UNMET status_bound_to_customer
+UNMET trace_ids_distinct
+UNMET write_bound_to_prospect

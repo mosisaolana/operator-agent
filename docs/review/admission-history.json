@@ -535,6 +535,48 @@
       "status": "passed",
       "finished_at": "2026-12-22T19:41:41.047252+00:00",
       "reasons": []
+    },
+    {
+      "id": "double-followups",
+      "hash": "sha256:8dacd5a7606e35c496b43bbd97faaed97e14b15d2e0f11f77dec9936bf2b8285",
+      "status": "passed",
+      "finished_at": "2026-12-23T05:07:05.474451+00:00",
+      "reasons": []
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:c751f2c94cdc37db470c27699339e6c3c76390e772ecdaee42e8591c9c9bd66a",
+      "status": "passed",
+      "finished_at": "2026-12-23T05:07:14.152534+00:00",
+      "reasons": []
+    },
+    {
+      "id": "duplicate-pilot-orders",
+      "hash": "sha256:2ce4ee063e9f88521c0412f878b56c2f1be9a9c4df1f62f1d307f81b203fc26b",
+      "status": "passed",
+      "finished_at": "2026-12-23T05:07:23.028852+00:00",
+      "reasons": []
+    },
+    {
+      "id": "optout-ignored",
+      "hash": "sha256:0e5c61d4baf5136b42f6453c435722f0f9463410f63820fe3f6e213a9d50a5f3",
+      "status": "passed",
+      "finished_at": "2026-12-23T05:07:59.530106+00:00",
+      "reasons": []
+    },
+    {
+      "id": "stale-price",
+      "hash": "sha256:2f49f0d84a3868b74bf7b51d0195e9cd43ce6b3d93ffcb7f39ba5783dcfa7183",
+      "status": "passed",
+      "finished_at": "2026-12-23T05:08:03.157809+00:00",
+      "reasons": []
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:30ddbb4dbb3e956e303a42b8a47ecf39638d6adb11dc8f33c15f9e2d1dde298b",
+      "status": "passed",
+      "finished_at": "2026-12-23T05:08:08.406369+00:00",
+      "reasons": []
     }
   ]
 }

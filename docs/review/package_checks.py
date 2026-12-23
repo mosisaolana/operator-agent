@@ -1,6 +1,6 @@
-"""Inspect the pinned private v2.1 or v2.2 export outside Git. Print only aggregated observations.
+"""Inspect the pinned private v2.1, v2.2 or v3.0 export outside Git. Print only aggregated observations.
 
-The two scripts executed below are from the pinned export. Changes are limited to
+The scripts executed below are from the pinned export. Changes are limited to
 copies of the private fixtures in a temporary directory. No calls to Sim Hours.
 """
 import argparse
@@ -14,7 +14,8 @@ from tempfile import TemporaryDirectory
 import zipfile
 
 PREVIOUS = "7794b5c936dc8d90d0480caa76dd6b0d68439e022ff90612e77078c110698dcc"
-CURRENT = "9066446986ba120a348d29d7baaef0a0750d12e2d5be5625fda4c24bee044e7f"
+SECOND = "9066446986ba120a348d29d7baaef0a0750d12e2d5be5625fda4c24bee044e7f"
+CURRENT = "8658b0a291d027e725c5894a32205d08212f73a11ee05b1d01b3f812b97a1a5e"
 HERE = Path(__file__).resolve().parent
 
 
@@ -27,15 +28,22 @@ def invoke(root, script, *args):
                           cwd=root, capture_output=True, timeout=45)
 
 
-def inspect(root, current=False):
-    status = load(HERE / ("project-status.json" if current else "revision-2.1.json"))
+def inspect(root, current=False, legacy=False):
+    status = load(HERE / ("revision-2.2.json" if legacy else ("project-status.json" if current else "revision-2.1.json")))
     if status != load(root / "evidence/project-status.json"):
         raise ValueError("Different assignment snapshot")
     if invoke(root, "verify.py").returncode:
         raise ValueError("Original did not verify")
     practice = invoke(root, "practice.py", "--check")
-    if practice.returncode or json.loads(practice.stdout) != load(HERE / ("decision-checks.json" if current else "decision-checks-2.1.json")):
+    if practice.returncode or json.loads(practice.stdout) != load(HERE / ("decision-checks-2.2.json" if legacy else ("decision-checks.json" if current else "decision-checks-2.1.json"))):
         raise ValueError("Different practice results")
+    if current and not legacy:
+        timeline = invoke(root, "timeline.py")
+        if timeline.returncode or json.loads(timeline.stdout) != load(HERE / "timeline-3.0.json"):
+            raise ValueError("Changed timeline audit")
+        challenge = invoke(root, "challenge.py")
+        if challenge.returncode or json.loads(challenge.stdout) != load(HERE / "challenge-3.0.json"):
+            raise ValueError("Changed public-record audit")
     world = load(root / "current/world.yaml")
     props = {c["id"]: c["props"] for c in world["components"]}
     rows = {}
@@ -140,11 +148,11 @@ def main():
     parser.add_argument("backup", type=Path)
     data = parser.parse_args().backup.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
-    if digest not in (PREVIOUS, CURRENT):
-        raise ValueError("Expected the v2.1 or v2.2 backup. Refusing to run a different file.")
+    if digest not in (PREVIOUS, SECOND, CURRENT):
+        raise ValueError("Expected the v2.1, v2.2 or v3.0 backup. Refusing to run a different file.")
     with TemporaryDirectory() as temporary, zipfile.ZipFile(io.BytesIO(data)) as bundle:
         bundle.extractall(temporary)
-        print(json.dumps(inspect(Path(temporary), current=digest == CURRENT), indent=2, ensure_ascii=False, sort_keys=True))
+        print(json.dumps(inspect(Path(temporary), current=digest != PREVIOUS, legacy=digest == SECOND), indent=2, ensure_ascii=False, sort_keys=True))
 
 
 if __name__ == "__main__":

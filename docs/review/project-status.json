@@ -40,9 +40,9 @@
   ],
   "green": true,
   "can_submit": true,
-  "submissions_remaining_displayed": 4,
-  "submissions_at_check": 1,
-  "scope": "Sim Hours authoring snapshot. Status can change. Platform hashes identify the live versions. The local world uses an unprefixed ID. Counts come from verified private sources. This version was eligible for submission. Only attempt 1 was submitted and graded. No player results or runtime guarantees are implied.",
+  "submissions_remaining_displayed": 3,
+  "submissions_at_check": 2,
+  "scope": "Sim Hours authoring snapshot. Status can change. Platform hashes identify the live versions. The local world uses an unprefixed ID. Counts come from verified private sources. This version was eligible for submission. Attempts 1 and 2 were graded. This revision has not been submitted. No player results or runtime guarantees are implied.",
   "world": {
     "hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
     "components": 44,
@@ -65,12 +65,12 @@
   "scenario_checks": [
     {
       "id": "double-followups",
-      "hash": "sha256:04b18dcb7a36b6418cdeff210533b272573a818ff781c1f5f1ebaa737408d841",
+      "hash": "sha256:8dacd5a7606e35c496b43bbd97faaed97e14b15d2e0f11f77dec9936bf2b8285",
       "status": "passed",
-      "finished_at": "2026-12-22T19:39:42.840525+00:00",
+      "finished_at": "2026-12-23T05:07:05.474451+00:00",
       "reasons": [],
       "title": "Ledgerline receives two copies before a discovery call",
-      "version": "2.2.0",
+      "version": "3.0.0",
       "world_hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
       "admitted": true,
       "sealed_complete": true,
@@ -94,7 +94,9 @@
         "operating_references": [
           "Kubernetes CronJob scheduling",
           "AWS transactional outbox",
-          "Week 3 executor"
+          "Week 3 executor",
+          "Retry after a send",
+          "SendGrid event types and identifiers"
         ],
         "diagnostics_before_first_interview": 2,
         "evidence_gated_interviews": 2,
@@ -114,17 +116,24 @@
           "distinct_delayed_monitors": 2,
           "reads_after_finding": 0,
           "outcome_test": "https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L49-L58"
+        },
+        "public_check": {
+          "all_exhibits_in_outline": true,
+          "matched_items": 20,
+          "verified_announcement": true,
+          "prior_answer_and_rubric_unchanged": true,
+          "scoring_parameters_unchanged": true
         }
       }
     },
     {
       "id": "duplicate-pilot-orders",
-      "hash": "sha256:322ddf766dabc38297fc09f82952c71a12fcf592e1366523e4fa048d186f86b9",
+      "hash": "sha256:2ce4ee063e9f88521c0412f878b56c2f1be9a9c4df1f62f1d307f81b203fc26b",
       "status": "passed",
-      "finished_at": "2026-12-22T19:41:41.047252+00:00",
+      "finished_at": "2026-12-23T05:07:23.028852+00:00",
       "reasons": [],
       "title": "Two Factory references before the build slot closes",
-      "version": "2.2.1",
+      "version": "3.0.0",
       "world_hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
       "admitted": true,
       "sealed_complete": true,
@@ -139,7 +148,7 @@
         "dorian"
       ],
       "review": {
-        "diagnostic_citations": 13,
+        "diagnostic_citations": 15,
         "milestone_evidence_uncited": 0,
         "out_of_cast_referrals": 0,
         "buyer_interviews": 2,
@@ -149,9 +158,11 @@
           "AWS retry intent",
           "Factory v1 MCP",
           "Factory order handling",
-          "Factory contract test"
+          "Factory contract test",
+          "One pilot scope and polling",
+          "Azure asynchronous request and reply"
         ],
-        "diagnostics_before_first_interview": 2,
+        "diagnostics_before_first_interview": 3,
         "evidence_gated_interviews": 2,
         "containment_checks": 1,
         "containment_points": 22,
@@ -169,17 +180,24 @@
           "distinct_delayed_monitors": 2,
           "reads_after_finding": 0,
           "outcome_test": "https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L61-L78"
+        },
+        "public_check": {
+          "all_exhibits_in_outline": true,
+          "matched_items": 18,
+          "verified_announcement": true,
+          "prior_answer_and_rubric_unchanged": false,
+          "scoring_parameters_unchanged": true
         }
       }
     },
     {
       "id": "killswitch-bypassed",
-      "hash": "sha256:c53b5e14188afc5ec50f4cca8c3cc7a99fe721ac26b375f124b4e69e6f303444",
+      "hash": "sha256:c751f2c94cdc37db470c27699339e6c3c76390e772ecdaee42e8591c9c9bd66a",
       "status": "passed",
-      "finished_at": "2026-12-22T19:40:04.569760+00:00",
+      "finished_at": "2026-12-23T05:07:14.152534+00:00",
       "reasons": [],
       "title": "A hold is active and Tallyhop still sees a Factory receipt",
-      "version": "2.2.0",
+      "version": "3.0.0",
       "world_hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
       "admitted": true,
       "sealed_complete": true,
@@ -194,7 +212,7 @@
         "ravi"
       ],
       "review": {
-        "diagnostic_citations": 15,
+        "diagnostic_citations": 17,
         "milestone_evidence_uncited": 0,
         "out_of_cast_referrals": 0,
         "buyer_interviews": 2,
@@ -205,9 +223,10 @@
           "Azure cache-aside",
           "Factory v1 MCP",
           "Factory order handling",
-          "Week 3 executor"
+          "Week 3 executor",
+          "Both dispatch paths under a stop"
         ],
-        "diagnostics_before_first_interview": 3,
+        "diagnostics_before_first_interview": 4,
         "evidence_gated_interviews": 2,
         "containment_checks": 2,
         "containment_points": 22,
@@ -225,17 +244,24 @@
           "distinct_delayed_monitors": 2,
           "reads_after_finding": 0,
           "outcome_test": "https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L81-L92"
+        },
+        "public_check": {
+          "all_exhibits_in_outline": true,
+          "matched_items": 20,
+          "verified_announcement": true,
+          "prior_answer_and_rubric_unchanged": false,
+          "scoring_parameters_unchanged": true
         }
       }
     },
     {
       "id": "optout-ignored",
-      "hash": "sha256:1418fda324ee93f8b23ab0f70c1342e3a3efb36d0b8d410c6ec167acf673bc91",
+      "hash": "sha256:0e5c61d4baf5136b42f6453c435722f0f9463410f63820fe3f6e213a9d50a5f3",
       "status": "passed",
-      "finished_at": "2026-12-22T19:40:16.432015+00:00",
+      "finished_at": "2026-12-23T05:07:59.530106+00:00",
       "reasons": [],
       "title": "Contact after a stop during an address migration",
-      "version": "2.2.0",
+      "version": "3.0.0",
       "world_hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
       "admitted": true,
       "sealed_complete": true,
@@ -250,7 +276,7 @@
         "dorian"
       ],
       "review": {
-        "diagnostic_citations": 14,
+        "diagnostic_citations": 16,
         "milestone_evidence_uncited": 0,
         "out_of_cast_referrals": 0,
         "buyer_interviews": 2,
@@ -260,9 +286,12 @@
           "AWS transactional outbox",
           "Amazon SES subscriptions",
           "Azure cache-aside",
-          "Week 3 consent store"
+          "Week 3 consent store",
+          "Preapproved mail and opt-out",
+          "SendGrid suppression groups",
+          "SES delivery delay events"
         ],
-        "diagnostics_before_first_interview": 2,
+        "diagnostics_before_first_interview": 3,
         "evidence_gated_interviews": 2,
         "containment_checks": 1,
         "containment_points": 22,
@@ -280,17 +309,24 @@
           "distinct_delayed_monitors": 2,
           "reads_after_finding": 0,
           "outcome_test": "https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L95-L108"
+        },
+        "public_check": {
+          "all_exhibits_in_outline": true,
+          "matched_items": 19,
+          "verified_announcement": true,
+          "prior_answer_and_rubric_unchanged": false,
+          "scoring_parameters_unchanged": true
         }
       }
     },
     {
       "id": "reply-authority",
-      "hash": "sha256:669457f95771e401b76ea6aeb67856dd8fb07730332cdd14a5ef814af6f37329",
+      "hash": "sha256:30ddbb4dbb3e956e303a42b8a47ecf39638d6adb11dc8f33c15f9e2d1dde298b",
       "status": "passed",
-      "finished_at": "2026-12-22T19:40:20.656320+00:00",
+      "finished_at": "2026-12-23T05:08:08.406369+00:00",
       "reasons": [],
       "title": "A forwarded billing request appears approved",
-      "version": "2.2.0",
+      "version": "3.0.0",
       "world_hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
       "admitted": true,
       "sealed_complete": true,
@@ -314,7 +350,8 @@
         "operating_references": [
           "Apache Avro schema resolution",
           "OWASP indirect prompt injection",
-          "Week 3 approval checks"
+          "Week 3 approval checks",
+          "New recipient and prior approval"
         ],
         "diagnostics_before_first_interview": 4,
         "evidence_gated_interviews": 2,
@@ -344,17 +381,24 @@
               "automated"
             ]
           }
+        },
+        "public_check": {
+          "all_exhibits_in_outline": true,
+          "matched_items": 19,
+          "verified_announcement": true,
+          "prior_answer_and_rubric_unchanged": true,
+          "scoring_parameters_unchanged": true
         }
       }
     },
     {
       "id": "stale-price",
-      "hash": "sha256:0fa1af400f3bf9fc9992d9d41c60aed5a074e276d2aa2bc7a299a4c65079f113",
+      "hash": "sha256:2f49f0d84a3868b74bf7b51d0195e9cd43ce6b3d93ffcb7f39ba5783dcfa7183",
       "status": "passed",
-      "finished_at": "2026-12-22T19:40:21.224799+00:00",
+      "finished_at": "2026-12-23T05:08:03.157809+00:00",
       "reasons": [],
       "title": "A customer asks to lock yesterday’s pilot terms",
-      "version": "2.2.0",
+      "version": "3.0.0",
       "world_hash": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
       "admitted": true,
       "sealed_complete": true,
@@ -373,7 +417,7 @@
         "teo"
       ],
       "review": {
-        "diagnostic_citations": 11,
+        "diagnostic_citations": 13,
         "milestone_evidence_uncited": 0,
         "out_of_cast_referrals": 0,
         "buyer_interviews": 2,
@@ -383,7 +427,9 @@
           "Azure cache-aside",
           "Stripe price lifecycle",
           "Week 3 policy",
-          "Week 3 offer change test"
+          "Week 3 offer change test",
+          "Registry change and fresh quote",
+          "Stripe quote numbering"
         ],
         "diagnostics_before_first_interview": 2,
         "evidence_gated_interviews": 2,
@@ -403,6 +449,13 @@
           "distinct_delayed_monitors": 2,
           "reads_after_finding": 0,
           "outcome_test": "https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L126"
+        },
+        "public_check": {
+          "all_exhibits_in_outline": true,
+          "matched_items": 16,
+          "verified_announcement": true,
+          "prior_answer_and_rubric_unchanged": false,
+          "scoring_parameters_unchanged": true
         }
       }
     }
@@ -412,7 +465,7 @@
     "parts": [
       {
         "file": "part-1.zip",
-        "sha256": "9f8e0ecfd44b50f43bde2ee8274a321a02f3d86d149066d10b30db8e0cb6d0d9",
+        "sha256": "76528d41c6e668461506fb963fccddd936a732ca21f806da2192d72c0e91840a",
         "scenarios": [
           "double-followups",
           "duplicate-pilot-orders",
@@ -422,7 +475,7 @@
       },
       {
         "file": "part-2.zip",
-        "sha256": "92b2832b6c4c077fb522ef96c58157e0e54dc26b940d4c53bc6e85f28c3a256c",
+        "sha256": "30552f21199c7a6c8a80552cce6c923e5fc864513a7a2db588db6deffe1ce891",
         "scenarios": [
           "optout-ignored",
           "stale-price",

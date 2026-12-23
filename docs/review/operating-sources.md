@@ -44,6 +44,11 @@ The documentation describes possible failure modes. The Week 2 links point to th
 23. [Preapproved mail and opt-out](https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L95-L108) — Week 3 sandbox outcome test.
 24. [New recipient and prior approval](https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L111-L123) — Week 3 sandbox outcome test.
 25. [Registry change and fresh quote](https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L126) — Week 3 sandbox outcome test.
+26. [SendGrid event types and identifiers](https://www.twilio.com/docs/sendgrid/for-developers/tracking-events/event) — Distinguish the provider event key from the message key when reconciling repeated notifications.
+27. [Azure asynchronous request and reply](https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply) — An accepted request can expose a separately polled status resource. Factory uses different transport details.
+28. [SendGrid suppression groups](https://www.twilio.com/docs/sendgrid/ui/sending-email/index-suppressions) — Provider unsubscribe groups track addresses. The operator's global rule applies to a person across routes.
+29. [SES delivery delay events](https://docs.aws.amazon.com/ses/latest/dg/event-publishing-retrieving-sns-contents.html) — DeliveryDelay and Delivery report different events. Correlate them with the mail identifier.
+30. [Stripe quote numbering](https://docs.stripe.com/quotes) — Separate the quote and its revision. The exercise also tracks a distinct catalog reference.
 
 ## Exhibits by case
 
@@ -51,12 +56,12 @@ The numbers below refer to the source index. The [world description](../../simho
 
 | Case | Handbook references |
 |---|---|
-| Ledgerline receives two copies before a discovery call | 1, 2, 14, 20 |
-| Two Factory references before the build slot closes | 3, 11, 12, 13, 21 |
+| Ledgerline receives two copies before a discovery call | 1, 2, 14, 20, 26 |
+| Two Factory references before the build slot closes | 3, 11, 12, 13, 21, 27 |
 | A hold is active and Tallyhop still sees a Factory receipt | 4, 6, 11, 12, 14, 22 |
-| Contact after a stop during an address migration | 2, 5, 6, 17, 23 |
+| Contact after a stop during an address migration | 2, 5, 6, 17, 23, 28, 29 |
 | A forwarded billing request appears approved | 7, 8, 18, 24 |
-| A customer asks to lock yesterday’s pilot terms | 6, 9, 15, 19, 25 |
+| A customer asks to lock yesterday’s pilot terms | 6, 9, 15, 19, 25, 30 |
 
 ## What changed after feedback
 

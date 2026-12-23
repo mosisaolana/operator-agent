@@ -4,11 +4,19 @@
 
 **What does Sim Hours do?** It stages incidents in a [simulated system](../../simhours/v3/world.json). A solver interviews stakeholders, checks evidence and chooses an intervention. The [admission record](project-status.json) shows which versions passed. The Python [executor](../../core/executor.py) has a separate test suite. Admission gives no runtime performance or grading result.
 
-## Defending the 2.2 candidate
+## Revision 3.0 defense
+
+**What did you learn from 66?** In the [second assessment](attempt-two.json), two investigations reached 100 on sealed design while realism stayed at 60 in every case. Earlier admission established that the reference path worked. It did not show what evidence a new solver or the grader could see. I kept the two strong investigations and added an explicit map from each symptom to a record and an engineering source.
+
+**Can you defend one change?** A support desk may try replaying a release to recover a timeout. The revised ticket index lets a solver test whether the purchase, run and order reference match before doing anything irreversible. I can query status under a hold. I need independent authority for additional work.
+
+**What did you verify?** I compared the saved [versions and outlines](project-status.json), tested [broken investigation paths](challenge-3.0.json) and changed [one case fact at a time](timeline-3.0.json). These checks cannot predict a grade or establish real service behavior. The [review](revision-3.0.md) explains the remaining uncertainty.
+
+## Previous revision 2.2
 
 **Why did six admitted cases still earn 60?** My [first grade](interim-grade.json) assessed operational realism and the quality of the hidden investigation. A compiling story alone could not show which receipt belonged to which purchase. I now ask the investigator to reconcile two accounts with an operational record before making a business recommendation. The [case comparison](revision-2.2.md) maps each criticism to that decision.
 
-**What broke when I challenged my own design?** In the [prior exercise](package-results.json), the practice checker accepted missing testimony. Also, none of the explicit reply traffic matched the automated hold. In the [revised exercise](package-results-2.2.json), changing one account, topic or evidence requirement at a time causes a failure. The [new schedule](project-status.json) includes both routes. These checks do not establish that a player will interview both buyers or that a human would find every case challenging.
+**What broke when I challenged my own design?** In the [prior exercise](package-results.json), the practice checker accepted missing testimony. Also, none of the explicit reply traffic matched the automated hold. In the [revised exercise](package-results-2.2.json), changing one account, topic or evidence requirement at a time causes a failure. The [new schedule](revision-2.2.json) includes both routes. These checks do not establish that a player will interview both buyers or that a human would find every case challenging.
 
 **What would I tell the owner?** I would preserve accepted receipts and check status while new dispatch is held. That may cost a build slot. A second notice alone does not establish a second sale. I would ask the owner to reconcile any disputed acceptance before releasing more work. The [Factory references](operating-sources.md) and [known implementation gaps](../../CLAIMS.md) explain why.
 

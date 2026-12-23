@@ -12,10 +12,10 @@ def record(name):
     return json.loads((REVIEW / name).read_text(encoding="utf-8"))
 
 
-def test_grade_belongs_only_to_the_previous_snapshot():
+def test_first_grade_belongs_to_the_original_snapshot():
     before = record("attempt-one.json")
     grade = record("interim-grade.json")
-    after = record("project-status.json")
+    after = record("revision-2.2.json")
     assert before["world"]["hash"] == grade["world_hash"] != after["world"]["hash"]
     assert before["submissions_at_check"] + 1 == grade["attempt"] == after["submissions_at_check"]
     original = {r["id"]: r["hash"] for r in before["scenario_checks"]}
@@ -32,7 +32,7 @@ def test_all_revised_cases_have_reachable_buyers_and_evidence():
     people = set()
     for row in status["scenario_checks"]:
         assert row["admitted"] and row["sealed_complete"]
-        assert row["version"].startswith("2.")
+        assert row["version"].startswith("3.")
         people.update(row["buyer_personas"])
         review = row["review"]
         assert review["out_of_cast_referrals"] == review["milestone_evidence_uncited"] == 0
@@ -60,13 +60,13 @@ def test_recovery_dry_runs_cover_each_admitted_case_once():
 
 
 def test_revised_paths_separate_buyer_discovery_containment_and_repair():
-    prior = record("revision-2.1.json")
+    prior = record("revision-2.2.json")
     current = record("project-status.json")
     assert prior["world"]["hash"] == current["world"]["hash"]
     old = {item["id"]: item["hash"] for item in prior["scenario_checks"]}
     assert set(old) == {item["id"] for item in current["scenario_checks"]}
     for item in current["scenario_checks"]:
-        assert item["hash"] != old[item["id"]] and item["version"].startswith("2.2.")
+        assert item["hash"] != old[item["id"]] and item["version"].startswith("3.0.")
         info = item["review"]
         assert 0 < info["diagnostics_before_first_interview"] < info["diagnostic_citations"]
         assert info["reads_operating_references"]
@@ -113,3 +113,39 @@ def test_reply_hold_has_matching_work_and_a_second_route():
     assert not queue["engaged_at_page"]
     assert queue["source_matched_by_hold"] == ["automated"]
     assert all(queue["scheduled_after_page"][source] > 0 for source in ("automated", "manual"))
+
+
+def test_second_grade_is_pinned_to_v22_only():
+    live = record("project-status.json")
+    prior = record("revision-2.2.json")
+    second = record("attempt-two.json")
+    assert live["submissions_at_check"] == second["submission"] == 2
+    assert second["world"] == live["world"]["hash"] == prior["world"]["hash"]
+    assert {r["hash"] for r in second["cases"]} == {r["hash"] for r in prior["scenario_checks"]}
+    assert {r["hash"] for r in second["cases"]}.isdisjoint(r["hash"] for r in live["scenario_checks"])
+    assert all(r["public_source_and_outline_verified"] for r in second["cases"])
+    assert second["grade"] == 66 and second["grade_status"] == "final"
+
+
+def test_each_public_case_has_an_indexed_verification_path():
+    records = record("challenge-3.0.json")
+    previous = {x["id"]: x["scores"]["sealed_half"] for x in record("attempt-two.json")["cases"]}
+    live = record("project-status.json")["scenario_checks"]
+    assert set(records) == set(previous) == {x["id"] for x in live}
+    for case in live:
+        name = case["id"]
+        result = records[name]
+        evidence = case["review"]["public_check"]
+        assert evidence["all_exhibits_in_outline"] and evidence["verified_announcement"]
+        assert evidence["matched_items"] == result["public_items"]
+        assert evidence["scoring_parameters_unchanged"]
+        assert evidence["prior_answer_and_rubric_unchanged"] == (previous[name] == 100)
+        assert result["indexed_exhibits"] == ["ev-desk", "ev-confirm", "ev-watch", "ev-practice"]
+        assert result["confirmation_position"] == 2
+        assert result["distinct_milestone_exhibits"] == result["cited_before_filing"]
+        assert result["first_reference"].startswith("https://")
+        if previous[name] != 100:
+            assert result["pressure_precedes_report"]
+            assert result["reused_across_milestones"] == 0
+        assert len(result["negative_controls"]) >= 7
+        assert set(result["negative_controls"].values()) == {"rejected"}

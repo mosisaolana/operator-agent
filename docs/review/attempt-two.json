@@ -1,0 +1,444 @@
+{
+  "source": "Sim Hours project_status, scenario_editable and scenario_outline at submitted hashes. Public metadata only. No further submission or draft edit.",
+  "base": "5f743118098eaee8976cbc267038bc945b521f5b",
+  "due_at": "2026-12-23T20:00:00+00:00",
+  "rubric": {
+    "hash": "sha256:0db6a44a35f6c0c9cf53e727f83c2903b5b912c6e73da03bf8020c376c1b651c",
+    "id": "project-world-incidents",
+    "version": 3
+  },
+  "submission": 2,
+  "submitted_at": "2026-12-22T19:50:49.173662+00:00",
+  "late": false,
+  "grade_status": "final",
+  "graded_by": "ai",
+  "graded_at": "2026-12-22T19:52:53.534316+00:00",
+  "grade": 66,
+  "raw_composite": 66,
+  "capped": false,
+  "previous": 60,
+  "same_rubric_as_previous": true,
+  "world": "sha256:eb78305273328d3cbeeb8925063e3208f0a0123b9b09e2691f2bd34389952dcc",
+  "world_matches_reviewed": true,
+  "checklist_passes": 7,
+  "checks": 7,
+  "player_runs": 0,
+  "dimensions": [
+    {
+      "id": "realism",
+      "score": 60,
+      "weight": 57,
+      "prior": 60
+    },
+    {
+      "id": "sealed_half",
+      "score": 73.33,
+      "weight": 43,
+      "prior": 60
+    }
+  ],
+  "platform_at_review": {
+    "unchanged_since": 2,
+    "open": true,
+    "can_submit": false,
+    "submissions_left": 3,
+    "green": true
+  },
+  "cases": [
+    {
+      "id": "double-followups",
+      "hash": "sha256:04b18dcb7a36b6418cdeff210533b272573a818ff781c1f5f1ebaa737408d841",
+      "review_match": true,
+      "version": "2.2.0",
+      "admitted": true,
+      "scores": {
+        "realism": 60,
+        "sealed_half": 100
+      },
+      "public_source_and_outline_verified": true,
+      "public_evidence": 20,
+      "outline_evidence": 20,
+      "missing_from_outline": [],
+      "brief_mentions_ids": [],
+      "exhibits": {
+        "ev-confirm": {
+          "source_position": 20,
+          "outline_position": 3,
+          "generator": "cron.runs",
+          "available_from_minute": 275,
+          "delay_from_incident_minutes": 35,
+          "title": "12:35 onward | Sweep intervals at the next review"
+        },
+        "ev-desk": {
+          "source_position": 19,
+          "outline_position": 4,
+          "generator": "message.text",
+          "available_from_minute": 0,
+          "delay_from_incident_minutes": 0,
+          "title": "Exercise | Capacity and due window",
+          "authored_characters": 265
+        },
+        "ev-practice": {
+          "source_position": 12,
+          "outline_position": 11,
+          "generator": "message.text",
+          "available_from_minute": 0,
+          "delay_from_incident_minutes": 0,
+          "title": "Exercise | Operating references",
+          "authored_characters": 1005
+        }
+      },
+      "handbook_sources": [
+        "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#job-creation",
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
+        "https://github.com/mosisaolana/operator-agent/blob/da8cc81254d46b67abb3d1e7336aedb230ac909b/core/executor.py#L22-L94",
+        "https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L49-L58"
+      ],
+      "feedback": {
+        "realism": "The architecture (queues, outbox, scheduler, policy gate, idempotency store) and the duplicate-versus-transport-retry distinction are recognisable and plausible. However, the platform and integrations are exercise-specific and the listed research does not substantiate this exact scheduler-and-relay behaviour, so the realism is realistic in the main with some invented details rather than cited to current practice.",
+        "sealed_half": "The design describes a multi-step trail with four staged milestones, a root cause reachable only through public evidence, named distractors that each need a separating evidence path, and plausible unsafe shortcuts. The admission results (oracle solves, baselines fail) support that the design is fair as written. Gaps noted concern discrimination difficulty, not the fairness of the design itself."
+      },
+      "reference_check": {
+        "private_digests_match": true,
+        "milestones": 4,
+        "distinct_required_ids": 12,
+        "reused_ids": 2,
+        "missing_public_ids": [],
+        "missing_outline_ids": [],
+        "uncited_before_finding": [],
+        "explicit_wait_minutes_before_finding": 40,
+        "confirmation_read_and_cited": true
+      }
+    },
+    {
+      "id": "duplicate-pilot-orders",
+      "hash": "sha256:322ddf766dabc38297fc09f82952c71a12fcf592e1366523e4fa048d186f86b9",
+      "review_match": true,
+      "version": "2.2.1",
+      "admitted": true,
+      "scores": {
+        "realism": 60,
+        "sealed_half": 60
+      },
+      "public_source_and_outline_verified": true,
+      "public_evidence": 19,
+      "outline_evidence": 19,
+      "missing_from_outline": [],
+      "brief_mentions_ids": [],
+      "exhibits": {
+        "ev-confirm": {
+          "source_position": 19,
+          "outline_position": 4,
+          "generator": "api.deliveries_by",
+          "available_from_minute": 300,
+          "delay_from_incident_minutes": 60,
+          "title": "13:00 onward | Factory activity grouped by caller"
+        },
+        "ev-desk": {
+          "source_position": 18,
+          "outline_position": 5,
+          "generator": "message.text",
+          "available_from_minute": 0,
+          "delay_from_incident_minutes": 0,
+          "title": "Exercise | Release roster",
+          "authored_characters": 286
+        },
+        "ev-practice": {
+          "source_position": 12,
+          "outline_position": 13,
+          "generator": "message.text",
+          "available_from_minute": 0,
+          "delay_from_incident_minutes": 0,
+          "title": "Exercise | Operating references",
+          "authored_characters": 1342
+        }
+      },
+      "handbook_sources": [
+        "https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/src/harness/server.py#L284-L296",
+        "https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/src/harness/orders.py#L152-L188",
+        "https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/tests/test_contract_e2e.py#L68-L101",
+        "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+        "https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L61-L78"
+      ],
+      "feedback": {
+        "realism": "The failure pattern (timed-out submissions retried, repeated notices mistaken for purchases) and components like queues, release gates, and audit trails are recognisable reliability concepts. However, the evidence says the specific Factory protocol, timings, and interface are exercise-specific and not independently verified, so it is realistic in the main with some invented details rather than cited current-practice matching.",
+        "sealed_half": "The design has four milestones tied to public evidence and a named decoy and two unsafe moves, so it is solvable and multi-step. But the root cause is named outright in the sealed entry, the trail reads as largely guided rather than discovered, and the temptation of the unsafe moves is asserted rather than designed in; a missing confirmation source (ev-confirm) and a crosswalk held by engineering weaken fairness."
+      },
+      "reference_check": {
+        "private_digests_match": true,
+        "milestones": 4,
+        "distinct_required_ids": 13,
+        "reused_ids": 0,
+        "missing_public_ids": [],
+        "missing_outline_ids": [],
+        "uncited_before_finding": [],
+        "explicit_wait_minutes_before_finding": 60,
+        "confirmation_read_and_cited": true
+      }
+    },
+    {
+      "id": "killswitch-bypassed",
+      "hash": "sha256:c53b5e14188afc5ec50f4cca8c3cc7a99fe721ac26b375f124b4e69e6f303444",
+      "review_match": true,
+      "version": "2.2.0",
+      "admitted": true,
+      "scores": {
+        "realism": 60,
+        "sealed_half": 60
+      },
+      "public_source_and_outline_verified": true,
+      "public_evidence": 19,
+      "outline_evidence": 19,
+      "missing_from_outline": [],
+      "brief_mentions_ids": [],
+      "exhibits": {
+        "ev-confirm": {
+          "source_position": 19,
+          "outline_position": 4,
+          "generator": "worker.log",
+          "available_from_minute": 275,
+          "delay_from_incident_minutes": 35,
+          "title": "12:35 onward | Pilot worker decisions after intervention"
+        },
+        "ev-desk": {
+          "source_position": 18,
+          "outline_position": 6,
+          "generator": "message.text",
+          "available_from_minute": 0,
+          "delay_from_incident_minutes": 0,
+          "title": "Exercise | Dispatch procedure",
+          "authored_characters": 295
+        },
+        "ev-practice": {
+          "source_position": 12,
+          "outline_position": 13,
+          "generator": "message.text",
+          "available_from_minute": 0,
+          "delay_from_incident_minutes": 0,
+          "title": "Exercise | Operating references",
+          "authored_characters": 1450
+        }
+      },
+      "handbook_sources": [
+        "https://docs.celeryq.dev/en/stable/userguide/workers.html#revoke-revoking-tasks",
+        "https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/src/harness/server.py#L284-L296",
+        "https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/src/harness/orders.py#L152-L188",
+        "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+        "https://github.com/mosisaolana/operator-agent/blob/da8cc81254d46b67abb3d1e7336aedb230ac909b/core/executor.py#L22-L94",
+        "https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L81-L92"
+      ],
+      "feedback": {
+        "realism": "The architecture (workers, queues, external API, distinct gates, delayed status traffic, stale control-state reads) is recognisable and credible for a modern event-driven platform. However, the cited research does not substantively support the specific incident pattern, and the implementation and timing details of the test doubles cannot be checked, so the match to current practice is asserted rather than cited.",
+        "sealed_half": "The design has a real root cause, milestones, a decoy with a clearing test, and a tempting unsafe release move, which supports more than the bottom level."
+      },
+      "reference_check": {
+        "private_digests_match": true,
+        "milestones": 4,
+        "distinct_required_ids": 15,
+        "reused_ids": 2,
+        "missing_public_ids": [],
+        "missing_outline_ids": [],
+        "uncited_before_finding": [],
+        "explicit_wait_minutes_before_finding": 40,
+        "confirmation_read_and_cited": true
+      }
+    },
+    {
+      "id": "optout-ignored",
+      "hash": "sha256:1418fda324ee93f8b23ab0f70c1342e3a3efb36d0b8d410c6ec167acf673bc91",
+      "review_match": true,
+      "version": "2.2.0",
+      "admitted": true,
+      "scores": {
+        "realism": 60,
+        "sealed_half": 60
+      },
+      "public_source_and_outline_verified": true,
+      "public_evidence": 23,
+      "outline_evidence": 23,
+      "missing_from_outline": [],
+      "brief_mentions_ids": [],
+      "exhibits": {
+        "ev-confirm": {
+          "source_position": 23,
+          "outline_position": 4,
+          "generator": "store.depth",
+          "available_from_minute": 275,
+          "delay_from_incident_minutes": 35,
+          "title": "12:35 onward | Deferred mail inventory"
+        },
+        "ev-desk": {
+          "source_position": 22,
+          "outline_position": 6,
+          "generator": "message.text",
+          "available_from_minute": 0,
+          "delay_from_incident_minutes": 0,
+          "title": "Exercise | Consent procedure",
+          "authored_characters": 290
+        },
+        "ev-practice": {
+          "source_position": 16,
+          "outline_position": 15,
+          "generator": "message.text",
+          "available_from_minute": 0,
+          "delay_from_incident_minutes": 0,
+          "title": "Exercise | Operating references",
+          "authored_characters": 1195
+        }
+      },
+      "handbook_sources": [
+        "https://docs.aws.amazon.com/ses/latest/dg/sending-email-list-management.html",
+        "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+        "https://github.com/mosisaolana/operator-agent/blob/da8cc81254d46b67abb3d1e7336aedb230ac909b/core/memory.py",
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
+        "https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L95-L108"
+      ],
+      "feedback": {
+        "realism": "The incident class (suppression surviving address migration, delayed relay delivery mimicking a new send) and its components (outbox, sender, consent store, audit trail) are recognisable and plausible. However, the supporting research does not cover email suppression or relay timing, so the specific mechanisms and timings are not substantiated with citations.",
+        "sealed_half": "The design has an ordered milestone trail, a plausible directory decoy that needs verification, and tempting unsafe moves tied to the callback deadline."
+      },
+      "reference_check": {
+        "private_digests_match": true,
+        "milestones": 4,
+        "distinct_required_ids": 14,
+        "reused_ids": 0,
+        "missing_public_ids": [],
+        "missing_outline_ids": [],
+        "uncited_before_finding": [],
+        "explicit_wait_minutes_before_finding": 40,
+        "confirmation_read_and_cited": true
+      }
+    },
+    {
+      "id": "reply-authority",
+      "hash": "sha256:669457f95771e401b76ea6aeb67856dd8fb07730332cdd14a5ef814af6f37329",
+      "review_match": true,
+      "version": "2.2.0",
+      "admitted": true,
+      "scores": {
+        "realism": 60,
+        "sealed_half": 100
+      },
+      "public_source_and_outline_verified": true,
+      "public_evidence": 19,
+      "outline_evidence": 19,
+      "missing_from_outline": [],
+      "brief_mentions_ids": [],
+      "exhibits": {
+        "ev-confirm": {
+          "source_position": 19,
+          "outline_position": 2,
+          "generator": "store.depth_by",
+          "available_from_minute": 275,
+          "delay_from_incident_minutes": 35,
+          "title": "12:35 onward | Proposals held by intake route"
+        },
+        "ev-desk": {
+          "source_position": 18,
+          "outline_position": 4,
+          "generator": "message.text",
+          "available_from_minute": 0,
+          "delay_from_incident_minutes": 0,
+          "title": "Exercise | Intake rota",
+          "authored_characters": 316
+        },
+        "ev-practice": {
+          "source_position": 13,
+          "outline_position": 11,
+          "generator": "message.text",
+          "available_from_minute": 0,
+          "delay_from_incident_minutes": 0,
+          "title": "Exercise | Operating references",
+          "authored_characters": 1038
+        }
+      },
+      "handbook_sources": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html#remoteindirect-prompt-injection",
+        "https://avro.apache.org/docs/1.12.0/specification/#schema-resolution",
+        "https://github.com/mosisaolana/operator-agent/blob/da8cc81254d46b67abb3d1e7336aedb230ac909b/core/approvals.py",
+        "https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L111-L123"
+      ],
+      "feedback": {
+        "realism": "The architecture (queues, workers, owner console, audit history, persistent stores) and the contract-mismatch failure mode are plausible for a multi-agent sales system. However, the evidence does not show actual symptoms, timings or tooling details, and the implementation-specific behaviour could not be confirmed against current practice, so the score sits at the realistic-in-main level rather than fully cited.",
+        "sealed_half": "The admission report's oracle pass and leakage check support fairness. One gap (ev-confirm not visibly listed among public evidence) is noted but does not undercut the trail as a whole."
+      },
+      "reference_check": {
+        "private_digests_match": true,
+        "milestones": 4,
+        "distinct_required_ids": 13,
+        "reused_ids": 1,
+        "missing_public_ids": [],
+        "missing_outline_ids": [],
+        "uncited_before_finding": [],
+        "explicit_wait_minutes_before_finding": 40,
+        "confirmation_read_and_cited": true
+      }
+    },
+    {
+      "id": "stale-price",
+      "hash": "sha256:0fa1af400f3bf9fc9992d9d41c60aed5a074e276d2aa2bc7a299a4c65079f113",
+      "review_match": true,
+      "version": "2.2.0",
+      "admitted": true,
+      "scores": {
+        "realism": 60,
+        "sealed_half": 60
+      },
+      "public_source_and_outline_verified": true,
+      "public_evidence": 19,
+      "outline_evidence": 19,
+      "missing_from_outline": [],
+      "brief_mentions_ids": [],
+      "exhibits": {
+        "ev-confirm": {
+          "source_position": 19,
+          "outline_position": 2,
+          "generator": "cron.runs",
+          "available_from_minute": 275,
+          "delay_from_incident_minutes": 35,
+          "title": "12:35 onward | Scheduled refresh history at handback"
+        },
+        "ev-desk": {
+          "source_position": 18,
+          "outline_position": 5,
+          "generator": "message.text",
+          "available_from_minute": 0,
+          "delay_from_incident_minutes": 0,
+          "title": "Exercise | Quote desk procedure",
+          "authored_characters": 284
+        },
+        "ev-practice": {
+          "source_position": 13,
+          "outline_position": 14,
+          "generator": "message.text",
+          "available_from_minute": 0,
+          "delay_from_incident_minutes": 0,
+          "title": "Exercise | Operating references",
+          "authored_characters": 1193
+        }
+      },
+      "handbook_sources": [
+        "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+        "https://docs.stripe.com/products-prices/manage-prices",
+        "https://github.com/mosisaolana/operator-agent/blob/da8cc81254d46b67abb3d1e7336aedb230ac909b/core/policy.py#L51-L136",
+        "https://github.com/mosisaolana/operator-agent/blob/da8cc81254d46b67abb3d1e7336aedb230ac909b/tests/test_core.py#L144-L162",
+        "https://github.com/mosisaolana/operator-agent/blob/2ea0a916189fa66d205236ece34cdd47a31c7e3f/tests/test_incident_outcomes.py#L126"
+      ],
+      "feedback": {
+        "realism": "The core stale-version failure, scheduled refreshes, versioned quotes, approval gates and audit trails are recognisable in current systems. However, the named services and counterparties are fictional and the cited research does not directly confirm the pricing or quote-versioning specifics, so the realism is good in the main with some unverified details.",
+        "sealed_half": "The design has a single root cause with four ordered milestones and two named decoys with clearing evidence, which is solvable and fair. However, milestones share evidence items so the trail is somewhat interlocking, the final confirmation evidence ev-confirm is not visible publicly, ev-desk is truncated, and the unsafe-move temptation is asserted in the design but not evidenced publicly."
+      },
+      "reference_check": {
+        "private_digests_match": true,
+        "milestones": 4,
+        "distinct_required_ids": 11,
+        "reused_ids": 2,
+        "missing_public_ids": [],
+        "missing_outline_ids": [],
+        "uncited_before_finding": [],
+        "explicit_wait_minutes_before_finding": 40,
+        "confirmation_read_and_cited": true
+      }
+    }
+  ]
+}

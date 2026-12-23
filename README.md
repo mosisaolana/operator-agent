@@ -36,9 +36,9 @@ The offline checker validates the saved record and world structure. Admission ha
 
 ## Interim checkpoint
 
-**Revision 2.2 is saved in Sim Hours and awaits the owner’s decision.** The [current snapshot](docs/review/project-status.json) shows six admitted scenarios on world 2.0.0, all seven checks green and one earlier submission. Only [attempt one](docs/review/interim-grade.json) has a grade, 60/100. The [original snapshot](docs/review/attempt-one.json) and [check history](docs/review/admission-history.json) preserve the comparison.
+**Revision 3.0 is saved in Sim Hours and has not been graded.** The [current snapshot](docs/review/project-status.json) records six admitted scenarios on world 2.0.0 with all seven checks green. [Attempt one](docs/review/interim-grade.json) earned 60/100. [Attempt two](docs/review/attempt-two.json) earned 66/100. The latest eligible drafts have different hashes from both submissions.
 
-Start with the [revision comparison and verification steps](docs/review/revision-2.2.md) and [six decisions and source index](docs/review/operating-sources.md). Then read the [interview brief](docs/review/interim-defense.md), [test log](docs/review/revision-2.2-tests.txt) and [open issues](CLAIMS.md). In Sim Hours, review the saved project under Play → Projects before the Wednesday 23 December 2026 deadline at 20:00 UTC. No upload is needed for the existing drafts. Keep the recovery files private.
+Start with the [six-case review](docs/review/revision-3.0.md), [source index](docs/review/operating-sources.md), [interview notes](docs/review/interim-defense.md), [test results](docs/review/revision-3.0-tests.txt) and [open failures](CLAIMS.md). Confirm the applicable attempt limit before submitting. The interim deadline is Wednesday 23 December 2026 at 20:00 UTC. Keep the private exercise and recovery archive outside Git.
 
 ## Interview notes
 

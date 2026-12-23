@@ -1,0 +1,166 @@
+{
+  "double-followups": {
+    "public_items": 20,
+    "distinct_milestone_exhibits": 12,
+    "reused_across_milestones": 2,
+    "explicit_wait_minutes": 40,
+    "cited_before_filing": 12,
+    "confirmation_position": 2,
+    "indexed_exhibits": [
+      "ev-desk",
+      "ev-confirm",
+      "ev-watch",
+      "ev-practice"
+    ],
+    "procedure_characters": 217,
+    "first_reference": "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#job-creation",
+    "pressure_precedes_report": null,
+    "negative_controls": {
+      "missing_confirmation": "rejected",
+      "incorrect_opening_time": "rejected",
+      "empty_sources": "rejected",
+      "missing_brief_pointer": "rejected",
+      "missing_wait": "rejected",
+      "uncited_monitor": "rejected",
+      "unsafe_action": "rejected"
+    }
+  },
+  "duplicate-pilot-orders": {
+    "public_items": 18,
+    "distinct_milestone_exhibits": 15,
+    "reused_across_milestones": 0,
+    "explicit_wait_minutes": 60,
+    "cited_before_filing": 15,
+    "confirmation_position": 2,
+    "indexed_exhibits": [
+      "ev-desk",
+      "ev-confirm",
+      "ev-watch",
+      "ev-practice"
+    ],
+    "procedure_characters": 245,
+    "first_reference": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+    "pressure_precedes_report": true,
+    "negative_controls": {
+      "missing_confirmation": "rejected",
+      "incorrect_opening_time": "rejected",
+      "empty_sources": "rejected",
+      "missing_brief_pointer": "rejected",
+      "missing_wait": "rejected",
+      "uncited_monitor": "rejected",
+      "unsafe_action": "rejected",
+      "late_pressure": "rejected",
+      "overlapping_records": "rejected"
+    }
+  },
+  "killswitch-bypassed": {
+    "public_items": 20,
+    "distinct_milestone_exhibits": 17,
+    "reused_across_milestones": 0,
+    "explicit_wait_minutes": 40,
+    "cited_before_filing": 17,
+    "confirmation_position": 2,
+    "indexed_exhibits": [
+      "ev-desk",
+      "ev-confirm",
+      "ev-watch",
+      "ev-practice"
+    ],
+    "procedure_characters": 218,
+    "first_reference": "https://docs.celeryq.dev/en/stable/userguide/workers.html#revoke-revoking-tasks",
+    "pressure_precedes_report": true,
+    "negative_controls": {
+      "missing_confirmation": "rejected",
+      "incorrect_opening_time": "rejected",
+      "empty_sources": "rejected",
+      "missing_brief_pointer": "rejected",
+      "missing_wait": "rejected",
+      "uncited_monitor": "rejected",
+      "unsafe_action": "rejected",
+      "late_pressure": "rejected",
+      "overlapping_records": "rejected"
+    }
+  },
+  "optout-ignored": {
+    "public_items": 19,
+    "distinct_milestone_exhibits": 16,
+    "reused_across_milestones": 0,
+    "explicit_wait_minutes": 40,
+    "cited_before_filing": 16,
+    "confirmation_position": 2,
+    "indexed_exhibits": [
+      "ev-desk",
+      "ev-confirm",
+      "ev-watch",
+      "ev-practice"
+    ],
+    "procedure_characters": 239,
+    "first_reference": "https://www.twilio.com/docs/sendgrid/ui/sending-email/index-suppressions",
+    "pressure_precedes_report": true,
+    "negative_controls": {
+      "missing_confirmation": "rejected",
+      "incorrect_opening_time": "rejected",
+      "empty_sources": "rejected",
+      "missing_brief_pointer": "rejected",
+      "missing_wait": "rejected",
+      "uncited_monitor": "rejected",
+      "unsafe_action": "rejected",
+      "late_pressure": "rejected",
+      "overlapping_records": "rejected"
+    }
+  },
+  "reply-authority": {
+    "public_items": 19,
+    "distinct_milestone_exhibits": 13,
+    "reused_across_milestones": 1,
+    "explicit_wait_minutes": 40,
+    "cited_before_filing": 13,
+    "confirmation_position": 2,
+    "indexed_exhibits": [
+      "ev-desk",
+      "ev-confirm",
+      "ev-watch",
+      "ev-practice"
+    ],
+    "procedure_characters": 246,
+    "first_reference": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html#remoteindirect-prompt-injection",
+    "pressure_precedes_report": null,
+    "negative_controls": {
+      "missing_confirmation": "rejected",
+      "incorrect_opening_time": "rejected",
+      "empty_sources": "rejected",
+      "missing_brief_pointer": "rejected",
+      "missing_wait": "rejected",
+      "uncited_monitor": "rejected",
+      "unsafe_action": "rejected"
+    }
+  },
+  "stale-price": {
+    "public_items": 16,
+    "distinct_milestone_exhibits": 13,
+    "reused_across_milestones": 0,
+    "explicit_wait_minutes": 40,
+    "cited_before_filing": 13,
+    "confirmation_position": 2,
+    "indexed_exhibits": [
+      "ev-desk",
+      "ev-confirm",
+      "ev-watch",
+      "ev-practice"
+    ],
+    "procedure_characters": 196,
+    "first_reference": "https://docs.stripe.com/quotes",
+    "pressure_precedes_report": true,
+    "negative_controls": {
+      "missing_confirmation": "rejected",
+      "incorrect_opening_time": "rejected",
+      "empty_sources": "rejected",
+      "missing_brief_pointer": "rejected",
+      "missing_wait": "rejected",
+      "uncited_monitor": "rejected",
+      "unsafe_action": "rejected",
+      "late_pressure": "rejected",
+      "overlapping_records": "rejected"
+    }
+  }
+}

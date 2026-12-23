@@ -1,6 +1,6 @@
-# Reviewing the second submission candidate
+# Historical review before the second submission
 
-The [first submission](interim-grade.json) scored 60/100. Each incident received 60 for realism and 60 for the sealed investigation. Sim Hours weighted those dimensions at 57% and 43%. The [new record](project-status.json) shows the same six incident IDs on the revised world, one graded submission and six new, ungraded versions. The [history](admission-history.json) retains unsuccessful checks.
+The [first submission](interim-grade.json) scored 60/100. Each incident received 60 for realism and 60 for the sealed investigation. Sim Hours weighted those dimensions at 57% and 43%. The [new record](revision-2.2.json) shows the same six incident IDs on the revised world, one graded submission and six new, ungraded versions. The [history](admission-history.json) retains unsuccessful checks.
 
 ## How the design answers the first assessment
 
@@ -17,7 +17,7 @@ The [operating references](operating-sources.md) establish engineering practice.
 
 ## Why another revision was necessary
 
-The [2.1 review](package-results.json) found that a scripted solver could follow named contacts, turn on a control that was already active, and file before its last observation. Its practice checker even accepted a copy stripped of the decisive testimony. The [2.2 inventory](package-results-2.2.json) and [case audits](project-status.json) measure the changes.
+The [2.1 review](package-results.json) found that a scripted solver could follow named contacts, turn on a control that was already active, and file before its last observation. Its practice checker even accepted a copy stripped of the decisive testimony. The [2.2 inventory](package-results-2.2.json) and [case audits](revision-2.2.json) measure the changes.
 
 - **Discovery.** The request no longer names both interviewees. The first account gives a role-specific referral. The colleague's decisive fact requires both exhibits. These conditions constrain access to those facts. A solver who guesses the technical cause may still skip the business decision.
 - **Containment.** The reference path records initial control state, holds affected work before interviews and reads state again after intervention. The reply exercise starts the incident with its automated lane open and schedules both manual and automated proposals afterward. A manual item is a comparison input, never evidence of permission. The separate owner-stop incident intentionally starts with mail already stopped.
@@ -38,4 +38,4 @@ The [actual Linux run](revision-2.2-tests.txt) also records two separate safety 
 
 ## Submission decision and interview
 
-Review one case from the private exercise before using **Submit the project** in Sim Hours. Explain which evidence changes your decision, which action remains prohibited and what a post-repair observation cannot establish. Treat a resubmission as the grade that counts. Use the [interview notes](interim-defense.md) for a short walkthrough. The [live snapshot](project-status.json) records the deadline and displayed attempts at export.
+Review one case from the private exercise before using **Submit the project** in Sim Hours. Explain which evidence changes your decision, which action remains prohibited and what a post-repair observation cannot establish. Treat a resubmission as the grade that counts. Use the [interview notes](interim-defense.md) for a short walkthrough. The [live snapshot](revision-2.2.json) records the deadline and displayed attempts at export.

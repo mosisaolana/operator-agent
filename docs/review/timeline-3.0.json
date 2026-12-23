@@ -1,0 +1,26 @@
+{
+  "double-followups": {
+    "original_consistent": true,
+    "altered_record_rejected": true
+  },
+  "duplicate-pilot-orders": {
+    "original_consistent": true,
+    "altered_record_rejected": true
+  },
+  "killswitch-bypassed": {
+    "original_consistent": true,
+    "altered_record_rejected": true
+  },
+  "optout-ignored": {
+    "original_consistent": true,
+    "altered_record_rejected": true
+  },
+  "reply-authority": {
+    "original_consistent": true,
+    "altered_record_rejected": true
+  },
+  "stale-price": {
+    "original_consistent": true,
+    "altered_record_rejected": true
+  }
+}
