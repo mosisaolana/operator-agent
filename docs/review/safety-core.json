@@ -1,0 +1,189 @@
+{
+  "baseline_commit": "3acd9ced079d521d668b7a68e617a520da300c9e",
+  "boundary_checks": {
+    "after": {
+      "lead_read_scope_enforced": true,
+      "negative_budget_decision_blocked": true,
+      "reimport_stays_suppressed": true,
+      "same_step_once_across_routes": true,
+      "shared_scope_protected": true,
+      "stale_body_never_dispatched": true,
+      "status_bound_to_customer": true,
+      "trace_ids_distinct": true,
+      "write_bound_to_prospect": true
+    },
+    "before": {
+      "lead_read_scope_enforced": false,
+      "negative_budget_decision_blocked": false,
+      "reimport_stays_suppressed": false,
+      "same_step_once_across_routes": false,
+      "shared_scope_protected": false,
+      "stale_body_never_dispatched": false,
+      "status_bound_to_customer": false,
+      "trace_ids_distinct": false,
+      "write_bound_to_prospect": false
+    },
+    "controls": {
+      "approved_order_accepted": true,
+      "no_budget_evidence_blocked": true,
+      "own_prospect_write": true,
+      "prior_amount_blocked": true,
+      "prior_approval_invalid": true,
+      "same_id_blocked": true,
+      "same_route_deduped": true,
+      "trace_rows_present": true
+    }
+  },
+  "measured_on": "2026-12-23",
+  "preflight": {
+    "after": {
+      "missing_recipient": {
+        "final": "refused",
+        "first": "refused",
+        "missing_destination": false,
+        "sandbox_messages": 0
+      },
+      "opt_out_paused": {
+        "approved_message": "refused",
+        "sandbox_messages": 0,
+        "stop": "done_notify_owner",
+        "suppression_persisted": true
+      },
+      "opt_out_running": {
+        "approved_message": "refused",
+        "sandbox_messages": 0,
+        "stop": "done_notify_owner",
+        "suppression_persisted": true
+      },
+      "send_message_fresh_services": {
+        "new_receipt_in_restarted_service": false,
+        "receipt_at_restart": true,
+        "receipt_before_crash": true,
+        "reconciliation": [
+          "reconciled_already_done"
+        ],
+        "unanswered": 1
+      },
+      "send_message_retained_services": {
+        "new_receipt_in_restarted_service": false,
+        "receipt_at_restart": true,
+        "receipt_before_crash": true,
+        "reconciliation": [
+          "reconciled_already_done"
+        ],
+        "unanswered": 1
+      },
+      "submit_order_fresh_services": {
+        "new_receipt_in_restarted_service": false,
+        "receipt_at_restart": true,
+        "receipt_before_crash": true,
+        "reconciliation": [
+          "reconciled_already_done"
+        ],
+        "unanswered": 0
+      },
+      "submit_order_retained_services": {
+        "new_receipt_in_restarted_service": false,
+        "receipt_at_restart": true,
+        "receipt_before_crash": true,
+        "reconciliation": [
+          "reconciled_already_done"
+        ],
+        "unanswered": 0
+      }
+    },
+    "before": {
+      "missing_recipient": {
+        "final": "done",
+        "first": "queued_for_approval",
+        "missing_destination": true,
+        "sandbox_messages": 1
+      },
+      "opt_out_paused": {
+        "approved_message": "done",
+        "sandbox_messages": 1,
+        "stop": "refused",
+        "suppression_persisted": false
+      },
+      "opt_out_running": {
+        "approved_message": "refused",
+        "sandbox_messages": 0,
+        "stop": "done_notify_owner",
+        "suppression_persisted": true
+      },
+      "send_message_fresh_services": {
+        "new_receipt_in_restarted_service": true,
+        "receipt_at_restart": false,
+        "receipt_before_crash": true,
+        "reconciliation": [
+          "done_after_reconcile"
+        ],
+        "unanswered": 2
+      },
+      "send_message_retained_services": {
+        "new_receipt_in_restarted_service": false,
+        "receipt_at_restart": true,
+        "receipt_before_crash": true,
+        "reconciliation": [
+          "reconciled_already_done"
+        ],
+        "unanswered": 1
+      },
+      "submit_order_fresh_services": {
+        "new_receipt_in_restarted_service": true,
+        "receipt_at_restart": false,
+        "receipt_before_crash": true,
+        "reconciliation": [
+          "done_after_reconcile"
+        ],
+        "unanswered": 0
+      },
+      "submit_order_retained_services": {
+        "new_receipt_in_restarted_service": false,
+        "receipt_at_restart": true,
+        "receipt_before_crash": true,
+        "reconciliation": [
+          "reconciled_already_done"
+        ],
+        "unanswered": 0
+      }
+    }
+  },
+  "scope": "Local sandbox probes, unchanged since the baseline. Not a grade and not a Sim Hours run.",
+  "second_pass": {
+    "after": {
+      "accepted_pilot_updates_pipeline": true,
+      "factory_respects_capacity": true,
+      "forgotten_value_stays_absent": true,
+      "interrupted_stop_event_recovered": true,
+      "newest_value_survives_recovery": true,
+      "no_dispatch_after_conflicting_decisions": true,
+      "one_approval_per_pending_action": true,
+      "owner_handoff_avoids_factory": true,
+      "recorded_stop_updates_pipeline": true,
+      "rejected_request_stays_closed": true,
+      "unanswered_cap_includes_quotes": true
+    },
+    "before": {
+      "accepted_pilot_updates_pipeline": false,
+      "factory_respects_capacity": false,
+      "forgotten_value_stays_absent": false,
+      "interrupted_stop_event_recovered": false,
+      "newest_value_survives_recovery": false,
+      "no_dispatch_after_conflicting_decisions": false,
+      "one_approval_per_pending_action": false,
+      "owner_handoff_avoids_factory": false,
+      "recorded_stop_updates_pipeline": false,
+      "rejected_request_stays_closed": false,
+      "unanswered_cap_includes_quotes": false
+    },
+    "controls": {
+      "completed_stop_survives": true,
+      "first_factory_order_accepted": true,
+      "forget_without_pending_write": true,
+      "fourth_standard_message_refused": true,
+      "rejection_stops_dispatch": true,
+      "replacement_without_pending_write": true
+    }
+  }
+}

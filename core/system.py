@@ -9,6 +9,7 @@ from .approvals import Approvals
 from .clock import Clock
 from .db import connect
 from .executor import Executor
+from .inbox import Inbox
 from .killswitch import KillSwitch
 from .ledger import Ledger
 from .memory import MemoryStore
@@ -28,11 +29,12 @@ class System:
         self.reg = Registry.load(self.registry_root)
         self.memory, self.ledger = MemoryStore(self.db, self.clock), Ledger(self.db, self.clock)
         self.kill, self.approvals, self.pipeline = KillSwitch(self.db, self.clock), Approvals(self.db, self.clock), Pipeline(self.db)
-        self.mail, self.factory = mail or MailSandbox(), factory or FactoryMock()
+        self.mail, self.factory = mail or MailSandbox(self.state_dir / "sandbox.db"), factory or FactoryMock(self.state_dir / "sandbox.db")
         self.tracer = Tracer(self.state_dir / "traces.jsonl", self.clock)
-        self.gate = PolicyGate(self.reg, self.memory, self.kill, self.pipeline, self.approvals)
+        self.inbox = Inbox(self.db, self.clock, self.memory, self.pipeline, self.tracer)
+        self.gate = PolicyGate(self.reg, self.memory, self.kill, self.pipeline, self.approvals, self.inbox, self.clock)
         self.executor = Executor(self.reg, self.gate, self.ledger, self.approvals,
-                                 build_services(self.mail, self.factory, self.memory, self.pipeline),
+                                 build_services(self.mail, self.factory, self.memory, self.pipeline, self.clock),
                                  self.tracer, self.kill, chaos=chaos)
 
     def reload_registry(self):

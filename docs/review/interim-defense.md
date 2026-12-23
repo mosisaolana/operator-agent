@@ -4,6 +4,18 @@
 
 **What does Sim Hours do?** It stages incidents in a [simulated system](../../simhours/v3/world.json). A solver interviews stakeholders, checks evidence and chooses an intervention. The [admission record](project-status.json) shows which versions passed. The Python [executor](../../core/executor.py) has a separate test suite. Admission gives no runtime performance or grading result.
 
+## Safety core defense
+
+**Why put the check and the intent in one transaction?** Two workers can both see one free pilot slot. If each checks first and records later, both order. Taking the write lock before the check means the second worker sees the first one's intent. The [race test](../../tests/test_consent_and_retries.py) fails when that lock is taken late.
+
+**Why not simply retry when a receipt is missing?** A missing receipt can mean "never sent" or "sent, and the answer was lost". I record the moment of dispatch. Work that was never dispatched is retried through the gate. Work that was dispatched waits for the owner. A late follow-up costs less than a duplicate order.
+
+**Why does a stop request work during a pause?** A pause exists to protect people from us. Refusing to record "do not contact me" does the opposite. Only that one tool is exempt, and the exemption is in code so a registry edit cannot extend it to mail.
+
+**What did testing the tests show?** Each control was disabled in turn. Two removals went unnoticed at first, so direct tests were added. One of those exposed a real key collision between two roles.
+
+**What does this not prove?** It covers a sandbox. The [open list](../../CLAIMS.md) includes free-text product limits, pattern-based stop wording and untested real services.
+
 ## Revision 3.0 defense
 
 **What did you learn from 66?** In the [second assessment](attempt-two.json), two investigations reached 100 on sealed design while realism stayed at 60 in every case. Earlier admission established that the reference path worked. It did not show what evidence a new solver or the grader could see. I kept the two strong investigations and added an explicit map from each symptom to a record and an engineering source.
@@ -38,7 +50,7 @@
 
 1. **Make the buyer matter.** Ask Tallyhop’s technical sponsor what broke and ask the budget holder whether work can start. When spending is frozen, keep the conversation technical and defer the commitment. The [buyer records and decision paths](../../simhours/v3/world.json) separate need, authority and timing.
 2. **Keep authority outside the reply.** The [agent definitions](../../registries/agents/) describe separate contexts. The lead delegates work. One [policy implementation](../../core/policy.py) checks authority. Passing a request between specialists can cost time and lose context, so the system should carry the owner decision, recipient and product version rather than rely on a paraphrase.
-3. **Check at the point of action.** A periodic offer refresh helps with drafting. Check the current registry again before dispatch. The world shows separate mail and pilot controls. Use an existing receipt to resolve uncertainty before retrying. The [recovery tests](../../tests/test_policy_recovery.py) cover local cases. [Known gaps](../../CLAIMS.md) include concurrent work and fresh service restarts.
+3. **Check at the point of action.** A periodic offer refresh helps with drafting. Check the current registry again before dispatch. The world shows separate mail and pilot controls. Use an existing receipt to resolve uncertainty before retrying. The [recovery tests](../../tests/test_policy_recovery.py) cover local cases. The [attack tests](../../tests/test_consent_and_retries.py) add racing workers and fresh services.
 
 ## Practice the six incidents
 

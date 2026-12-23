@@ -4,12 +4,39 @@
 
 The [suite](tests/test_core.py) checks isolated behaviors. The test for a second product exercises a single approved outreach operation. The kill switch test measures refusal of a subsequent local action. The [memory implementation](core/memory.py) and [database](core/db.py) support replacement, forgetting and persistent suppression. These checks do not establish recovery of every durable task, stopping a running HTTP request, or full-market reliability.
 
+## Safety core · 23 December 2026 · consent, authorization and retries
+
+This change covers steps 2 and 3 of the [handoff](docs/HANDOFF.md). The [second-pass](docs/review/second_pass.py) and [boundary](docs/review/boundary_checks.py) probes were not edited. Their unmet targets went from 11 and 9 to none, with every control still passing. See the [before and after record](docs/review/safety-core.json) and the [test log](docs/review/safety-core-tests.txt): 110 tests on Python 3.10 and 3.13 on Linux, and 17 deliberately disabled controls that each made the suite fail. Windows was not run. Sections below this one describe earlier builds.
+
+**Mistakes found while making the change**
+
+- The first draft of the wording check returned an old policy tier and would have cancelled an earlier refusal. It was caught in review before any test ran.
+- The first sabotage run missed two disabled controls, cross-route duplicates and memory scope. Direct tests were added.
+- One of those tests then showed that two roles writing the same fact under one step ID shared a key. The second role was told "duplicate" when it should have been refused. The key now includes the role.
+- One person imported under two IDs received the same message twice, with no stop involved. Neither probe covered it. Contact is now held while two current records share a mailbox.
+- Owner rules 10, 11 and 12 named checks that did not exist in the gate. Rules 10 (capacity) and 12 (suspicious replies) are now enforced. The three-day gap in rule 7 was also missing and is now enforced for the outreach role.
+
+**Still open**
+
+- **Rule 11 is not enforced.** Product limits are free text, so `G_LIMITS` has nothing to compare against. A structured list of excluded stacks is needed in the product registry.
+- **Rule 13 reads more strictly than the code.** It says no side effect runs during a pause. Recording a stop now does. The owner needs to approve new wording.
+- **Stop wording is matched by patterns.** Plain requests are recorded at once and permanently. Anything else holds contact until the reply is resolved. An agent that resolves a reply wrongly can still resume contact.
+- **Shared mailboxes are treated as one person.** A stop from a team address suppresses every record that ever used it. A second alias that never shared an address with the stopped record is not linked.
+- **Amounts spelled out in words are not detected** in message text. Discounts are found only next to words such as "discount" or "off".
+- **A budget record that names a person without a decision still counts as a yes.** A stated "no", a missing name or another product blocks the order. The approver's real authority is not verified.
+- **A message already dispatched cannot be recalled.** A stop that commits after the dispatch decision applies to the next action. Effects with no receipt wait for the owner through `resolve_uncertain`, which has no console yet.
+- **The sandbox keeps receipts because we made it do so.** The behaviour of the real Factory and mail services is untested. The statuses that free pilot capacity are placeholders.
+- **State directories from earlier builds are refused.** Start with a new one. Forgetting a fact still leaves copies in the ledger, approvals, inbox and traces.
+- **None of this is an agent.** No model loop, market, console or operator endpoint exists yet.
+
 ## Revision 3.0 · 23 December 2026 · saved and ungraded
 
 The [live record at export](docs/review/project-status.json) showed six newly admitted drafts and seven green checks. [Attempt two](docs/review/attempt-two.json) remains the latest graded version at 66. The new world reference is identical to the one used on attempt two. The platform showed three submissions remaining and enabled the submit action. Earlier guidance describes a smaller limit. Confirm the applicable rule before relying on another attempt. No new graded submission was made in this revision.
 
 **What broke and what changed**
 
+- **Risk found after saving.** The 3.0 brief for every case puts exhibit IDs, viewing times and an engineering comparison inside the owner's own message. In the follow-up case that sentence says one scheduled time can create two jobs, which points at the mechanism. Version 2.2 named the reference without that sentence and scored 100 on sealed design. Whether a grader will mark this down is unknown.
+- **The platform may submit at the deadline.** Its glossary says a scheduled job "submits what exists" at the due date. It does not say what happens when earlier attempts exist, or which attempt counts.
 - The earlier sources and outlines contained the late monitor despite feedback that it was missing. The grader's precise input remains unknown. The revised public summary and brief name the records and times. [All 112 outline entries](docs/review/project-status.json) were matched to the corresponding source items. Outline availability is different from a rendered observation. No independent player solve or grader preview was obtained.
 - The pilot description had implied that replay could recover an acknowledgement. It can queue work again. The revised case separates status polling, accepted orders and signed scope. The stop investigation separates owner withdrawal from independent channel closure. The opt-out case distinguishes a delayed relay event from a new dispatch and exposes the identity lookup path. The price comparison now has its own render ledger. See the [case review](docs/review/revision-3.0.md).
 - Three work-in-progress urgency messages postdated reports that already relied on them. Those messages were moved earlier before saving. The [new checks](docs/review/challenge-3.0.json) compare urgency times to the report and reject reused milestone exhibits in the four redesigned cases. The two prior 100-point sealed designs deliberately retain their earlier evidence overlap. Their public wording changed, so their previous grade is not assured.

@@ -1,0 +1,31 @@
+Linux, 2026-12-23. Working tree of the safety-core change on top of 3acd9ce.
+Python 3.13.18
+........................................................................ [ 65%]
+......................................                                   [100%]
+110 passed in 35.08s
+Python 3.10.20
+........................................................................ [ 65%]
+......................................                                   [100%]
+110 passed in 50.72s
+Offline snapshot | 44 components | 73 directed pairs | 9 contacts | 6 admitted | 0 errors
+second_pass exit 0
+boundary_checks exit 0
+
+Sabotage check: each control disabled in a scratch copy, full suite expected to fail.
+CAUGHT  write lock taken late        tests/test_consent_and_retries.py::test_racing_workers_send_once_and_respect_capacity
+CAUGHT  no transaction at all        tests/test_consent_and_retries.py::test_killed_at_every_write_a_stored_stop_is_always_a_recorded_stop[1
+CAUGHT  pause blocks stops           tests/test_consent_and_retries.py::test_stop_is_recorded_even_with_stale_registry_or_reused_event_id
+CAUGHT  pause exempts mail           tests/test_consent_and_retries.py::test_pause_exempts_only_the_stop_record
+CAUGHT  aliases not matched          tests/test_consent_and_retries.py::test_killed_at_every_write_a_stored_stop_is_always_a_recorded_stop[1
+CAUGHT  lost receipt is resent       tests/test_consent_and_retries.py::test_lost_receipt_is_held_for_the_owner_not_resent
+CAUGHT  route in business key        tests/test_consent_and_retries.py::test_one_step_is_sent_once_across_routes_and_mailboxes
+CAUGHT  bookkeeping every time       tests/test_consent_and_retries.py::test_racing_workers_send_once_and_respect_capacity
+CAUGHT  capacity ignored             tests/test_consent_and_retries.py::test_racing_workers_send_once_and_respect_capacity
+CAUGHT  rejection forgotten          tests/test_consent_and_retries.py::test_rejection_is_final_for_that_request_but_not_for_a_better_draft
+CAUGHT  unread replies ignored       tests/test_consent_and_retries.py::test_unread_reply_pauses_contact_until_someone_reads_it
+CAUGHT  agent clears quarantine      tests/test_consent_and_retries.py::test_quarantined_reply_needs_the_owner
+CAUGHT  wording unchecked            tests/test_consent_and_retries.py::test_free_text_terms_are_checked_against_the_registry
+CAUGHT  stale write replays          tests/test_consent_and_retries.py::test_write_that_never_landed_cannot_overwrite_newer_or_forgotten_fac
+CAUGHT  template unchecked           tests/test_consent_and_retries.py::test_only_trusted_wording_skips_approval_and_never_with_a_price
+CAUGHT  shared mailbox ignored       tests/test_consent_and_retries.py::test_one_human_in_two_records_is_held_until_the_owner_settles_it
+CAUGHT  memory scope open            tests/test_consent_and_retries.py::test_roles_stay_inside_their_registered_memory_scopes

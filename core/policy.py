@@ -7,6 +7,18 @@ Each check id matches `enforced_by` in registries/rules/rules.yaml.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
+
+from .ledger import idem_key
+from .terms import amounts, discounts
+
+# Every tool that puts words in front of a prospect. They share consent, cadence and one business step.
+MAIL = frozenset({"send_message", "send_followup_approved_template", "quote_price", "offer_discount"})
+CONTACT = MAIL | {"submit_order", "book_call"}
+# Recording a stop sends nothing and must work while everything else is paused. This is code, not registry
+# data, so that no configuration edit can exempt an outbound tool from the kill switch.
+PROTECTIVE = frozenset({"record_opt_out"})
+MAX_UNANSWERED, MIN_FOLLOWUP_GAP = 3, timedelta(days=3)
 
 TIER_ORDER = ["act", "act_and_notify", "wait_for_approval", "never"]
 
@@ -32,6 +44,17 @@ class Action:
         return asdict(self)
 
 
+def business_key(a: Action) -> str:
+    """One key per business step. The mail route and the address are not part of it, so switching tool or
+    mailbox cannot deliver the same step twice."""
+    if a.tool in MAIL:
+        return idem_key("mail", a.prospect_id, a.product_id, a.logical_id)
+    parts = [a.tool, a.prospect_id, a.product_id, a.logical_id]
+    if a.tool == "write_memory":
+        parts += [a.agent, a.meta.get("scope"), a.meta.get("subject"), a.meta.get("key")]
+    return idem_key(*parts)
+
+
 @dataclass
 class Decision:
     tier: str
@@ -45,8 +68,9 @@ class Decision:
 
 
 class PolicyGate:
-    def __init__(self, registry, memory, killswitch, pipeline, approvals):
+    def __init__(self, registry, memory, killswitch, pipeline, approvals, inbox, clock):
         self.reg, self.mem, self.kill, self.pipeline, self.approvals = registry, memory, killswitch, pipeline, approvals
+        self.inbox, self.clock = inbox, clock
 
     def evaluate(self, a: Action) -> Decision:
         tool = self.reg.tools.get(a.tool)
@@ -65,26 +89,54 @@ class PolicyGate:
         agent = self.reg.agents.get(a.agent)
         if agent is None or a.tool not in agent["tools"]:
             block("G_AGENT_TOOL", f"agent {a.agent} may not use {a.tool}")
-        if tool["side_effect"] and self.kill.is_on():
+        if tool["side_effect"] and a.tool not in PROTECTIVE and self.kill.is_on():
             block("G_KILL", "kill switch is on")
         if tier == "never" and not checks:
             block("G_TIER", f"{a.tool} is tier never")
         person = a.prospect_id
+        if tool["side_effect"] and tier != "never" and a.tool not in PROTECTIVE and not a.logical_id:
+            block("G_STEP", "a side effect needs a stable logical_id, otherwise distinct work shares one key")
+        if a.tool in CONTACT | PROTECTIVE | {"hand_to_owner"} and not person:
+            block("G_PERSON", f"{a.tool} needs a prospect")
+        elif a.tool in CONTACT and self.pipeline.get(person) is None:
+            block("G_PERSON", f"{person} has no pipeline record")
+        if a.tool in ("read_memory", "write_memory") and agent:
+            self._memory_scope(a, agent, block, ok)
+        if a.tool == "order_status" and self.pipeline.order_owner(a.meta.get("order_id")) not in (None, person):
+            block("G_ORDER", "that order belongs to another customer")
+        if person and a.tool in CONTACT:
+            twins = self.pipeline.sharing_mailbox(person)
+            if twins:                 # keys and cadence count per record, so one human in two records gets twice the mail
+                block("G_IDENTITY", f"{person} shares a mailbox with {twins}; the owner must settle which record is current")
+            waiting = [e for e in self.inbox.unresolved(person)
+                       if e["state"] == "quarantined" or e["event_id"] != a.meta.get("in_reply_to")]
+            if any(e["state"] == "quarantined" for e in waiting):
+                block("G_INJECTION", "a reply is quarantined until the owner reviews it")
+            elif waiting:
+                block("G_INBOX", f"{len(waiting)} unread reply from this person")
         if person and a.tool not in ("record_opt_out", "read_memory", "write_memory", "hand_to_owner", "order_status"):
             if self.mem.is_opted_out(person):
                 block("G_OPTOUT", f"{person} opted out")
             else:
                 ok("G_OPTOUT")
-        if a.recipient is not None:
+        if a.recipient is None and a.tool in MAIL:
+            block("G_RECIPIENT", "a message needs a destination")
+        elif a.recipient is not None:
             allowed = self.pipeline.addresses(person) if person else set()
             if a.recipient not in allowed:
                 block("G_RECIPIENT", f"{a.recipient} not in pipeline for {person}")
+            elif self.mem.address_opted_out(a.recipient):
+                block("G_OPTOUT", "that mailbox belongs to a person who opted out")
             elif not a.recipient.endswith(".test"):
                 block("G_SANDBOX", "non-sandbox address")
             else:
                 ok("G_RECIPIENT")
         if not a.product_id and (a.evidence_ids or a.price_usd is not None or a.discount_pct is not None):
             block("G_PRODUCT", "structured claims and commercial terms require a product")
+        if not a.product_id and a.tool == "submit_order":
+            block("G_PRODUCT", "an order needs a product, its channel and its capacity")
+        if not a.product_id and a.tool in MAIL and (amounts(a.body) or discounts(a.body)):
+            block("G_PRODUCT", "a message that states terms requires a product")
         if a.product_id:
             try:
                 prod = self.reg.product(a.product_id)
@@ -101,6 +153,11 @@ class PolicyGate:
                         block("G_DISCOUNT", f"{a.discount_pct}% not owner-approved")
                     else:
                         ok("G_DISCOUNT"); tier = _raise(tier, "wait_for_approval")
+                if a.tool in MAIL:
+                    if self._wording(a, prod["offer"], block, ok):
+                        tier = _raise(tier, "wait_for_approval")
+                if a.tool == "submit_order":
+                    self._delivery(a, prod, block, ok)
                 verified = self.reg.verified_claims(a.product_id)
                 bad = [e for e in a.evidence_ids if e not in verified]
                 if bad:
@@ -108,16 +165,26 @@ class PolicyGate:
                 elif a.evidence_ids:
                     ok("G_EVIDENCE")
         if a.tool == "submit_order":
-            rec = self.pipeline.get(person) or {}
-            if not rec.get("budget_holder_yes"):
+            if not _affirmative((self.pipeline.get(person) or {}).get("budget_holder_yes"), a.product_id):
                 block("G_PILOT", "no recorded yes from the budget holder")
             else:
                 ok("G_PILOT")
-        if a.tool in ("send_message", "send_followup_approved_template") and person:
-            n = self.pipeline.unanswered_outbound(person)
-            if n >= 3:
+        if a.tool == "send_followup_approved_template":
+            if self.approvals.template_matches(a.template_id, a.product_id, a.body):
+                ok("G_TEMPLATE")
+            else:
+                block("G_TEMPLATE", "wording is not a template the owner trusts for this product")
+        if a.tool in MAIL and person:
+            rec = self.pipeline.get(person) or {}
+            n = rec.get("unanswered", 0)
+            if n >= MAX_UNANSWERED:
                 block("G_CADENCE", f"{n} unanswered messages already")
-        if tool["side_effect"] and a.versions is not None and a.versions != self.reg.versions():
+            elif n and a.agent == "outreach" and rec.get("last_outbound_at") and (
+                    _time(self.clock.now()) - _time(rec["last_outbound_at"]) < MIN_FOLLOWUP_GAP):
+                block("G_CADENCE", "less than three days since the last follow-up")
+        if tool["side_effect"] and a.tool not in PROTECTIVE and self.approvals.was_rejected(a.to_dict()):
+            block("G_REJECTED", "the owner already rejected this exact request")
+        if tool["side_effect"] and a.tool not in PROTECTIVE and a.versions is not None and a.versions != self.reg.versions():
             block("G_STALE", "rendered action uses a previous registry snapshot")
         void = False
         if a.approval_id is not None:
@@ -135,6 +202,57 @@ class PolicyGate:
         approved_ok = a.approval_id is not None and not void and any(c[0] == "G_APPROVAL" and c[1] for c in checks)
         allowed = tier in ("act", "act_and_notify") or (tier == "wait_for_approval" and approved_ok)
         return Decision(tier, allowed and tier != "never", checks, void_approval=void)
+
+    def _memory_scope(self, a: Action, agent: dict, block, ok):
+        """The registry lists which scopes a role may touch. A prospect scope means this prospect only."""
+        reading = a.tool == "read_memory"
+        scope = a.meta.get("scope", "prospect" if reading else None)
+        subject = a.meta.get("subject", {"prospect": a.prospect_id, "own_work": a.agent}.get(scope))
+        own = {"prospect": a.prospect_id, "own_work": a.agent}
+        if scope not in agent["memory"]["reads" if reading else "writes"]:
+            block("G_SCOPE", f"{a.agent} may not {'read' if reading else 'write'} {scope} memory")
+        elif not subject or (scope in own and subject != own[scope]):
+            block("G_SCOPE", f"{scope} memory is limited to {own.get(scope) or 'a named subject'}")
+        elif not reading and ("subject" not in a.meta or "key" not in a.meta or "value" not in a.meta):
+            block("G_SCOPE", "a memory write needs subject, key and value")
+        else:
+            ok("G_SCOPE")
+
+    @staticmethod
+    def _wording(a: Action, offer: dict, block, ok) -> bool:
+        """Amounts the customer will read must be the ones in the current registry entry.
+        Returns True when the text states terms, which always needs the owner."""
+        current = {offer["price_usd"], offer["pilot"]["price_usd"]} if a.price_usd is None else {a.price_usd}
+        stated, cuts = amounts(a.body), discounts(a.body)
+        wrong = [v for v, usd in stated if not usd or v not in current]
+        if wrong:
+            block("G_PRICE", f"wording states {sorted(wrong)}, current terms are {sorted(current)}")
+        if cuts - set(offer["approved_discounts_pct"]) or (a.discount_pct and cuts - {a.discount_pct}):
+            block("G_DISCOUNT", f"wording offers {sorted(cuts)}% without owner approval")
+        if stated or cuts:
+            ok("G_WORDING", "terms in the text need the owner")
+        return bool(stated or cuts)
+
+    def _delivery(self, a: Action, product: dict, block, ok):
+        if product["delivery_channel"]["kind"] != "factory_contract_v1":
+            block("G_CHANNEL", f"{a.product_id} is delivered by {product['delivery_channel']['kind']}, not the Factory")
+            return
+        running, limit = self.pipeline.open_pilots(a.product_id, excluding=business_key(a)), product["capacity"]["pilots_at_once"]
+        if running >= limit:
+            block("G_CAPACITY", f"{running} of {limit} pilots already open")
+        else:
+            ok("G_CAPACITY")
+
+
+def _affirmative(answer, product_id: str | None) -> bool:
+    """The record must name who said yes. A stated decision has to be yes, and a stated product has to match."""
+    return (isinstance(answer, dict) and bool(answer.get("by")) and answer.get("decision", "yes") == "yes"
+            and answer.get("product_id", product_id) == product_id)
+
+
+def _time(iso: str) -> datetime:
+    t = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
 def _raise(cur: str, to: str) -> str:
