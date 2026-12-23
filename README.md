@@ -6,6 +6,8 @@ This test-mode project models a sales operator for a software delivery harness. 
 
 **Keep this version in the sandbox.** The [safety audit](CLAIMS.md) documents fixes for changed approvals and unsafe retries. Service receipts still live in memory. Restarting every service together can lose evidence of a previous delivery. No real customer data, external mail account or production delivery service is needed.
 
+**Taking over development?** Start with the [developer handoff](docs/HANDOFF.md) for a runnable example, known failure cases, the current Sim Hours contract and the next work in priority order.
+
 ## Run in Windows PowerShell
 
 Use Python 3.10 or newer with the terminal in the repository root. Create the environment once if it is missing.

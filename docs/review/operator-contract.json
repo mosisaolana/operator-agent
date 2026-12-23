@@ -1,0 +1,47 @@
+{
+  "checked_on": "2026-12-23",
+  "source": "Sim Hours MCP my_endpoints and scenario_constraints(domain=software), selected fields only",
+  "operator": {
+    "description": "Spec 91 domain-neutral event-driven operator contract (resident, market, business or ops agents): Sim Hours opens a session with a brief, goal and world MCP door tokens, delivers virtual-time events idempotently, queries health/status, and sends a kill-switch stop signal.",
+    "health": true,
+    "id": "operator",
+    "start_policy": "swan_invokes",
+    "title": "General operator front door",
+    "tools": [
+      "describe",
+      "start_session",
+      "deliver",
+      "status",
+      "stop"
+    ],
+    "transport": "mcp-streamable-http",
+    "version": "1.0.0"
+  },
+  "discovery": {
+    "id": "operator",
+    "max_open_runs": 1,
+    "start_policy": "swan_invokes",
+    "start_tool": "start_session",
+    "title": "General operator front door",
+    "tools": [
+      "describe",
+      "start_session",
+      "deliver",
+      "status",
+      "stop"
+    ],
+    "transport": "mcp-streamable-http",
+    "version": "1.0.0"
+  },
+  "registered_contracts": [
+    {
+      "id": "factory",
+      "version": "1.0.0"
+    },
+    {
+      "id": "factory",
+      "version": "1.0.0"
+    }
+  ],
+  "limitations": "Discovery only. No request or response schemas, signing rules, event list, registration, health check, practice run or grade were verified by this lookup."
+}

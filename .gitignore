@@ -36,3 +36,5 @@ simhours/AUTHORING_GUIDE.md
 scripts/build_scenarios_v3.py
 docs/review/check-history.json
 HANDOFF.md
+# Share the maintained developer guide only. Keep private handoffs ignored.
+!docs/HANDOFF.md
