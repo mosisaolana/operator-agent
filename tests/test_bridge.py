@@ -411,7 +411,7 @@ def test_a_model_that_writes_numbers_and_lists_loosely_is_still_understood(tmp_p
     p = Play(tmp_path, model=model); p.start()
     assert p.event("tick")["status"] == "handled" and len(p.m.sent) == 3
     offer = p.s.reg.product("care-visit")["offer"]
-    assert (offer["price_usd"], offer["pilot"]) == (120, {"units": 1, "price_usd": 60})
+    assert (offer["price_usd"], offer["pilot"]) == (120, {"units": 1, "price_usd": 60, "offered": True})
 
 
 def test_a_price_range_is_not_a_price():
