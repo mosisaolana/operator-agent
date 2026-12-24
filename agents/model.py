@@ -73,10 +73,10 @@ class Budget:
 
 
 class OpenRouter:
-    def __init__(self, model: str, price: Price, budget: Budget, *, max_output: int = 3000, timeout_s: float = 25, pause_s: float = 1.0,
+    def __init__(self, model: str, price: Price, budget: Budget, *, max_output: int = 3000, timeout_s: float = 25, pause_s: float = 1.0, patience_s: float = 180,
                  key_env: str = "OPENROUTER_API_KEY", client: httpx.Client | None = None):
         self.model, self.price, self.budget, self.max_output = model, price, budget, max_output
-        self.pause_s, self.timeout_s = pause_s, timeout_s
+        self.pause_s, self.timeout_s, self.patience_s = pause_s, timeout_s, patience_s
         self.key_env, self.http = key_env, client or httpx.Client(timeout=timeout_s)
 
     def ask(self, agent: str, system: str, user: str) -> tuple[dict, dict]:
@@ -97,19 +97,25 @@ class OpenRouter:
         body = {"model": self.model, "max_tokens": room, **(more or {}), "temperature": 0, "response_format": {"type": "json_object"},
                 "provider": {"max_price": {"prompt": self.price.input, "completion": self.price.output}},
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
-        for left in (2, 1, 0):
+        waited, pause, slow = 0.0, self.pause_s, 2
+        while True:
             try:
                 r = self.http.post(URL, json=body, headers={"Authorization": f"Bearer {key}"},
                                    timeout=max(self.timeout_s, room / 100))     # about 270 tokens a second were measured
             except httpx.HTTPError as e:
-                if isinstance(e, (httpx.ConnectError, httpx.ConnectTimeout)) and left:
-                    time.sleep(self.pause_s); continue
+                if isinstance(e, (httpx.ConnectError, httpx.ConnectTimeout)) and waited < self.patience_s:
+                    if waited == 0:
+                        print("the connection to the model is down; waiting for it", flush=True)
+                    time.sleep(pause); waited += max(pause, 1); pause = min(pause * 2, 20)      # an outage of a minute is normal, a lost customer is not
+                    continue
                 if isinstance(e, (httpx.ConnectError, httpx.ConnectTimeout, httpx.LocalProtocolError)):
                     self.budget.settle(rid, 0.0, 0, 0)               # nothing ever left this computer
+                if isinstance(e, (httpx.RemoteProtocolError, httpx.ReadError)):
+                    raise Unreadable(type(e).__name__) from None  # broken off half-way: the cost is unknown and counts as spent, one more try
                 raise ModelError(type(e).__name__) from None      # otherwise the cost is unknown and the reservation stays
-            if r.status_code != 429 or not left:
+            if r.status_code != 429 or not slow:
                 break
-            time.sleep(self.pause_s * 2)
+            slow -= 1; time.sleep(self.pause_s * 2)
         if r.status_code != 200:
             if r.status_code in (400, 401, 402, 403, 404, 429):   # refused before any work was done
                 self.budget.settle(rid, 0.0, 0, 0)
@@ -139,12 +145,15 @@ def _json(text: str) -> dict:
 
 def check_ready(model) -> str:
     """One tiny question before a run, so a bad key or a missing connection costs no time. The key is never shown."""
+    patience, model.patience_s = getattr(model, "patience_s", 0), 0       # somebody is watching: say at once that there is no connection
     try:
         _, u = model.ask("preflight", 'Answer with the JSON object {"ready": true}.', "Ready?")
     except (ModelError, BudgetExceeded) as e:
         why = {"HTTP 401": "OpenRouter does not accept this key", "HTTP 402": "OpenRouter says there is no credit left", "ConnectError": "this computer cannot reach OpenRouter; check the internet",
                "ConnectTimeout": "OpenRouter did not answer; check the internet", "LocalProtocolError": "the key contains a character that a key cannot have; copy it again"}.get(str(e), "")
         raise SystemExit(f"The model is not usable yet: {e}. {why}".strip()) from None
+    finally:
+        model.patience_s = patience
     return f"model answered in {u['ms']} ms for ${u['usd']:.6f}"
 
 

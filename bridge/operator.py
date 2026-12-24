@@ -66,7 +66,7 @@ def make_system(state_dir, clock: Clock) -> System:
 
 
 class MarketOperator:
-    def __init__(self, model, connect=None, *, new_per_event: int = 6, pause_s: float = 1.0):
+    def __init__(self, model, connect=None, *, new_per_event: int = 6, pause_s: float = 3.0):
         self.model, self.new_per_event, self.pause_s = model, new_per_event, pause_s
         self.connect = connect or (lambda w: McpTransport(w["mcp_url"], w["operator_token"]))
         self.runs: dict[str, _Run] = {}
@@ -124,7 +124,7 @@ class _Run:
             brief.append({k: v for k, v in self.view.items() if re.search(r"brief|goal|product|offer|price|rule|polic|people", k, re.I)})
             text = "\n\n".join(owner.as_text(b) for b in brief if b)
             read, dropped = owner.read_brief(self.op.model, text)
-            read["found_rules"] = []
+            read.update(found_rules=[], ours_brief=text)
             owner.write_registries(read, self.dir / "registries")
             self._save(read)
             self._note("brief", products=len(read["products"]), dropped=dropped)
@@ -142,6 +142,7 @@ class _Run:
         self.s.gate.address_allowed = lambda a: bool(self.s.pipeline.people_at(a))
         self.s.gate.banned = self._banned
         self.team = Team(self.s, self.op.model, review=True)
+        self.team.about = owner.about(self.facts.get("ours_brief", ""))
         self.team.booked_for = lambda pid: self._get("call_time", pid) if (self.s.pipeline.get(pid) or {}).get("stage") == "call_booked" else None
         self.team.on_hold = lambda: self._get("on_hold", "since") is not None
         self._interview()

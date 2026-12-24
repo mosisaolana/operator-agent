@@ -28,6 +28,11 @@ CHANGE = ('The owner changed something. Return the same JSON as before with only
 KEPT = ("found_", "ours_", "interviewed")                   # not the owner's words, so a change never touches them
 
 
+def about(brief: str) -> str:
+    """The brief without its prices: those change, and the price check has its own source."""
+    return "\n".join(s for s in re.split(r"(?<=[.!?])\s+|\n+", brief) if s.strip() and not amounts(s))[:12000]
+
+
 class NotUnderstood(Exception):
     pass
 
@@ -77,7 +82,7 @@ def checked(read: dict, source: str) -> tuple[dict, list[str]]:
         given = [c if isinstance(c, dict) else {"text": c, "ref": None} for c in _list(p.get("claims"))]
         claims = [{"text": str(c.get("text")), "ref": c["ref"] if c.get("ref") and str(c["ref"]) in source else None} for c in given
                   if len(str(c.get("text") or "")) > 8 and _norm(str(c["text"])) in text]
-        described = [str(d) for d in _list(p.get("described")) if len(str(d)) > 8 and _norm(str(d)) in text]
+        described = [str(d) for d in _list(p.get("described")) if len(str(d)) > 8 and _norm(str(d)) in text and not amounts(str(d))]     # a price here would go stale
         dropped += [f"claim not in the brief's words: {str(c.get('text'))[:60]}" for c in given if str(c.get("text")) not in {k["text"] for k in claims}]
         products.append({**p, "price_usd": price, "pilot_price_usd": pilot, "pilot_units": _num(p.get("pilot_units")), "pilots_at_once": _num(p.get("pilots_at_once")),
                          "fit_signals": [str(x) for x in _list(p.get("fit_signals"))], "limits": [str(x) for x in _list(p.get("limits"))], "approved_discounts_pct": cuts, "claims": claims, "described": described})

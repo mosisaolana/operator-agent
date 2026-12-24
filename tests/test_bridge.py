@@ -484,3 +484,23 @@ def test_a_price_question_does_not_hide_the_wish_for_a_call(tmp_path):
     p = Play(tmp_path, model=_talks(change)); p.start(); p.event("tick")
     p.mail("di@oseiprint.test", "What does one visit cost, and can we have a call?")
     assert p.m.records["c-di"] == "booked" and "$120" in list(p.m.approvals.values())[0]["text"]
+
+
+@pytest.mark.parametrize("answers, result", [
+    ([{"fit": False, "reason": "no fit signal"}, {"fit": True, "product_id": "care-visit"}], "contacted"),        # Bo, Ruth and Dmitri on 24 December
+    ([{"fit": False, "ruled_out_by": "no fit signal"}] * 2, "with_owner"),                                       # not the owner's words: a person decides
+    ([{"fit": False, "ruled_out_by": "No outdoor gardens"}], "lost")])
+def test_a_customer_is_skipped_only_with_the_owners_own_words(tmp_path, answers, result):
+    left = {"Bo Lind": list(answers)}
+
+    def change(agent, user, out):
+        if agent == "research" and "Bo Lind" in user:
+            return {**out, "product_id": None, **left["Bo Lind"].pop(0)}
+    p = Play(tmp_path, model=_talks(change)); p.start(); p.event("tick")
+    assert p.m.records["c-bo"] == result and len(p.to("bo@lindlaw.test")) == (result == "contacted") and not left["Bo Lind"]
+
+
+def test_the_second_reading_knows_the_brief_but_no_old_price(tmp_path):
+    seen = []
+    p = Play(tmp_path, model=_talks(lambda agent, user, out: seen.append(user) if agent == "reviewer" else None)); p.start(); p.event("tick")
+    assert "Fernway keeps office plants alive for small companies" in seen[0] and "$60" not in seen[0].split("[offer]")[0]

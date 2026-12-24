@@ -18,7 +18,7 @@ def offline(agent: str, system: str, user: str) -> dict:
         p = _between(user, "prospect_profile")
         llm, backlog = "llm_spend" in p, "backlog: none" not in p
         fit = llm or (backlog and "iOS and Android only" not in p)
-        return {"reason": "offline rule", "fit": fit, "product_id": ("routing-audit" if llm else "delivery-harness") if fit else None, "facts": {"approver": "unknown"}}
+        return {"reason": "offline rule", "fit": fit, "product_id": ("routing-audit" if llm else "delivery-harness") if fit else None, "ruled_out_by": None if fit else "No evidence for mobile (iOS/Android) stacks", "facts": {"approver": "unknown"}}
     if agent == "outreach":
         audit = "product_id: routing-audit" in user
         what = "an audit of which AI calls could use a cheaper model" if audit else "small, well-described code changes from your backlog"

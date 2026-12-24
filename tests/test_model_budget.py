@@ -109,7 +109,7 @@ def _router(tmp_path, monkeypatch, handler, key="sk-or-abc"):
     from agents.model import Budget, OpenRouter, Price
     monkeypatch.setenv("OPENROUTER_API_KEY", key)
     budget = Budget(tmp_path / "b.db", 1.0)
-    return OpenRouter("m", Price(1, 1), budget, pause_s=0, client=httpx.Client(transport=httpx.MockTransport(handler))), budget
+    return OpenRouter("m", Price(1, 1), budget, pause_s=0, patience_s=3, client=httpx.Client(transport=httpx.MockTransport(handler))), budget
 
 
 def _good(request):
@@ -171,3 +171,11 @@ def test_an_answer_that_was_cut_off_is_asked_for_again_with_more_room(tmp_path, 
     with pytest.raises(ModelError, match="cut off"):
         model.ask("outreach", "s", "u")
     assert rooms[2:] == [3000, 6000]
+
+
+def test_an_outage_is_waited_out_and_a_broken_answer_is_asked_again(tmp_path, monkeypatch):
+    import httpx
+    faults = [httpx.ConnectError("down")] * 3 + [httpx.RemoteProtocolError("cut")]
+    model, budget = _router(tmp_path, monkeypatch, lambda r: (_ for _ in ()).throw(faults.pop(0)) if faults else _good(r))
+    model.ask("a", "s", "u")
+    assert budget.spent() > 0.001                                                            # the broken answer may have been paid for
