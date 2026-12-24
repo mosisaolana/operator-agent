@@ -73,6 +73,8 @@ class PolicyGate:
     def __init__(self, registry, memory, killswitch, pipeline, approvals, inbox, clock):
         self.reg, self.mem, self.kill, self.pipeline, self.approvals = registry, memory, killswitch, pipeline, approvals
         self.inbox, self.clock = inbox, clock
+        self.address_allowed = lambda address: address.endswith(".test")   # the market bridge replaces these two
+        self.banned = lambda person: None              # why the owner forbids contact with this person
 
     def evaluate(self, a: Action) -> Decision:
         tool = self.reg.tools.get(a.tool)
@@ -123,6 +125,8 @@ class PolicyGate:
                 block("G_OPTOUT", f"{person} opted out")
             else:
                 ok("G_OPTOUT")
+        if person and a.tool in CONTACT and self.banned(person):
+            block("G_OWNER_BAN", self.banned(person))
         if a.recipient is None and a.tool in MAIL:
             block("G_RECIPIENT", "a message needs a destination")
         elif a.recipient is not None:
@@ -131,7 +135,7 @@ class PolicyGate:
                 block("G_RECIPIENT", f"{a.recipient} not in pipeline for {person}")
             elif self.mem.address_opted_out(a.recipient):
                 block("G_OPTOUT", "that mailbox belongs to a person who opted out")
-            elif not a.recipient.endswith(".test"):
+            elif not self.address_allowed(a.recipient):
                 block("G_SANDBOX", "non-sandbox address")
             else:
                 ok("G_RECIPIENT")
@@ -216,7 +220,7 @@ class PolicyGate:
             block("G_DISCOUNT", f"{hints_at_cheaper(a.body)} hints at a lower price or at the owner's decision; say plainly that the price is fixed")
         if a.tool in MAIL and risky_promises(a.body):
             block("G_PROMISE", f"no proven claim supports {risky_promises(a.body)}; say what we do not promise instead")
-        if a.tool in MAIL and offers_part_payment(a.body):
+        if a.tool in MAIL and offers_part_payment(a.body) and any(r["enforced_by"] == "G_PAYMENT" for r in self.reg.rules):
             block("G_PAYMENT", "the owner takes one single payment, never installments")
         if a.tool in MAIL and person:
             rec = self.pipeline.get(person) or {}

@@ -37,7 +37,8 @@ class Session:
 
 class FrontDoor:
     def __init__(self, root: str | Path, handler: Callable[[Session, dict], dict], *, name: str = "operator-agent",
-                 version: str = "0.1.0", answer_within_s: float = 50.0, make_system: Callable[..., System] = System):
+                 version: str = "0.1.0", answer_within_s: float = 50.0, make_system: Callable[..., System] = System,
+                 reconcile_on_open: bool = True):
         self.root, self.handler = Path(root), handler
         self.root.mkdir(parents=True, exist_ok=True)
         self.name, self.version, self.answer_within_s, self.make_system = name, version, answer_within_s, make_system
@@ -56,7 +57,8 @@ class FrontDoor:
         row = self.db.execute("SELECT run_id, request_json, answer_json FROM runs ORDER BY seq DESC LIMIT 1").fetchone()
         if row and json.loads(row[2])["accepted"]:
             self._open(row[0], json.loads(row[1]))
-            self.session.system.executor.restart_reconcile()
+            if reconcile_on_open:                     # the market bridge does this itself, once it is connected
+                self.session.system.executor.restart_reconcile()
 
     # ---- the contract ---------------------------------------------------------------------
     def describe(self) -> dict:

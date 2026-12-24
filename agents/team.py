@@ -45,6 +45,8 @@ SHAPE = {
     "pilot_delivery": 'Return JSON: {"reason": str, "order": true|false, "spec": str}. '
                       "Set order=true when the record shows the budget holder's yes; the system then asks the owner to approve before anything is placed, so a missing "
                       "approval is no reason to wait. Set order=false only when the yes, the product or the work is unclear. spec: what was agreed, in one or two sentences.",
+    "pilot_update": 'Return JSON: {"reason": str, "body": str}. ' + _SYSTEM + _LETTER + "Tell the customer the new state of their pilot in one or two sentences. State nothing "
+                    "that the record does not show.",
     "lead": 'Return JSON: {"reason": str, "follow_up": [person ids from follow_ups_due], "at_risk": true|false, "report": str, "proposal": {"what": str, "why": str}|null}. '
             "Use only the numbers shown. Do not repeat a proposal listed in already_proposed.",
 }
@@ -54,6 +56,7 @@ class Team:
     def __init__(self, system, model):
         self.s, self.model, self.context = system, model, ContextBuilder(system)
         self.context.check_rules_fit()
+        self.on_hold = lambda: False                         # the bridge sets this while the owner's last change is unclear
 
     # ---- events ----------------------------------------------------------------------------
     def new_prospect(self, pid: str, address: str, profile: dict, event_id: str) -> dict:
@@ -112,7 +115,7 @@ class Team:
         return {"outcome": "yes_taken_back"}
 
     def _answer(self, pid, event_id, text) -> dict:
-        if self.s.kill.is_on():                              # stored, unanswered, picked up by resumed()
+        if self.s.kill.is_on() or self.on_hold():            # stored, unanswered, picked up by resumed()
             return {"outcome": "held_while_stopped"}
         res = self._converse(pid, event_id, text)
         if res["outcome"] != "held_while_stopped":
@@ -241,10 +244,21 @@ class Team:
             return self._run(a, event_id)
         return self._until_allowed("pilot_delivery", pid, event_id, act)
 
+    def order_update(self, order_id: str, status: str, event_id: str) -> dict:
+        """The delivery service reported a new state. Keep the customer informed, once per state."""
+        pid = self.s.pipeline.order_owner(order_id)
+        if pid is None:
+            return {"outcome": "unknown_order"}
+        self.s.pipeline.set_order_status(order_id, status)
+
+        def act(out):
+            return self._message("pilot_delivery", pid, f"order:{order_id}:{status}", event_id, str(out.get("body") or ""), None)
+        return self._until_allowed("pilot_delivery", pid, event_id, act, shape="pilot_update", extra={"order": {"id": order_id, "status": status}})
+
     # ---- the shared loop ---------------------------------------------------------------------
-    def _until_allowed(self, agent, pid, event_id, act, feedback=None) -> dict:
+    def _until_allowed(self, agent, pid, event_id, act, feedback=None, shape=None, extra=None) -> dict:
         for _ in range(self.s.reg.agents[agent]["budget"]["max_turns"]):
-            out = self._think(agent, pid, self._product(pid), event_id, {}, feedback)
+            out = self._think(agent, pid, self._product(pid), event_id, extra or {}, feedback, shape)
             if out is None:
                 return self._to_owner(pid, agent, f"{agent} could not finish within its limits", event_id)
             res = act(out)
@@ -258,10 +272,10 @@ class Team:
             feedback = "; ".join(f"{c[0]}: {c[2]}" for c in failed)
         return self._to_owner(pid, agent, f"policy refused every draft ({feedback})", event_id)
 
-    def _think(self, agent, pid, product, event_id, extra, feedback=None) -> dict | None:
+    def _think(self, agent, pid, product, event_id, extra, feedback=None, shape=None) -> dict | None:
         """None means the owner must take over. A model fault is raised, so the event is retried later."""
         try:
-            system, user, sizes = self.context.build(agent, pid, product, {**extra, "format": SHAPE[agent]})
+            system, user, sizes = self.context.build(agent, pid, product, {**extra, "format": SHAPE[shape or agent]})
             if feedback:
                 user += f"\n\nYour last draft was not accepted: {feedback}. Fix that and answer again."
             out, usage = self.model.ask(agent, system, user)

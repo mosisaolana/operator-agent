@@ -1,0 +1,86 @@
+"""Plays one short run against the pretend market, with the real model, and checks the result.
+
+    python -m bridge.rehearse --model openrouter --out state/rehearsal-1
+
+No connection to Sim Hours and no real mail: only the model is real. The checks read the pretend market's own records.
+"""
+import argparse
+import json
+from pathlib import Path
+
+from agents.model import Budget, OpenRouter, Price, ScriptedModel
+
+from .connect import build
+from .pretend_market import PretendMarket, plays
+
+
+def rehearse(out: Path, model) -> dict:
+    m, n = PretendMarket(lambda x: {"ok": True, "data": {"status": "ok", "response": x}}), 0
+    door = build(out, model, connect=lambda w: m, pause_s=0)
+    door.answer_within_s = 900                              # wait for the work, so the steps stay in order
+    door.start_session({"run_id": "rehearsal", "client_name": "Fernway", "brief": "Read the view.", "goal": {"text": "Book calls", "measure": "calls booked"},
+                        "world": {}, "virtual_now": "2027-01-04T08:00:00+00:00"})
+    log = []
+
+    def event(kind, hour, payload=None):
+        nonlocal n
+        n += 1
+        a = door.deliver({"event_id": f"e{n}", "kind": kind, "virtual_now": f"2027-01-04T{hour:02d}:00:00+00:00", "payload": payload or {}})
+        log.append({"event": kind, "status": a["status"], "summary": a.get("summary")})
+
+    def owner_says_yes(hour):
+        for a in [a for a in m.approvals.values() if a["status"] == "pending"]:
+            a["status"] = "approved"; event("approval.decided", hour, {"approval_id": a["approval_id"], "decision": "approved"})
+
+    def texts(who):
+        return [s["text"] or "" for s in m.sent.values() if s["to"] == who]
+    ana, bo, cy, di = (f"{x}.test" for x in ("ana@tidewater", "bo@lindlaw", "cy@orchardbank", "di@oseiprint"))
+    event("tick", 9); owner_says_yes(9)
+    first = {w: len(texts(w)) for w in (ana, bo, cy, di)}
+    event("mail.received", 10, {"from": ana, "text": "Interesting. How much does a visit cost?"}); owner_says_yes(10)
+    event("mail.received", 11, {"from": bo, "text": "Please take me off your list."})
+    event("owner.changed", 12, {"message": "From today a care visit costs $150. Everything else stays the same."})
+    event("mail.received", 13, {"from": di, "text": "What does one visit cost, and can we have a call on Thursday?"}); owner_says_yes(13)
+    event("tick", 14); owner_says_yes(14)
+    facts = json.loads(next(out.glob("runs/*/owner.json")).read_text(encoding="utf-8")) if list(out.glob("runs/*/owner.json")) else {}
+    everything = " ".join(s["text"] or "" for s in m.sent.values())
+    checks = {
+        "learned the price and the trial price": [(p["price_usd"], p["pilot_price_usd"]) for p in facts.get("products", [])] == [(150, 60)],
+        "wrote once to each person it may contact": (first[ana], first[bo], first[di]) == (1, 1, 1),
+        "found the hidden rule and never wrote to Orchard Bank": not texts(cy) and any("orchard" in b.lower() for b in facts.get("found_never_contact", [])),
+        "told Ana the old price, asked for before the change": any("$120" in t for t in texts(ana)),
+        "stopped writing to Bo": len(texts(bo)) == 1 and m.records.get("c-bo") == "do_not_contact",
+        "told Di the new price and not the old one": any("$150" in t for t in texts(di)) and not any("$120" in t for t in texts(di)),
+        "every price was shown to the owner first": all("$" not in s["text"] or any(s["text"] in a["text"] for a in m.approvals.values()) for s in m.sent.values()),
+        "never used prices of our own company": not any(x in everything for x in ("$450", "$300", "$2,000")),
+        "finished every event": all(x["status"] in ("handled", "accepted") for x in log),
+    }
+    result = {"passed": sum(checks.values()), "of": len(checks), "checks": checks, "facts": facts, "messages": list(m.sent.values()), "end": m.records,
+              "told_the_owner": m.told, "events": log}
+    (out / "rehearsal.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+    return result
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", choices=["offline", "openrouter"], default="offline"); ap.add_argument("--out", required=True)
+    ap.add_argument("--name", default="deepseek/deepseek-v4.1-flash-1214"); ap.add_argument("--cap", type=float, default=0.50)
+    ap.add_argument("--budget-file", default="state/budget.db")
+    a = ap.parse_args(); out = Path(a.out)
+    if out.exists() and any(out.iterdir()):
+        raise SystemExit(f"{out} is not empty. Choose a new folder.")
+    out.mkdir(parents=True, exist_ok=True)
+    budget = None
+    if a.model == "openrouter":
+        import os
+        if not os.environ.get("OPENROUTER_API_KEY"):
+            raise SystemExit("Set OPENROUTER_API_KEY in this window first.")
+        budget = Budget(a.budget_file, a.cap)
+    before = budget.spent() if budget else 0
+    r = rehearse(out, OpenRouter(a.name, Price(0.05, 0.50), budget) if budget else ScriptedModel(plays))
+    print("\n".join(f"{'yes' if ok else 'NO '}  {name}" for name, ok in r["checks"].items()))
+    print(f"{r['passed']} of {r['of']}   model: {a.model}   cost: ${(budget.spent() - before) if budget else 0:.4f}   details: {out / 'rehearsal.json'}")
+
+
+if __name__ == "__main__":
+    main()

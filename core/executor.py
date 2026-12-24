@@ -18,6 +18,14 @@ from .policy import CONTACT, PROTECTIVE, Action, business_key
 EXTERNAL = CONTACT - {"book_call"}
 
 
+class NotDone(Exception):
+    """The outside service answered and definitely did not do it. The step is closed, not left uncertain."""
+
+
+class Later(Exception):
+    """The outside service did not do it, but will allow it later. The step stays open and is tried again."""
+
+
 class SimulatedCrash(Exception):
     """Raised by tests/chaos to kill the process between a side effect and its ledger record."""
 
@@ -95,6 +103,15 @@ class Executor:
         """The intent is already marked dispatched. From here a failure means 'unknown', not 'did not happen'."""
         try:
             res = self.services[a.tool](a, key)
+        except NotDone as e:
+            self.ledger.clear_dispatch(key)
+            self.ledger.close(key, f"refused by the service: {e}")
+            self.tracer.write(**{**base, "tier": "never"}, outcome="refused", idem_key=key, reason=f"the service refused it: {e}")
+            return {"outcome": "refused", "checks": [("G_SERVICE", False, str(e))]}
+        except Later as e:
+            self.ledger.clear_dispatch(key)
+            self.tracer.write(**base, outcome="postponed", idem_key=key, reason=f"the service said later: {e}")
+            return {"outcome": "postponed", "idem_key": key}
         except Exception as e:
             if a.tool not in EXTERNAL:
                 self.ledger.clear_dispatch(key)       # local effects roll back as a whole
@@ -126,7 +143,7 @@ class Executor:
             self._complete(key, a, landed)
             self.tracer.write(**base, outcome="reconciled_already_done", idem_key=key, reason="service had key")
             return {"outcome": "reconciled_already_done", "idem_key": key}
-        if a.tool in EXTERNAL and self.ledger.dispatched(key):
+        if a.tool in EXTERNAL and self.ledger.dispatched(key) and not (retry and self.services.get("repeat_safe", lambda t: False)(a.tool)):
             self.tracer.write(**base, outcome="held_uncertain", idem_key=key,
                               reason="dispatched earlier and no receipt found; owner must confirm before any resend")
             return {"outcome": "held_uncertain", "idem_key": key}

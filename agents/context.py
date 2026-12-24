@@ -134,7 +134,7 @@ class ContextBuilder:
 
     def _pilot_record(self, agent, pid, product, limit, extra):
         rec = self.s.pipeline.get(pid) or {}
-        return _y({"stage": rec.get("stage"), "budget_holder_yes": rec.get("budget_holder_yes"), "pilot": self.s.reg.product(product)["offer"]["pilot"]})
+        return _y({**({"order": extra["order"]} if extra.get("order") else {}), "stage": rec.get("stage"), "budget_holder_yes": rec.get("budget_holder_yes"), "pilot": self.s.reg.product(product)["offer"]["pilot"]})
 
     def _delivery_channel(self, agent, pid, product, limit, extra):
         p = self.s.reg.product(product)

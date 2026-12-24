@@ -4,6 +4,30 @@
 
 The [suite](tests/test_core.py) checks isolated behaviors. The test for a second product exercises a single approved outreach operation. The kill switch test measures refusal of a subsequent local action. The [memory implementation](core/memory.py) and [database](core/db.py) support replacement, forgetting and persistent suppression. These checks do not establish recovery of every durable task, stopping a running HTTP request, or full-market reliability.
 
+## Market bridge · 24 December 2026 · tested only against our own pretend market
+
+The bridge ([`bridge/`](bridge/)) connects the five agents to another owner's market in Sim Hours. **It has never been connected to a real one**: none was open to us on this date.
+
+| Claim | Evidence |
+|---|---|
+| Learns another business from its brief; a price must stand in the brief and a claim must be the brief's own words | [`bridge/owner.py`](bridge/owner.py); `test_it_learns_the_new_business_and_writes_only_to_people_it_may_contact`, `test_without_a_price_in_the_brief_nothing_is_sent` |
+| Every message waits for the owner unless a sentence in the brief lets ordinary messages go; prices always wait | `test_every_message_waits_unless_the_brief_itself_says_otherwise`, `test_a_price_waits_for_the_owner_and_leaves_once` |
+| A send whose answer is lost, or that fails after the work was done, still happens once, if the market honours the repeated key | `test_a_faulty_send_happens_exactly_once`, `test_a_send_that_fails_for_long_is_finished_later_and_still_once` |
+| An owner change replaces waiting drafts. An unreadable change stops all selling, keeps replies and tells the owner | `test_the_owner_changes_the_price_while_a_quote_waits`, `test_a_change_nobody_can_read_puts_selling_on_hold_until_a_clear_one` |
+| After a stop, also in the middle of an event, nothing more is written to the market | `test_after_stop_nothing_is_written`, `test_a_stop_during_an_event_ends_it_before_the_next_write` |
+| A market tool is used only when exactly one fits and all its required inputs are known | [`bridge/mapping.py`](bridge/mapping.py); `test_two_tools_that_fit_are_never_guessed_between` |
+
+Known gaps:
+
+- The names of the customer list, calendar, order and approval tools, and the fields inside events, are guesses. The message, inbox, `view`, `ask_person` and `escalate` tools follow the public Sim Hours tool catalogue read on this date. `python -m bridge.look` shows the matches; [`bridge/tools.yaml`](bridge/tools.yaml) corrects them.
+- `bridge.rehearse` passes 9 of 9 with a scripted stand-in. That tests the machinery. It says nothing about how well a real model reads a brief.
+- Of the rules found by asking staff, only "never contact" and "ask first" are enforced by code. The others are shown to the agents as text, so a model could miss one.
+- The limits in another owner's brief are also text only. The word patterns behind check G_LIMITS exist only for our own products.
+- Our own rules on single payment and 14-day quotes are not applied to another owner.
+- If a tool takes no idempotency key, a lost answer is not repeated and waits for a person. `escalate` takes none, so a note to the owner can be sent twice or be missed after a fault.
+- Public comments and mentions are left alone. Images, video and paid posts are not used.
+- At most 24 questions are asked per run. A rule that no question touches stays unknown.
+
 ## Safety core · 23 December 2026 · consent, authorization and retries
 
 This change covers steps 2 and 3 of the [handoff](docs/HANDOFF.md). The [second-pass](docs/review/second_pass.py) and [boundary](docs/review/boundary_checks.py) probes were not edited. Their unmet targets went from 11 and 9 to none, with every control still passing. See the [before and after record](docs/review/safety-core.json) and the [test log](docs/review/safety-core-tests.txt): 110 tests on Python 3.10 and 3.13 on Linux, and 17 deliberately disabled controls that each made the suite fail. Windows was not run. Sections below this one describe earlier builds.

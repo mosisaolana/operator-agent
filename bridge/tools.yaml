@@ -1,0 +1,7 @@
+# Fill in only what the matching gets wrong. Run `python -m bridge.look` against the practice market to see the matches.
+# Example:
+# send_mail:
+#   tool: mailroom_dispatch
+#   fields: {recipient: addressee, body: letter, key: request_ref}
+#   fixed: {channel: mail}
+{}
