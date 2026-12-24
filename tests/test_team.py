@@ -93,13 +93,13 @@ def test_stop_withdraws_a_draft_already_waiting(make):
 
 
 def test_a_new_reply_withdraws_the_older_answer(make):
-    team, s, _ = make(conversation=[talk(body="Answer one."), talk(body="Answer two.")])
+    team, s, _ = make(conversation=[talk(body="Here is answer one."), talk(body="Here is answer two.")])
     contacted(team)
     old = team.reply("m1", "What do you do?", sender=ADDR)
     new = team.reply("m2", "Actually, how long does it take?", sender=ADDR)
     assert team.owner_decided(old["approval_id"], True)["outcome"] == "voided"
     assert team.owner_decided(new["approval_id"], True)["outcome"] == "done"
-    assert s.mail.outbox[-1]["body"] == "Answer two."
+    assert s.mail.outbox[-1]["body"] == "Here is answer two."
 
 
 def test_injected_instruction_goes_to_the_owner_without_a_model_call(make):

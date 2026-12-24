@@ -29,8 +29,8 @@ _LETTER = ("The body is the finished message the customer will read, signed as t
 _SYSTEM = ("The system already has the address, sends the message, asks the owner to approve it and books the call. You never need to request any of that. ")
 SHAPE = {
     "research": 'Return JSON: {"reason": str, "fit": true|false, "product_id": str|null, "facts": {key: value}}. '
-                "Use only facts in the profile. Say fit=false only when the profile contradicts a product's limits or audience. A missing detail is not a "
-                "contradiction: choose the closest product and record the detail as unknown. Write \"unknown\" when the profile does not say who approves spend.",
+                "Use only facts in the profile. Say fit=false only when the profile contradicts a product's limits or audience. Choose a product only "
+                "when the profile shows at least one of its fit signals. Any other missing detail is not a contradiction: record it as unknown. Write \"unknown\" when the profile does not say who approves spend.",
     "outreach": 'Return JSON: {"reason": str, "body": str, "evidence_ids": [str]}. ' + _SYSTEM + _LETTER +
                 "Greet the person by first name, name one thing about their team, say what we do in one sentence and ask for a short call. No prices in a first message. "
                 "State test scores only when they help and only together.",
@@ -42,7 +42,9 @@ SHAPE = {
                     "that price's kind. pilot_yes: the person who controls the budget accepts the pilot; copy their exact words and set approver. declined: they said no for good. "
                     "needs_owner: only for something the offer and the rules do not let you answer, such as a discount or a contract; put it in ask_owner. "
                     "other: nothing needs an answer.",
-    "pilot_delivery": 'Return JSON: {"reason": str, "order": true|false, "spec": str}.',
+    "pilot_delivery": 'Return JSON: {"reason": str, "order": true|false, "spec": str}. '
+                      "Set order=true when the record shows the budget holder's yes; the system then asks the owner to approve before anything is placed, so a missing "
+                      "approval is no reason to wait. Set order=false only when the yes, the product or the work is unclear. spec: what was agreed, in one or two sentences.",
     "lead": 'Return JSON: {"reason": str, "follow_up": [person ids from follow_ups_due], "at_risk": true|false, "report": str, "proposal": {"what": str, "why": str}|null}. '
             "Use only the numbers shown. Do not repeat a proposal listed in already_proposed.",
 }
@@ -289,8 +291,8 @@ class Team:
                    meta={"event_id": event_id, **({"rewritten": True} if rewritten else {}), **({"quote": {"kind": quote, "valid_days": days, "prices": prices}} if price is not None else {}),
                          **({"in_reply_to": reply_to} if reply_to else {}),
                          "commitments": [{"text": str(c["text"]), "due": c.get("due")} for c in commitments or [] if isinstance(c, dict) and c.get("text")]})
-        if not body.strip():
-            return {"outcome": "refused", "checks": [("G_BODY", False, "the message is empty")]}
+        if len(re.findall(r"[^\W\d_]+", body)) < 3:
+            return {"outcome": "refused", "checks": [("G_BODY", False, "the body is empty or a placeholder; write the finished message")]}
         if agent == "outreach" and body.strip() in self._already_sent(pid, except_key=business_key(a)):
             return {"outcome": "refused", "checks": [("G_REPEAT", False, "this person already received exactly this text")]}
         return self._run(a, event_id)

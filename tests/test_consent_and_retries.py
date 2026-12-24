@@ -365,7 +365,7 @@ def test_state_from_an_older_build_is_refused(tmp_path):
 
 
 def test_every_owner_rule_names_a_check_that_exists():
-    """A rule pointing at a missing check looks enforced and is not. G_LIMITS is the one known gap, see CLAIMS.md."""
+    """A rule pointing at a missing check looks enforced and is not."""
     code = (ROOT / "core/policy.py").read_text(encoding="utf-8")
     named = {r["enforced_by"] for r in Registry.load(ROOT / "registries").rules}
-    assert {c for c in named if not re.search(rf'"{c}"', code)} == {"G_LIMITS"}
+    assert {c for c in named if not re.search(rf'"{c}"', code)} == set()

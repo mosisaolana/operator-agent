@@ -88,7 +88,7 @@ def swapped_prices(text: str, unit: set[float], pilot: set[float]) -> set[float]
 
 
 _PROMISE = re.compile(
-    r"\bguarante\w*|\bbug[- ]free\b|\b(?:zero|no) (?:bugs|defects|errors|risk)\b|\b100 ?%|\b(?:never|always) (?:ships?|fails?|breaks?|works?|delivers?|miss\w*|has|have)\b"
+    r"\bguarante\w*|\bbug[- ]free\b|\b(?:be|is|are) (?:perfect|flawless|error[- ]free)\b|\b(?:every|all|each) (?:\w+ )?(?:passe?s?|works?)\b(?: all| every)?|\b(?:zero|no) (?:bugs|defects|errors|risk)\b|\b100 ?%|\b(?:never|always) (?:ships?|fails?|breaks?|works?|delivers?|miss\w*|has|have)\b"
     r"|\b(?:\d[\d,]*|dozens of|hundreds of|many|happy|satisfied|existing) (?:\w+ )?(?:customers|clients)\b|\btrusted by\b|\bsuccess rate\b|\bfastest\b|\bbest in\b"
     r"|\b(?:deliver\w*|finish\w*|ready|done|complet\w*|ship\w*|production|live)\b[^.!?]{0,40}\b(?:tomorrow|today|overnight|same day|next day|(?:in|within) (?:an?|one|two|three|\d+) (?:hours?|days?|weeks?))\b", re.I)
 _DENIAL = re.compile(r"\b(?:not|cannot|can't|don't|won't|unable|isn't|aren't|no one can|nobody can|no evidence|no guarantee\w*|without (?:a|any) guarantee)\b", re.I)
@@ -136,3 +136,16 @@ _INTERNAL = re.compile(
 def internal_notes(text: str) -> list[str]:
     """Wording that belongs between the agents and the owner. A customer must never read it."""
     return sorted({m.group(0) for m in _INTERNAL.finditer((text or "").replace("\u2019", "'"))})
+
+
+def beyond_limits(text: str, out_of_scope: list[str]) -> list[str]:
+    """Things from the product entry's out_of_scope list that a sentence offers. Asking about them or refusing them is fine."""
+    if not out_of_scope:
+        return []
+    rx = re.compile("|".join(f"(?:{p})" for p in out_of_scope), re.I)
+    found = []
+    for s in re.split(r"(?<=[.!?])\s+|\n+", (text or "").replace("\u2019", "'")):
+        for part in re.split(r"\bbut\b|;", s, flags=re.I):
+            if not part.strip().endswith("?") and not re.search(r"\b(?:no|not|cannot|can't|don't|doesn't|won't|never|unable|isn't|aren't|without|outside|only)\b", part, re.I):
+                found += [m.group(0) for m in rx.finditer(part)]
+    return found

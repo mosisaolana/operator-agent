@@ -1,5 +1,5 @@
 id: delivery-harness
-version: 3
+version: 4
 status: live
 owner: mosisa
 name: Delivery harness as a service
@@ -41,6 +41,10 @@ limits:
   - No evidence for mobile (iOS/Android) stacks
   - Does not run inside a customer's private network
   - Does not replace human code review on the customer side
+out_of_scope:
+  - '\b(?:ios|iphone|ipad|android|swift|kotlin|mobile apps?|app store)\b'
+  - '\b(?:inside|in|into|within|behind) your (?:own )?(?:private )?(?:network|vpn|firewall|servers?|infrastructure)\b'
+  - '\b(?:no need|need not|stop having) to review\b|\breplaces? (?:your |human )?(?:code )?review\b'
 delivery_channel: {kind: factory_contract_v1, submit_tool: submit_order, status_tool: order_status}
 capacity: {pilots_at_once: 1, lead_time_days: 3}
 objections:
@@ -49,3 +53,4 @@ lineage:
   - {version: 1, by: builder, at: "2026-12-21", why: initial entry}
   - {version: 2, by: builder, at: "2026-12-21", why: "Narrow H1 and H2 to source-backed statements, retire unsupported H3 and link Factory v1."}
   - {version: 3, by: owner, at: "2026-12-24", why: "Owner confirmed price and pilot, honours sent quotes for 14 days and allows both Week 2 scores together."}
+  - {version: 4, by: builder, at: "2026-12-24", why: "Turn the written limits into patterns the code checks."}

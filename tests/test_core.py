@@ -145,7 +145,7 @@ def test_price_change_voids_stale_approval_and_old_price(system, reg_root):
     old_price = system.reg.product("delivery-harness")["offer"]["price_usd"]
     new_price = old_price + 1
     a = Action(tool="quote_price", agent="conversation", prospect_id="p_amara", recipient="amara@ledgerline.test",
-               product_id="delivery-harness", price_usd=old_price, logical_id="quote1")
+               product_id="delivery-harness", price_usd=old_price, body="Here are the terms you asked for.", logical_id="quote1")
     r = system.executor.execute(a)
     system.approvals.resolve(r["approval_id"], "approved"); a.approval_id = r["approval_id"]
     edit_product(reg_root, "delivery-harness", lambda d: (d["offer"].update(price_usd=new_price), d.update(version=d["version"] + 1)))
@@ -153,7 +153,7 @@ def test_price_change_voids_stale_approval_and_old_price(system, reg_root):
     assert system.executor.execute(a)["outcome"] == "approval_voided"
     assert system.mail.outbox == []
     fresh = Action(tool="quote_price", agent="conversation", prospect_id="p_amara", recipient="amara@ledgerline.test",
-                   product_id="delivery-harness", price_usd=old_price, logical_id="quote2")
+                   product_id="delivery-harness", price_usd=old_price, body="Here are the terms you asked for.", logical_id="quote2")
     assert system.executor.execute(fresh)["outcome"] == "refused"
     fresh.price_usd, fresh.logical_id = new_price, "quote3"
     assert system.executor.execute(fresh)["outcome"] == "queued_for_approval"

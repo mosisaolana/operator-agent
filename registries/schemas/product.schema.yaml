@@ -40,6 +40,7 @@ properties:
         state_together: {type: array, items: {type: string}, minItems: 2, description: "Figures that may only be stated together"}
         verified: {type: boolean, description: "false = the gate refuses to send this claim"}
   limits: {type: array, items: {type: string}, minItems: 1}
+  out_of_scope: {type: array, items: {type: string}, description: "Patterns for the limits above. A message may mention them only to say no or to ask"}
   delivery_channel:
     type: object
     required: [kind]

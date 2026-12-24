@@ -12,7 +12,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 
 from .ledger import idem_key
-from .terms import amounts, clauses, discounts, hints_at_cheaper, internal_notes, offers_part_payment, refused_discounts, risky_promises, swapped_prices
+from .terms import amounts, beyond_limits, clauses, discounts, hints_at_cheaper, internal_notes, offers_part_payment, refused_discounts, risky_promises, swapped_prices
 
 # Every tool that puts words in front of a prospect. They share consent, cadence and one business step.
 MAIL = frozenset({"send_message", "send_followup_approved_template", "quote_price", "offer_discount"})
@@ -167,6 +167,10 @@ class PolicyGate:
                 if a.tool in MAIL:
                     if self._wording(a, prod["offer"], valid, theirs, block, ok):
                         tier = _raise(tier, "wait_for_approval")
+                if a.tool in MAIL:
+                    beyond = beyond_limits(a.body, prod.get("out_of_scope", []))
+                    if beyond:
+                        block("G_LIMITS", f"{beyond} is outside what this product does; say plainly that we cannot do it")
                 if a.tool == "submit_order":
                     self._delivery(a, prod, block, ok)
                 verified = self.reg.verified_claims(a.product_id)
@@ -204,6 +208,8 @@ class PolicyGate:
                 block("G_CALL", "no written agreement to a call: agreed_words must be copied from the message being answered")
             else:
                 ok("G_CALL")
+        if a.tool in MAIL and not re.search(r"[^\W\d_]", a.body):
+            block("G_BODY", "the body is empty or a placeholder; write the finished message")
         if a.tool in MAIL and internal_notes(a.body):
             block("G_INTERNAL", f"{internal_notes(a.body)} is internal; write only to the customer, in plain words, with no ids")
         if a.tool in MAIL and a.discount_pct is None and hints_at_cheaper(a.body):

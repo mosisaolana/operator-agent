@@ -1,6 +1,6 @@
 # Second product: proves a new product enters by registry entry, not code.
 id: routing-audit
-version: 3
+version: 4
 status: live
 owner: mosisa
 name: Model routing audit
@@ -24,9 +24,13 @@ evidence:
 limits:
   - No cost savings guarantee
   - Audit only; does not change the customer's code
+out_of_scope:
+  - '\b(?:will|would|can|could) (?:save|cut|reduce)\b|\bsavings? of\b'
+  - '\b(?:change|edit|update|rewrite|fix) your code\b'
 delivery_channel: {kind: owner_handoff}
 capacity: {pilots_at_once: 2, lead_time_days: 5}
 lineage:
   - {version: 1, by: builder, at: "2026-12-21", why: second product to prove registry-driven products}
   - {version: 2, by: builder, at: "2026-12-21", why: "Cite the Pi routing implementation without a savings claim."}
   - {version: 3, by: owner, at: "2026-12-24", why: "Owner confirmed the price and honours sent quotes for 14 days."}
+  - {version: 4, by: builder, at: "2026-12-24", why: "Turn the written limits into patterns the code checks."}

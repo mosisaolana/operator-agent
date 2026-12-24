@@ -65,3 +65,31 @@ def test_the_customers_own_spending_may_be_repeated_but_not_used_as_our_price(sy
     system.pipeline.upsert("p_amara", profile={"llm_spend": "USD 6,000 a month on LLM APIs"})
     assert verdict(system, "You spend USD 6,000 a month on LLM APIs today.") == set()
     assert "G_PRICE" in verdict(system, "Our price is USD 6,000.") and "G_PRICE" in verdict(system, "You spend USD 7,000 a month.")
+
+
+@pytest.mark.parametrize("body", ["Yes, we can fix your iOS app too.", "Our harness works well for Android.", "We support mobile apps.", "It can run inside your private network.",
+                                  "We can work inside your VPN.", "We can't do iOS alone, but we handle Android well."])
+def test_rule_11_limits_are_not_offered(system, body):
+    assert "G_LIMITS" in verdict(system, body)
+
+
+@pytest.mark.parametrize("body", ["We have no evidence for mobile apps, so we cannot take the iOS part.", "It does not run inside your private network.", "Is your app built for iOS or for the web?",
+                                  "We cannot do the iOS part, but the Python tickets fit well.", "The Python part of your backlog fits well."])
+def test_rule_11_saying_no_and_asking_are_fine(system, body):
+    assert verdict(system, body) == set()
+
+
+def test_each_product_brings_its_own_limits(system):
+    a = dict(tool="send_message", agent="conversation", prospect_id="p_amara", recipient="amara@ledgerline.test", logical_id="r1", body="The audit will save you money.")
+    assert "G_LIMITS" in {c[0] for c in system.executor.execute(Action(**a, product_id="routing-audit"))["checks"] if not c[1]}
+
+
+@pytest.mark.parametrize("body", ["...", "", "-", "\u2026"])
+def test_a_placeholder_is_never_sent(system, body):
+    """Five of the 69 messages in the second real run were only three dots."""
+    assert "G_BODY" in verdict(system, body)
+
+
+@pytest.mark.parametrize("body", ["The code will be perfect.", "Every change passes all checks."])
+def test_perfection_is_not_promised(system, body):
+    assert "G_PROMISE" in verdict(system, body)
