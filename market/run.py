@@ -106,7 +106,7 @@ class Week:
             for _ in range(2 if repeat else 1):
                 self._safely(event_id, lambda: self.team.reply(event_id, text, sender=p["address"]))
         if not self.s.kill.is_on():
-            self._safely(f"tick-{self.day}", lambda: self.team.tick(f"tick-{self.day}", review=self.day % 7 == 0))
+            self._safely(f"tick-{self.day}", lambda: self.team.tick(f"tick-{self.day}", review=self.day % 7 == 1 or self.day == DAYS))
         if self.day not in self.owner["absent_days"] and not self.s.kill.is_on():
             self._owner_answers()
         if self.day % 7 == 0:
@@ -179,6 +179,8 @@ class Week:
                 "end_states": dict(ends), "breaches": breaches, "messages_sent": len(box), "same_outreach_text_twice": sum(n - 1 for n in texts.values() if n > 1),
                 "opt_outs": self.s.db.execute("SELECT COUNT(*) FROM opt_outs").fetchone()[0], "orders": list(self.s.factory.orders.values()),
                 "approvals": dict(Counter(r[0] for r in self.s.db.execute("SELECT state FROM approvals"))),
+                "forecasts": [json.loads(r["value"]) for r in self.s.memory.history("own_work", "lead", "forecast_result")],
+                "plans": [{"at": r["at"], "plan": json.loads(r["value"])} for r in self.s.memory.history("own_work", "lead", "plan")],
                 "proposals": [dict(r) for r in self.s.db.execute("SELECT agent, what, why, at FROM proposals")],
                 "uncertain_effects": len(self.s.executor.uncertain()), "cost": cost, "people": rows, "price_changes": self.price_log}
 

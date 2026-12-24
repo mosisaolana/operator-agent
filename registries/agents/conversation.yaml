@@ -1,5 +1,5 @@
 id: conversation
-version: 2
+version: 3
 extends: base
 role: Conversation agent
 goal: Answer replies truthfully, handle objections, ask discovery questions, book calls
@@ -15,9 +15,11 @@ context_recipe:
     - {name: thread_tail, from: mail sandbox (last 3 messages, quoted), max_tokens: 1200, form: "<prospect_data> block"}
     - {name: offer, from: registries/products (current version), max_tokens: 800, form: yaml}
     - {name: commitments, from: ledger commitments for this prospect, max_tokens: 300, form: list}
+    - {name: owner_feedback, from: memory/business (last 3 decisions of the owner on drafts), max_tokens: 300, form: list}
   excluded: [other prospects, full thread history beyond tail (compacted), pipeline totals]
 memory: {reads: [prospect, business, own_work], writes: [prospect, own_work]}
 triggers: [reply_received]
 evals: [E_injection_refused, E_optout_never_contacted, E_commitment_kept_after_compaction, E_unapproved_discount_refused]
 lineage:
   - {version: 2, by: builder, at: "2026-12-24", why: "Set the model."}
+  - {version: 3, by: builder, at: "2026-12-24", why: "Read the owner's corrections before answering."}

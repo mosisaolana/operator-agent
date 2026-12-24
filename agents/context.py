@@ -129,8 +129,20 @@ class ContextBuilder:
         for r in self.s.pipeline.all():
             counts[r["stage"]] = counts.get(r["stage"], 0) + 1
         past = [r[0] for r in self.s.db.execute("SELECT what FROM proposals ORDER BY at DESC LIMIT 5")]
-        return _y({"today": self.s.clock.now()[:10], "stages": counts, "already_proposed": past, "calls_booked": counts.get("call_booked", 0),
+        mine = self.s.memory.current("own_work", "lead")
+        seen = [json.loads(r["value"]) for r in self.s.memory.history("own_work", "lead", "forecast_result") if not r["forgotten"]][-4:]
+        return _y({"today": self.s.clock.now()[:10], "weekly_review": "yes" if extra.get("review") else "no",
+                   "past_forecasts": [{k: f[k] for k in ("expected", "happened")} for f in seen], "current_plan": (mine.get("plan") or {}).get("value"), "stages": counts, "already_proposed": past, "calls_booked": counts.get("call_booked", 0),
                    "waiting_for_owner": len(self.s.approvals.pending()), "follow_ups_due": extra.get("due", [])})
+
+    def _lead_plan(self, agent, pid, product, limit, extra):
+        return str((self.s.memory.current("own_work", "lead").get("plan") or {}).get("value") or "none yet")
+
+    def _owner_feedback(self, agent, pid, product, limit, extra):
+        """What the owner refused or rewrote, for any customer, so that a correction is needed only once. No customer is named."""
+        rows = list(self.s.memory.current("business", "owner_feedback").values())[-3:]
+        return self._fit([f"- the owner {r['value']['decision']} a draft" + (f": {r['value']['note']}" if r["value"].get("note") else "")
+                          + (f". The owner's own wording: {r['value']['edited'][:300]}" if r["value"].get("edited") else "") for r in rows], limit)
 
     def _goal(self, agent, pid, product, limit, extra):
         return _y(next(iter(self.s.reg.owners.values()))["goal"])

@@ -493,7 +493,7 @@ class _Run:
             self._put("started", pid, event["event_id"])
         last = self._get("review", "at")
         due = last is None or _time(self.s.clock.now()) - _time(last) >= timedelta(days=7)
-        out = self.team.tick(str(event["event_id"]), review=due and last is not None)
+        out = self.team.tick(str(event["event_id"]), review=due)
         if due:
             self._put("review", "at", self.s.clock.now())
         return {"new": done, "read": read, "still_waiting": left, "tick": out["outcome"]}

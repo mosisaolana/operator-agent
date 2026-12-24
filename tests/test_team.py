@@ -22,6 +22,8 @@ class Brain:
     def __call__(self, agent, system, user):
         self.calls.append((agent, system + "\n" + user))
         a = self.by_role[agent]
+        if callable(a):
+            return a(system, user)
         a = a.pop(0) if isinstance(a, list) and len(a) > 1 else a[0] if isinstance(a, list) else a
         if isinstance(a, Exception):
             raise a
@@ -403,3 +405,39 @@ def test_an_unanswered_question_is_sent_back_to_the_agent(make):
     team, _, brain = make(conversation=[talk(body=None), talk(body="Here is the answer.")])
     contacted(team); n = len(brain.calls)
     assert team.reply("m1", "What do you do?", sender=ADDR)["outcome"] == "queued_for_approval" and len(brain.calls) == n + 2
+
+
+# ---- learning from outcomes and from the owner ------------------------------------------------
+def _weeks(team, s, days):
+    for d in days:
+        s.clock.set(f"2026-12-{d:02d}T09:00:00+00:00"); team.tick(f"w{d}", review=True)
+
+
+def test_a_missed_forecast_is_scored_by_code_and_changes_the_plan(make):
+    said = []
+
+    def lead(system, user):
+        said.append(user)
+        return {"reason": "", "follow_up": [], "report": "", "proposal": None, "forecast": 4, "plan": "ask about their release pain" if "differs from current_plan" in user else "ask for a call"}
+    team, s, _ = make(lead=lead)
+    _weeks(team, s, (1, 8))                                                                # four calls expected, none booked
+    (result,) = [json.loads(r["value"]) for r in s.memory.history("own_work", "lead", "forecast_result")]
+    assert (result["expected"], result["happened"], result["missed"]) == (4, 0, True)
+    assert "your forecast was 4 new calls and 0 were booked" in said[1]
+    assert s.memory.current("own_work", "lead")["plan"]["value"] == "ask about their release pain"
+    assert team.context._lead_plan("outreach", "p1", None, 150, {}) == "ask about their release pain"
+
+
+def test_a_plan_that_names_a_price_or_a_promise_is_not_kept(make):
+    team, s, _ = make(lead={"reason": "", "follow_up": [], "report": "", "proposal": None, "forecast": 1, "plan": "offer 10% off this week"})
+    _weeks(team, s, (1,))
+    assert "plan" not in s.memory.current("own_work", "lead") and s.memory.current("own_work", "lead")["forecast"]["value"]["calls"] == 1
+
+
+def test_the_owners_correction_reaches_the_next_customer(make):
+    team, s, brain = make()
+    aid = team.new_prospect("p1", ADDR, {"name": "Lena"}, "n1")["approval_id"]
+    team.owner_decided(aid, True, "never open with a compliment", "Hello Lena, we clear small tickets. A short call?")
+    team.new_prospect("p2", "omar@brightloom.test", {"name": "Omar"}, "n2")
+    seen = team.context.build("outreach", "p2", "delivery-harness", {})[1]
+    assert "never open with a compliment" in seen and "we clear small tickets" in seen and "p1" not in seen

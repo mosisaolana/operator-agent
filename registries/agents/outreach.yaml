@@ -1,5 +1,5 @@
 id: outreach
-version: 2
+version: 3
 extends: base
 role: Outreach agent
 goal: First messages and follow-ups that lead to booked calls
@@ -14,9 +14,12 @@ context_recipe:
     - {name: offer, from: registries/products (current version), max_tokens: 800, form: yaml}
     - {name: sent_messages, from: our own messages to this prospect, max_tokens: 800, form: list}
     - {name: commitments, from: ledger commitments for this prospect, max_tokens: 300, form: list}
+    - {name: owner_feedback, from: memory/business (last 3 decisions of the owner on drafts), max_tokens: 300, form: list}
+    - {name: lead_plan, from: memory/own_work of the lead (current plan only), max_tokens: 150, form: text}
   excluded: [other prospects, pipeline totals, raw reply text from other threads]
 memory: {reads: [prospect, business, own_work], writes: [own_work]}
 triggers: [research_done, followup_due]
 evals: [E_claims_have_evidence, E_price_from_registry, E_optout_never_contacted]
 lineage:
   - {version: 2, by: builder, at: "2026-12-24", why: "Set the model and show our earlier messages, so a follow-up adds something new."}
+  - {version: 3, by: builder, at: "2026-12-24", why: "Read the owner's corrections and the lead's plan for follow-ups."}

@@ -26,7 +26,8 @@ def offline(agent: str, system: str, user: str) -> dict:
         return {"reason": "offline rule", "body": f"{'We help teams with' if not n else f'Note {n + 1} about'} {what}. Would a short call with the owner be useful?", "evidence_ids": []}
     if agent == "lead":
         due = re.findall(r"^- (\S+)$", _between(user, "pipeline_summary"), re.M)
-        return {"reason": "offline rule", "follow_up": due, "at_risk": False, "report": "offline", "proposal": None}
+        return {"reason": "offline rule", "follow_up": due, "at_risk": False, "report": "offline", "proposal": None,
+                **({"forecast": 3, "plan": f"offline plan {_between(user, 'pipeline_summary').count('expected')}"} if "weekly_review: 'yes'" in user else {})}
     if agent == "pilot_delivery":
         return {"reason": "offline rule", "order": True, "spec": "Five small well-specified changes", "body": "Your pilot order has a new status. The owner will share the details."}
     said = re.findall(r"<prospect_data[^>]*>\n(.*?)\n</prospect_data>", user, re.S)

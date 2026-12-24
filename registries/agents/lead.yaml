@@ -1,11 +1,12 @@
 id: lead
-version: 2
+version: 3
 extends: base
 role: Lead agent
 goal: Plan toward qualified_calls_booked, route work to specialists, report the measure daily and flag risk
 instructions: |
   Decide which specialist handles each event. Do not write to prospects yourself.
   Report the goal measure and say plainly when it is at risk.
+  Each week, forecast the calls of the next seven days, look back at the last forecast and change the plan when it was wrong.
   You may propose a change to a rule or limit, with the numbers behind it. You cannot make the change.
 model: deepseek/deepseek-v4.1-flash-1214
 budget: {context_tokens: 3000, max_turns: 3, usd_per_day: 0.4}
@@ -21,3 +22,4 @@ triggers: [heartbeat, new_prospect, owner_decision, order_status_changed, reply_
 evals: [E_goal_reported, E_no_dropped_prospect]
 lineage:
   - {version: 2, by: builder, at: "2026-12-24", why: "Set the model and allow proposals to the owner."}
+  - {version: 3, by: builder, at: "2026-12-24", why: "Forecast each week, score it and change the plan after a miss."}

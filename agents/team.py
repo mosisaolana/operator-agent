@@ -15,7 +15,7 @@ import re
 from core.reading import cannot_decide, wait_until
 from core.policy import MAX_UNANSWERED, MAIL, MIN_FOLLOWUP_GAP, Action, _time, business_key
 
-from core.terms import amounts
+from core.terms import amounts, discounts, hints_at_cheaper, risky_promises
 
 from .context import ContextBuilder, ContextTooLarge
 from .model import BudgetExceeded
@@ -49,7 +49,8 @@ SHAPE = {
                       "approval is no reason to wait. Set order=false only when the yes, the product or the work is unclear. spec: what was agreed, in one or two sentences.",
     "pilot_update": 'Return JSON: {"reason": str, "body": str}. ' + _SYSTEM + _LETTER + "Tell the customer the new state of their pilot in one or two sentences. State nothing "
                     "that the record does not show.",
-    "lead": 'Return JSON: {"reason": str, "follow_up": [person ids from follow_ups_due], "at_risk": true|false, "report": str, "proposal": {"what": str, "why": str}|null}. '
+    "lead": 'Return JSON: {"reason": str, "follow_up": [person ids from follow_ups_due], "at_risk": true|false, "report": str, "proposal": {"what": str, "why": str}|null, "forecast": int|null, "plan": str|null}. '
+            "When weekly_review is yes, forecast is how many new calls you expect to be booked in the next seven days, judged from the stages and from past_forecasts, and plan is one or two sentences telling the outreach agent what to try in follow-ups: an angle or a question, never a price, a promise or a discount. Keep a plan that works; change it when a forecast was missed. Otherwise both are null. "
             "Use only the numbers shown. Do not repeat a proposal listed in already_proposed.",
 }
 
@@ -163,7 +164,7 @@ class Team:
         item = self.s.approvals.get(approval_id)
         if item is None:
             return {"outcome": "unknown_approval"}
-        if note or edited_body:                              # later drafts read what the owner changed and why
+        if note or edited_body:                              # outreach and conversation read the last three of these before they write
             self.s.memory.put("business", "owner_feedback", f"approval:{approval_id}",
                               {"decision": item["state"], "note": note, "edited": edited_body}, f"owner:{approval_id}")
         if item["state"] == "rejected" and not approved and not item["action"]["meta"].get("rewritten"):
@@ -199,13 +200,48 @@ class Team:
                 due.append(r["person_id"])
         if not due and not review:
             return {"outcome": "nothing_due"}
-        out = self._think("lead", None, None, event_id, {"due": due}) or {"follow_up": due, "report": "lead unavailable; following up all"}
+        missed = self._score_forecast(event_id) if review else None
+        out = self._think("lead", None, None, event_id, {"due": due, "review": review}, missed) or {"follow_up": due, "report": "lead unavailable; following up all"}
+        if review:
+            self._record_forecast(out, event_id, missed, due)
         chosen = [p for p in out.get("follow_up") or [] if p in due]
         idea = out.get("proposal")
         if isinstance(idea, dict) and idea.get("what") and idea.get("why"):
             self.s.executor.execute(Action(tool="propose_to_owner", agent="lead", logical_id=f"proposal:{event_id}",
                                            meta={"what": str(idea["what"])[:500], "why": str(idea["why"])[:500]}), trigger=event_id)
         return {"outcome": "followed_up", "report": out.get("report", ""), "results": {p: self._write_follow_up(p, event_id) for p in chosen}}
+
+    # ---- forecasts: say what will happen, look back, change the plan when it was wrong ----------
+    def _calls(self) -> int:
+        return self.s.db.execute("SELECT COUNT(*) FROM outbound_ledger WHERE tool='book_call' AND state='done'").fetchone()[0]
+
+    def _own(self, key, value, event_id):
+        self.s.executor.execute(Action(tool="write_memory", agent="lead", logical_id=f"{event_id}:{key}", meta={
+            "scope": "own_work", "subject": "lead", "key": key, "value": value, "source": f"lead:{event_id}"}), trigger=event_id)
+
+    def _score_forecast(self, event_id) -> str | None:
+        """Code compares the forecast with what the ledger shows. Returns what the lead must be told, when it was wrong."""
+        old = self.s.memory.current("own_work", "lead").get("forecast")
+        if old is None or old["at"] == self.s.clock.now():
+            return None
+        expected, happened = old["value"]["calls"], self._calls() - old["value"]["calls_before"]
+        wrong = abs(expected - happened) >= max(2, expected / 2)
+        self._own("forecast_result", {"from": old["at"], "to": self.s.clock.now(), "expected": expected, "happened": happened, "missed": wrong}, event_id)
+        return f"your forecast was {expected} new calls and {happened} were booked. Say why in reason, and give a plan that differs from current_plan" if wrong else None
+
+    def _record_forecast(self, out, event_id, missed, due):
+        now = (self.s.memory.current("own_work", "lead").get("plan") or {}).get("value")
+
+        def plan_of(o):
+            p = str(o.get("plan") or "").strip()[:400]
+            return p if p and not (amounts(p) or discounts(p) or hints_at_cheaper(p) or risky_promises(p)) else None
+        if missed and plan_of(out) in (None, now):           # a missed forecast without a new plan has taught nothing
+            out = {**out, **{k: v for k, v in (self._think("lead", None, None, event_id, {"due": due, "review": True}, missed + "; your plan was missing, unchanged or named a price or promise") or {}).items() if k in ("plan", "forecast")}}
+        calls = out.get("forecast")
+        if isinstance(calls, int) and not isinstance(calls, bool) and 0 <= calls <= 100:
+            self._own("forecast", {"calls": calls, "calls_before": self._calls()}, event_id)
+        if plan_of(out) not in (None, now):
+            self._own("plan", plan_of(out), event_id)
 
     # ---- specialists -----------------------------------------------------------------------
     def _write_first(self, pid, event_id):
