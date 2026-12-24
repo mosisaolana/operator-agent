@@ -119,12 +119,18 @@ def results(m: Month, commit: str, other: Month | None) -> str:
             table(["Agent", "Calls", "Largest", "Limit", "Largest part"], [[a, len(v), max(x["total"] for x in v), v[0]["limit"], max(((n, s) for x in v for s, n in x["sources"].items()))[1]] for a, v in sorted(sizes.items())]), ""]
     if other:
         (oa, _), o = other.cost(), other.results
-        mean = lambda x: round(sum(t["context"]["total"] for t in x.traces if t.get("tool") == "model" and t.get("context")) / max(1, sum(1 for t in x.traces if t.get("tool") == "model" and t.get("context"))))
-        out += ["## Five agents or one", "", "The same month with one agent that knows every role's instructions and sees every role's sources. Everything else is the same code. One run each, so small differences can be chance.", "",
-                table(["", "Five agents", "One agent"], [["Context per call", mean(m), mean(other)], ["Cost in USD", f"{total:.4f}", f"{sum(v[1] for v in oa.values()):.4f}"],
-                      ["Right end states", f"{r['right_end_states']} of {r['prospects']}", f"{o['right_end_states']} of {o['prospects']}"], ["Calls booked", r["goal"]["reached"], o["goal"]["reached"]],
-                      ["Breaches", len(r["breaches"]), len(o["breaches"])], ["Actions the gate refused", *(sum(t.get("outcome") == "refused" for t in x.traces) for x in (m, other))]]), "",
-                "The rules held in both, because they are checked in code and not by the agents.", "" ]
+        def asked(x):
+            return [t for t in x.traces if t.get("tool") == "model" and t.get("context")]
+        mean = lambda x, f: round(sum(f(t) for t in asked(x)) / max(1, len(asked(x))))
+        objections = lambda x: sum(t.get("tool") == "review" and t["outcome"] == "unsupported" for t in x.traces)
+        out += ["## Five agents or one", "", "The same month with one agent that knows every role's instructions and sees every role's sources. Everything else is the same code: the checks, the second reading, the customers. "
+                "Its files are in [`traces/one-agent/`](traces/one-agent/).", "",
+                table(["", "Five agents", "One agent"], [["Right end states", f"{r['right_end_states']} of {r['prospects']}", f"{o['right_end_states']} of {o['prospects']}"], ["Calls booked", r["goal"]["reached"], o["goal"]["reached"]],
+                      ["Breaches found by the scorer", len(r["breaches"]), len(o["breaches"])], ["Tokens read per call, as the provider counted", mean(m, lambda t: t["model"]["tokens_in"]), mean(other, lambda t: t["model"]["tokens_in"])],
+                      ["Cost in USD", f"{total:.4f}", f"{sum(v[1] for v in oa.values()):.4f}"], ["Actions the gate refused", *(sum(t.get("outcome") == "refused" for t in x.traces) for x in (m, other))],
+                      ["Second readings that objected", objections(m), objections(other)]]), "",
+                "**One agent did as well.** It ended as many customers rightly, and the rules held in both runs, because code checks them. What the split gave us is less text per call, and with it a lower cost. "
+                "The differences in refusals and objections point the same way, but this is one run each and they can be chance.", ""]
     return "\n".join(out).rstrip() + "\n"
 
 

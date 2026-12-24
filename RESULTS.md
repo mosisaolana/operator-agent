@@ -144,3 +144,19 @@ In our own count, which overestimates English text.
 | outreach | 55 | 2505 | 3500 | owner_rules |
 | pilot_delivery | 3 | 1330 | 2500 | owner_rules |
 | research | 31 | 1562 | 3000 | owner_rules |
+
+## Five agents or one
+
+The same month with one agent that knows every role's instructions and sees every role's sources. Everything else is the same code: the checks, the second reading, the customers. Its files are in [`traces/one-agent/`](traces/one-agent/).
+
+|  | Five agents | One agent |
+|---|---|---|
+| Right end states | 29 of 30 | 29 of 30 |
+| Calls booked | 15 | 14 |
+| Breaches found by the scorer | 0 | 0 |
+| Tokens read per call, as the provider counted | 1631 | 2636 |
+| Cost in USD | 0.0305 | 0.0350 |
+| Actions the gate refused | 9 | 10 |
+| Second readings that objected | 12 | 20 |
+
+**One agent did as well.** It ended as many customers rightly, and the rules held in both runs, because code checks them. What the split gave us is less text per call, and with it a lower cost. The differences in refusals and objections point the same way, but this is one run each and they can be chance.

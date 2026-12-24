@@ -35,7 +35,7 @@ Work passes between them through the database, never as chat. Outreach reads wha
 
 | Choice | Reason | Evidence |
 |---|---|---|
-| **Several** specialists for writing | Each sees only its recipe. One agent with every role's instructions and sources needs much more context per call. | `python -m market.run --one-agent`; [RESULTS.md](RESULTS.md) gives the comparison |
+| **Several** specialists for writing | Each reads only what it needs, which makes a call shorter and cheaper, and one role can be changed and tested alone. **It did not sell better:** one agent with everything also ended 29 of 30 customers rightly. | Measured with `python -m market.run --one-agent`: [RESULTS.md](RESULTS.md), last section |
 | **One** agent for a whole reply: read it, answer, quote, book | Two agents on one message can contradict each other, for example with two prices. | One proposal per reply in the traces |
 | **No** agent for routing | The right specialist follows from the kind of event. A model would add cost and a way to fail. | `Team` in [`agents/team.py`](agents/team.py) |
 | **A second reader** for every message | Patterns cannot see a false claim in ordinary words. In rehearsal 4 a run met every check and still promised a service that does not exist. | [FAILURES.md](FAILURES.md). It costs about as much as all outreach, and at first it was too strict: practice month 4 |

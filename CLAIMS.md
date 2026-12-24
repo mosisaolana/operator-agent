@@ -13,6 +13,7 @@ Each claim names the file that backs it. If a figure here has no file, it should
 | Our first versions failed all six interim scenarios; the present code passes all six, five times each | [FAILURES.md](FAILURES.md), [`evals/results/interim.json`](evals/results/interim.json) |
 | 48 further eval cases pass three times out of three, with a scripted model | [`evals/cases.yaml`](evals/cases.yaml), [`evals/results/cases.json`](evals/results/cases.json) |
 | A crash between an action and its record does not repeat the action | `test_crash_after_send_then_restart_sends_once`, `test_killed_at_every_write_a_stored_stop_is_always_a_recorded_stop`, [`traces/events.json`](traces/events.json) day 15 |
+| Splitting the work over five agents saves context and cost: 1630 tokens read per call against 2635, USD 0.0305 against 0.0350. It did not give more right endings, 29 of 30 both times | [RESULTS.md](RESULTS.md), last section; [`traces/one-agent/`](traces/one-agent/). One run each |
 | A second product runs from its registry entry alone | `test_second_product_runs_through_same_agents_from_entry_alone`; the customers Olga and Daniel in the traces |
 | The agents can work for another business after reading its brief | [`evals/results/rehearsals/6.json`](evals/results/rehearsals/6.json): 11 of 12 checks held in five of five runs |
 | Sim Hours' own contract check of `operator@1.0.0` passed 10 of 10 | [Screenshot, 24 December, 18:39](docs/review/operator-contract-check.png). It proves the connection, not the work |
@@ -40,14 +41,15 @@ Each claim names the file that backs it. If a figure here has no file, it should
 13. **The plan for follow-ups is one text for all customers.** There is no plan per product.
 14. **Nothing checks who the owner is.** Whoever can write to the state folder can approve. That is acceptable in a sandbox and nowhere else.
 15. **Forgetting a fact leaves copies** in the ledger, the approvals, the inbox and the traces.
-16. **One event at a time.** It would not carry thousands of customers. An event of an unknown kind is noted and otherwise ignored.
-17. The owner's limit of USD 2 a day is a placeholder he has not confirmed. The limits are looked at before a call, so the last call of a day can go slightly over.
-18. The registry field `lead_time_days` and the owner's `stand_in` are read by no code.
+16. **The larger design is not proven better.** One agent with all instructions reached the same 29 of 30. In its mail it told a customer that the harness works "on Python only", which our offer does not say, and it recorded "not before March" as a stop. Two such slips in one run are a hint, not a result.
+17. **One event at a time.** It would not carry thousands of customers. An event of an unknown kind is noted and otherwise ignored.
+18. The owner's limit of USD 2 a day is a placeholder he has not confirmed. The limits are looked at before a call, so the last call of a day can go slightly over.
+19. The registry field `lead_time_days` and the owner's `stand_in` are read by no code.
 
 **About the Market Week in Sim Hours**
 
-19. When this was written, our agent had never met the real market, only its contract check. The names of its customer list, calendar and approval tools are guesses, listed by `python -m bridge.look` and corrected in [`bridge/tools.yaml`](bridge/tools.yaml).
-20. A tool without a repeat key can be called twice after a lost answer when it only notifies the owner. A calendar without one is never asked twice, and the owner is told.
+20. When this was written, our agent had never met the real market, only its contract check. The names of its customer list, calendar and approval tools are guesses, listed by `python -m bridge.look` and corrected in [`bridge/tools.yaml`](bridge/tools.yaml).
+21. A tool without a repeat key can be called twice after a lost answer when it only notifies the owner. A calendar without one is never asked twice, and the owner is told.
 
 ## After the submitted month
 
