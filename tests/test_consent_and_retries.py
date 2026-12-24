@@ -245,7 +245,7 @@ def test_capacity_frees_when_a_pilot_closes(system):
 
 
 @pytest.mark.parametrize("answer", [None, True, "yes", {}, {"decision": "yes"}, {"by": "cfo", "decision": "no"},
-                                    {"by": "cfo", "decision": None}, {"by": "cfo", "decision": "yes", "product_id": "routing-audit"}])
+                                    {"by": "cfo", "decision": None}, {"by": "cfo"}, {"by": "cfo", "decision": "yes", "product_id": "routing-audit"}])
 def test_anything_short_of_a_named_yes_blocks_a_pilot(system, answer):
     system.pipeline.upsert("p_ravi", budget_holder_yes=answer)
     assert "G_PILOT" in failed(system.executor.execute(pilot()))

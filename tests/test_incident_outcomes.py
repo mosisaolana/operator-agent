@@ -41,7 +41,7 @@ def reopen(system):
 
 
 def pilot(system):
-    system.pipeline.upsert("p_ravi", budget_holder_yes={"by": "p_mina"})
+    system.pipeline.upsert("p_ravi", budget_holder_yes={"by": "p_mina", "decision": "yes"})
     return signed(system, Action("submit_order", "pilot_delivery", prospect_id="p_ravi",
                                  product_id=PRODUCT, logical_id="pilot:import", body="Import ticket"))
 

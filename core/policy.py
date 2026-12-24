@@ -312,8 +312,8 @@ class PolicyGate:
 
 
 def _affirmative(answer, product_id: str | None) -> bool:
-    """The record must name who said yes. A stated decision has to be yes, and a stated product has to match."""
-    return (isinstance(answer, dict) and bool(answer.get("by")) and answer.get("decision", "yes") == "yes"
+    """The record must name who said yes. The decision itself has to be on record: a missing one is not a yes. A stated product has to match."""
+    return (isinstance(answer, dict) and bool(answer.get("by")) and answer.get("decision") == "yes"
             and answer.get("product_id", product_id) == product_id)
 
 

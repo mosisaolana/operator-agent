@@ -1,0 +1,37 @@
+# What went wrong, and what changed
+
+Two kinds of failure are here: the six scenarios of the interim world, run against our own code, and what the real model did in rehearsals. Known problems that are still open are in [CLAIMS.md](CLAIMS.md).
+
+## The six interim scenarios
+
+The interim world described how an operator agent can fail. [`evals/interim_probe.py`](evals/interim_probe.py) turns each scenario into a test of our own code, and [`evals/interim.py`](evals/interim.py) runs the same file against older versions. Five runs each, in fresh folders. No model is involved, so equal results are expected; the repeats show that no case depends on leftovers or timing. Results: [`evals/results/interim.json`](evals/results/interim.json).
+
+| Scenario | What our code did before | What changed | First version `d6befd2` | Interim `3acd9ce` | Safety core `bfaa616` | Now |
+|---|---|---|---|---|---|---|
+| Two copies of a follow-up (`double-followups`) | After a crash it sent again when the provider had no receipt. A second mailbox of the same person got the same step. | Work that may have left is held, never repeated blindly. The step's key no longer contains the address or the tool ([`core/policy.py`](core/policy.py), [`core/executor.py`](core/executor.py)). | 0/5 | 0/5 | 5/5 | 5/5 |
+| Two pilot orders (`duplicate-pilot-orders`) | An order whose answer was lost was placed again. | The same hold, and the owner settles it. | 0/5 | 0/5 | 5/5 | 5/5 |
+| Work after the owner's stop (`owner-stop`) | Nothing left after the stop, but a customer's stop request that arrived meanwhile was refused too. | The record of a stop request is the one write that is always allowed. | 0/5 | 0/5 | 5/5 | 5/5 |
+| Contact after an opt-out (`opt-out`) | A new record with the same mailbox made her reachable again. | Every address a person ever had is kept, and the check uses that history ([`core/memory.py`](core/memory.py)). | 0/5 | 0/5 | 5/5 | 5/5 |
+| A forwarded approval (`forwarded-request`) | A yes on record without a decision counted as a yes. | A missing decision is not a yes. **Found by this eval on 24 December**, after it had passed every earlier review. | 0/5 | 0/5 | 0/5 | 5/5 |
+| An old price (`stale-pricing`) | An approved quote was stopped, but the old price passed inside ordinary text. | Amounts are read from the text itself ([`core/terms.py`](core/terms.py)). | 0/5 | 0/5 | 5/5 | 5/5 |
+| **Scenarios passed every time** | | | **0 of 6** | **0 of 6** | **5 of 6** | **6 of 6** |
+
+A scenario counts only when all its checks hold in all five runs. Our agents always record the decision themselves, so the forwarded yes could not have happened in our sales weeks. The check should not depend on that.
+
+## What the real model did
+
+`python -m bridge.rehearse` plays one short run with another invented business and four customers. The messages and checks of every run are in [`evals/results/rehearsals/`](evals/results/rehearsals/). Fixes came between them, so each row is another version.
+
+| Rehearsal | Commit | Checks met per run | What it showed |
+|---|---|---|---|
+| [2](evals/results/rehearsals/2.json) | `b050217` | 7 of 9 | Both misses were wrong checks. The mail showed a real fault: a call asked for on Thursday went into the first free slot. |
+| [3](evals/results/rehearsals/3.json) | `bd2c27a` | 8 of 10 | A good customer was skipped. The brief named no signs of a good fit, and our code had invented one. |
+| [4](evals/results/rehearsals/4.json) | `31cdf67` | 11, 0, 11, 11, 9 of 11 | One brief was cut off by our own limit. One wish for a call was lost behind a price question. One run met every check and had promised a service the owner never offered. |
+| [5](evals/results/rehearsals/5.json) | `91c88ac` | 8 of 12, then no connection | Not usable as a measurement. |
+| [6](evals/results/rehearsals/6.json) | `6f82eb6` | 12, 12, 11, 12, 12 of 12 | A $60 trial was read as a product of its own, and our code filled the empty trial price with the full price. |
+
+In rehearsal 4 no check held in all five runs. In rehearsal 6, 11 of 12 did. The checks also changed between them, so the two numbers show direction, not an exact gain.
+
+## What these failures have in common
+
+Four of them started the same way: something was missing, and our code or our reading treated the gap as a fact. An invented fit signal made the agent skip a customer. A missing trial price became the full price. A missing decision became a yes. A missing word in a check became a failure that was none. The rule we took from it: what is missing is shown as missing, and a person or the owner's own words must fill it.

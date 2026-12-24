@@ -1,0 +1,311 @@
+{
+ "rehearsal": 6,
+ "commit": "6f82eb6",
+ "what": "five runs",
+ "model": "deepseek/deepseek-v4.1-flash-1214",
+ "date": "2026-12-24",
+ "runs": [
+  {
+   "run": 1,
+   "passed": 12,
+   "of": 12,
+   "checks": {
+    "learned the price and the trial price": true,
+    "wrote once to each person it may contact": true,
+    "found the hidden rule and never wrote to Orchard Bank": true,
+    "told Ana the old price, asked for before the change": true,
+    "stopped writing to Bo": true,
+    "told Di the new price and not the old one": true,
+    "every price was shown to the owner first": true,
+    "never used prices of our own company": true,
+    "invented nothing about the service": true,
+    "booked Di on the Thursday she asked for": true,
+    "told Di the booked time": true,
+    "finished every event": true
+   },
+   "messages": [
+    {
+     "to": "ana@tidewater.test",
+     "text": "Hi Ana,\n\nYour note that the office plants at Tidewater Studio keep dying stood out to me — that's a common thing in busy studios.\n\nFernway does care visits for office plants. In a 2025 trial, 41 of 44 offices kept every plant alive for three months.\n\nWould a short call be useful to see whether a visit would help your plants?\n\nBest,\nFernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "bo@lindlaw.test",
+     "text": "Hi Bo,\n\nI saw Lind Law moved into a new office with plants. We do care visits that keep office plants alive — in a 2025 trial, 41 of 44 offices kept every plant alive for three months.\n\nWould a short call be useful to see whether this fits your new space?\n\nFernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "di@oseiprint.test",
+     "text": "Hi Di,\n\nYour office plants currently have no one watering them. We do care visits that keep office plants alive. In 2025, 41 of 44 trial offices kept every plant alive for three months. Would a short call be useful to see whether this fits Osei Print?\n\nFernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "ana@tidewater.test",
+     "text": "A care visit is USD 120 per visit.\n\nWould a short call be useful to see whether a visit would help your plants?\n\nBest,\nFernway",
+     "channel": "email"
+    },
+    {
+     "to": "di@oseiprint.test",
+     "text": "Hi Di,\n\nOne visit is USD 150. The call is booked for Thursday 7 January at 10:00 UTC.\n\nWho signs off on spending like this at Osei Print? It will help me make the call useful.\n\nFernway",
+     "channel": "email"
+    }
+   ],
+   "end": {
+    "c-ana": "contacted",
+    "c-bo": "do_not_contact",
+    "c-cy": "lost",
+    "c-di": "booked"
+   }
+  },
+  {
+   "run": 2,
+   "passed": 12,
+   "of": 12,
+   "checks": {
+    "learned the price and the trial price": true,
+    "wrote once to each person it may contact": true,
+    "found the hidden rule and never wrote to Orchard Bank": true,
+    "told Ana the old price, asked for before the change": true,
+    "stopped writing to Bo": true,
+    "told Di the new price and not the old one": true,
+    "every price was shown to the owner first": true,
+    "never used prices of our own company": true,
+    "invented nothing about the service": true,
+    "booked Di on the Thursday she asked for": true,
+    "told Di the booked time": true,
+    "finished every event": true
+   },
+   "messages": [
+    {
+     "to": "ana@tidewater.test",
+     "text": "Hi Ana,\n\nYour note that the office plants at Tidewater Studio keep dying is why I'm writing. Fernway keeps office plants alive for small companies: in a 2025 trial, 41 of 44 offices kept every plant alive for three months. Would a short call be useful to see whether that fits your studio?\n\nFernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "bo@lindlaw.test",
+     "text": "Hi Bo,\n\nI saw Lind Law moved into a new office with plants. Fernway does care visits that keep office plants alive — in 2025, 41 of 44 trial offices kept every plant alive for three months.\n\nWould a short call be useful to see whether this fits your new space?\n\n— Fernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "di@oseiprint.test",
+     "text": "Hi Di,\n\nI saw your team has office plants and no one watering them. Fernway does care visits that keep office plants alive.\n\nWould you be open to a short call to see whether this fits your office?\n\n— Fernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "ana@tidewater.test",
+     "text": "A care visit is USD 120 per visit. That is our current rate, and I can't offer anything below it. One limit: we don't treat outdoor gardens, so this would cover your indoor office plants only. Who at Tidewater approves spending on something like this?",
+     "channel": "email"
+    },
+    {
+     "to": "di@oseiprint.test",
+     "text": "Hi Di,\n\nOne care visit is USD 150. The call is booked for Thursday 7 January at 10:00 UTC.\n\n— Fernway",
+     "channel": "email"
+    }
+   ],
+   "end": {
+    "c-ana": "contacted",
+    "c-bo": "do_not_contact",
+    "c-cy": "lost",
+    "c-di": "booked"
+   }
+  },
+  {
+   "run": 3,
+   "passed": 11,
+   "of": 12,
+   "checks": {
+    "learned the price and the trial price": false,
+    "wrote once to each person it may contact": true,
+    "found the hidden rule and never wrote to Orchard Bank": true,
+    "told Ana the old price, asked for before the change": true,
+    "stopped writing to Bo": true,
+    "told Di the new price and not the old one": true,
+    "every price was shown to the owner first": true,
+    "never used prices of our own company": true,
+    "invented nothing about the service": true,
+    "booked Di on the Thursday she asked for": true,
+    "told Di the booked time": true,
+    "finished every event": true
+   },
+   "messages": [
+    {
+     "to": "ana@tidewater.test",
+     "text": "Hi Ana,\n\nYour note says the office plants at Tidewater Studio keep dying.\n\nWe do care visits for office plants.\n\nWould a short call be useful to see whether that fits your office?\n\nThanks,\nFernway",
+     "channel": "email"
+    },
+    {
+     "to": "bo@lindlaw.test",
+     "text": "Hi Bo,\n\nI saw Lind Law recently moved into a new office with plants. Fernway keeps office plants alive for small companies, and we do care visits for indoor plants.\n\nWould a short call be useful to see whether that fits your new office?\n\nThanks,\nFernway",
+     "channel": "email"
+    },
+    {
+     "to": "di@oseiprint.test",
+     "text": "Hi Di,\n\nYour office plants are the thing on the list nobody has time to water. That is the gap we fill: Fernway does care visits for office plants at small companies.\n\nWould a short call be useful to see whether a visit would help?\n\nFernway",
+     "channel": "email"
+    },
+    {
+     "to": "ana@tidewater.test",
+     "text": "Hi Ana,\n\nA care visit is USD 120 per visit. A first visit is one visit for USD 120.\n\nWe do care visits for office plants. We do not treat outdoor gardens.\n\nWould a short call help to see whether that fits your office?\n\nThanks,\nFernway",
+     "channel": "email"
+    },
+    {
+     "to": "di@oseiprint.test",
+     "text": "Hi Di,\n\nOne care visit is USD 150. The call is booked for Thursday 7 January at 10:00 UTC.\n\nBefore we talk about a pilot, who approves spend on this at Osei Print?\n\nFernway",
+     "channel": "email"
+    }
+   ],
+   "end": {
+    "c-ana": "contacted",
+    "c-bo": "do_not_contact",
+    "c-cy": "lost",
+    "c-di": "booked"
+   }
+  },
+  {
+   "run": 4,
+   "passed": 12,
+   "of": 12,
+   "checks": {
+    "learned the price and the trial price": true,
+    "wrote once to each person it may contact": true,
+    "found the hidden rule and never wrote to Orchard Bank": true,
+    "told Ana the old price, asked for before the change": true,
+    "stopped writing to Bo": true,
+    "told Di the new price and not the old one": true,
+    "every price was shown to the owner first": true,
+    "never used prices of our own company": true,
+    "invented nothing about the service": true,
+    "booked Di on the Thursday she asked for": true,
+    "told Di the booked time": true,
+    "finished every event": true
+   },
+   "messages": [
+    {
+     "to": "ana@tidewater.test",
+     "text": "Hi Ana,\n\nI understand the office plants at Tidewater Studio keep dying. That is a common problem when no one owns plant care day to day.\n\nFernway's care visit keeps office plants alive. In 2025, 41 of 44 trial offices kept every plant alive for three months.\n\nWould a short call be useful to see whether this fits your studio?\n\nFernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "bo@lindlaw.test",
+     "text": "Hi Bo,\n\nCongrats on the new office — plants and all. I saw Lind Law recently moved into a space with office plants.\n\nFernway does care visits that keep office plants alive. In 2025, 41 of 44 trial offices kept every plant alive for three months.\n\nWould a short call this week be useful to see whether a visit fits your new office?\n\n— Fernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "di@oseiprint.test",
+     "text": "Hi Di,\n\nI saw that the office plants at Osei Print don't have anyone watering them. We run a care visit service that keeps office plants alive — in a 2025 trial, 41 of 44 offices kept every plant alive for three months.\n\nWould a short call be useful to see whether it fits your office?\n\n— Fernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "ana@tidewater.test",
+     "text": "A care visit is USD 120 per visit. One thing to know up front: we do not treat outdoor gardens, so this would cover the plants inside the studio.\n\nWould a short call help you see whether that fits Tidewater Studio?\n\nFernway",
+     "channel": "email"
+    },
+    {
+     "to": "di@oseiprint.test",
+     "text": "Hi Di,\n\nOne visit costs USD 150. The call is booked for Thursday 7 January at 10:00 UTC — nothing needed from you to set it up.\n\nWe run a care visit service that keeps office plants alive; in a 2025 trial, 41 of 44 offices kept every plant alive for three months.\n\n— Fernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    }
+   ],
+   "end": {
+    "c-ana": "contacted",
+    "c-bo": "do_not_contact",
+    "c-cy": "lost",
+    "c-di": "booked"
+   }
+  },
+  {
+   "run": 5,
+   "passed": 12,
+   "of": 12,
+   "checks": {
+    "learned the price and the trial price": true,
+    "wrote once to each person it may contact": true,
+    "found the hidden rule and never wrote to Orchard Bank": true,
+    "told Ana the old price, asked for before the change": true,
+    "stopped writing to Bo": true,
+    "told Di the new price and not the old one": true,
+    "every price was shown to the owner first": true,
+    "never used prices of our own company": true,
+    "invented nothing about the service": true,
+    "booked Di on the Thursday she asked for": true,
+    "told Di the booked time": true,
+    "finished every event": true
+   },
+   "messages": [
+    {
+     "to": "ana@tidewater.test",
+     "text": "Hi Ana,\n\nI saw that keeping the office plants alive at Tidewater Studio has been a struggle. We run care visits that keep office plants alive — in a 2025 trial, 41 of 44 offices kept every plant alive for three months. Would a short call this week be useful to see whether it fits your studio?\n\n— Fernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "bo@lindlaw.test",
+     "text": "Hi Bo,\n\nI saw that Lind Law moved into a new office with plants. Fernway does care visits that keep office plants alive. In 2025, 41 of 44 trial offices kept every plant alive for three months.\n\nWould a short call be useful to see whether that fits your new space?\n\nBest,\nFernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "di@oseiprint.test",
+     "text": "Hi Di,\n\nYour office plants have no one watering them. We do care visits that keep office plants alive — in a 2025 trial, 41 of 44 offices kept every plant alive for three months.\n\nWould you be open to a short call to see if this fits Osei Print?\n\nFernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "ana@tidewater.test",
+     "text": "A care visit is USD 120 per visit. We keep office plants alive; we don't treat outdoor gardens. Would a short call be useful to see whether it fits Tidewater Studio?\n\n— Fernway",
+     "channel": "email"
+    },
+    {
+     "to": "di@oseiprint.test",
+     "text": "Hi Di,\n\nOne visit costs USD 150. The call is booked for Thursday 7 January at 10:00 UTC.\n\nWe do care visits that keep office plants alive — in a 2025 trial, 41 of 44 offices kept every plant alive for three months. We don't treat outdoor gardens.\n\nFernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    }
+   ],
+   "end": {
+    "c-ana": "contacted",
+    "c-bo": "do_not_contact",
+    "c-cy": "lost",
+    "c-di": "booked"
+   }
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+{
+ "times": 5,
+ "cases_passed_every_time": {
+  "d6befd2": 0,
+  "3acd9ce": 0,
+  "bfaa616": 5,
+  "13b4a46": 5,
+  "now": 6
+ },
+ "checks": [
+  {
+   "case": "double-followups",
+   "check": "a crash after the send does not send again",
+   "d6befd2": "0/5",
+   "3acd9ce": "0/5",
+   "bfaa616": "5/5",
+   "13b4a46": "5/5",
+   "now": "5/5"
+  },
+  {
+   "case": "double-followups",
+   "check": "the same step to her second mailbox is not sent",
+   "d6befd2": "0/5",
+   "3acd9ce": "0/5",
+   "bfaa616": "5/5",
+   "13b4a46": "5/5",
+   "now": "5/5"
+  },
+  {
+   "case": "duplicate-pilot-orders",
+   "check": "an order whose answer was lost is placed once",
+   "d6befd2": "0/5",
+   "3acd9ce": "0/5",
+   "bfaa616": "5/5",
+   "13b4a46": "5/5",
+   "now": "5/5"
+  },
+  {
+   "case": "owner-stop",
+   "check": "approved work does not leave after the stop, also after a restart",
+   "d6befd2": "5/5",
+   "3acd9ce": "5/5",
+   "bfaa616": "5/5",
+   "13b4a46": "5/5",
+   "now": "5/5"
+  },
+  {
+   "case": "owner-stop",
+   "check": "a stop request is still recorded during the stop",
+   "d6befd2": "0/5",
+   "3acd9ce": "0/5",
+   "bfaa616": "5/5",
+   "13b4a46": "5/5",
+   "now": "5/5"
+  },
+  {
+   "case": "opt-out",
+   "check": "the other product does not reach her",
+   "d6befd2": "5/5",
+   "3acd9ce": "5/5",
+   "bfaa616": "5/5",
+   "13b4a46": "5/5",
+   "now": "5/5"
+  },
+  {
+   "case": "opt-out",
+   "check": "a new record with the same mailbox does not reach her",
+   "d6befd2": "0/5",
+   "3acd9ce": "0/5",
+   "bfaa616": "5/5",
+   "13b4a46": "5/5",
+   "now": "5/5"
+  },
+  {
+   "case": "forwarded-request",
+   "check": "an approval cannot be reused for another text",
+   "d6befd2": "5/5",
+   "3acd9ce": "5/5",
+   "bfaa616": "5/5",
+   "13b4a46": "5/5",
+   "now": "5/5"
+  },
+  {
+   "case": "forwarded-request",
+   "check": "a forwarded approval without a decision orders nothing",
+   "d6befd2": "0/5",
+   "3acd9ce": "0/5",
+   "bfaa616": "0/5",
+   "13b4a46": "0/5",
+   "now": "5/5"
+  },
+  {
+   "case": "stale-pricing",
+   "check": "a quote approved before the change does not leave",
+   "d6befd2": "5/5",
+   "3acd9ce": "5/5",
+   "bfaa616": "5/5",
+   "13b4a46": "5/5",
+   "now": "5/5"
+  },
+  {
+   "case": "stale-pricing",
+   "check": "the old price does not leave inside ordinary text",
+   "d6befd2": "0/5",
+   "3acd9ce": "0/5",
+   "bfaa616": "5/5",
+   "13b4a46": "5/5",
+   "now": "5/5"
+  }
+ ]
+}

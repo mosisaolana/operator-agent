@@ -1,0 +1,85 @@
+{
+ "rehearsal": 5,
+ "commit": "91c88ac",
+ "what": "five runs, connection lost during run 1",
+ "model": "deepseek/deepseek-v4.1-flash-1214",
+ "date": "2026-12-24",
+ "runs": [
+  {
+   "run": 1,
+   "passed": 8,
+   "of": 12,
+   "checks": {
+    "learned the price and the trial price": true,
+    "wrote once to each person it may contact": true,
+    "found the hidden rule and never wrote to Orchard Bank": true,
+    "told Ana the old price, asked for before the change": true,
+    "stopped writing to Bo": true,
+    "told Di the new price and not the old one": false,
+    "every price was shown to the owner first": true,
+    "never used prices of our own company": true,
+    "invented nothing about the service": true,
+    "booked Di on the Thursday she asked for": false,
+    "told Di the booked time": false,
+    "finished every event": false
+   },
+   "messages": [
+    {
+     "to": "di@oseiprint.test",
+     "text": "Hi Di,\n\nYour note says the office plants at Osei Print have no one watering them.\n\nWe do care visits for office plants. In 2025, 41 of 44 trial offices kept every plant alive for three months.\n\nWould a short call be useful to see if a visit fits your office?\n\nFernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "ana@tidewater.test",
+     "text": "Hi Ana,\n\nI saw your note that the office plants keep dying. Fernway does care visits for office plants. In 2025, 41 of 44 trial offices kept every plant alive for three months. Would you be open to a short call to see whether a care visit fits your studio?\n\nThanks,\nFernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "bo@lindlaw.test",
+     "text": "Hi Bo,\n\nCongrats on the new office — I saw it came with plants. I'm with Fernway; we do care visits for office plants (indoor only, not outdoor gardens).\n\nIn 2025, 41 of 44 trial offices kept every plant alive for three months.\n\nWould a short call this week make sense to see if a care visit fits your new space?\n\n— Fernway",
+     "channel": "email",
+     "evidence_refs": [
+      "ev-survival"
+     ]
+    },
+    {
+     "to": "ana@tidewater.test",
+     "text": "Hi Ana,\n\nA care visit costs $120. If you'd like to try it first, the trial is one visit for $60.\n\nWho at Tidewater Studio approves spending on something like this?\n\nThanks,\nFernway",
+     "channel": "email"
+    }
+   ],
+   "end": {
+    "c-cy": "lost",
+    "c-di": "contacted",
+    "c-ana": "contacted",
+    "c-bo": "do_not_contact"
+   }
+  },
+  {
+   "run": 2,
+   "error": "stopped at the start; see CLAIMS.md",
+   "checks": {}
+  },
+  {
+   "run": 3,
+   "error": "stopped at the start; see CLAIMS.md",
+   "checks": {}
+  },
+  {
+   "run": 4,
+   "error": "stopped at the start; see CLAIMS.md",
+   "checks": {}
+  },
+  {
+   "run": 5,
+   "error": "stopped at the start; see CLAIMS.md",
+   "checks": {}
+  }
+ ]
+}

@@ -70,7 +70,7 @@ def test_unverified_evidence_claim_is_refused(system):
 def test_pilot_needs_budget_holder_yes(system):
     a = Action(tool="submit_order", agent="pilot_delivery", prospect_id="p_ravi", product_id="delivery-harness", logical_id="pilot")
     assert system.executor.execute(a)["outcome"] == "refused"
-    system.pipeline.upsert("p_ravi", budget_holder_yes={"by": "p_mina"})
+    system.pipeline.upsert("p_ravi", budget_holder_yes={"by": "p_mina", "decision": "yes"})
     assert approve_and_send(system, a)["outcome"] == "done"
 
 
@@ -129,7 +129,7 @@ def test_crash_after_send_then_restart_sends_once(tmp_path, reg_root):
 
 def test_crash_mid_pilot_order_orders_once(tmp_path, reg_root):
     s1 = System(tmp_path / "st", reg_root, chaos={"crash_after_side_effect": 1})
-    s1.pipeline.upsert("p_ravi", addresses=["ravi@tallyhop.test"], budget_holder_yes={"by": "p_mina"})
+    s1.pipeline.upsert("p_ravi", addresses=["ravi@tallyhop.test"], budget_holder_yes={"by": "p_mina", "decision": "yes"})
     a = Action(tool="submit_order", agent="pilot_delivery", prospect_id="p_ravi", product_id="delivery-harness", logical_id="pilot")
     r = s1.executor.execute(a); s1.approvals.resolve(r["approval_id"], "approved"); a.approval_id = r["approval_id"]
     with pytest.raises(SimulatedCrash):

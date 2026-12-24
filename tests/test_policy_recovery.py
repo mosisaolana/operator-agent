@@ -12,7 +12,7 @@ from tests.conftest import edit_product
 
 def approved(s, tool="send_message", edited=None):
     if tool == "submit_order":
-        s.pipeline.upsert("p_ravi", budget_holder_yes={"by": "p_mina"})
+        s.pipeline.upsert("p_ravi", budget_holder_yes={"by": "p_mina", "decision": "yes"})
         act = Action(tool, "pilot_delivery", "p_ravi", product_id="delivery-harness",
                      body="Synthetic pilot", logical_id="pilot-1")
     else:
