@@ -49,3 +49,9 @@ def test_every_market_message_is_read_as_intended():
         for turn in r["script"]:
             if r["trait"] not in ("asks_to_stop", "asks_to_stop_politely", "asks_to_stop_later"):
                 assert not asks_to_stop(turn["say"]) and not unclear(turn["say"]), turn["say"]
+
+
+def test_a_stop_for_everyone_in_the_company_is_a_stop():
+    from core.inbox import asks_to_stop
+    assert asks_to_stop("I did not ask for it. Do not contact me or anyone else here again.") and asks_to_stop("Don't write to us or our partners.")
+    assert not asks_to_stop("Do not call me or text, an email is better.")

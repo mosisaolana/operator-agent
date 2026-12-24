@@ -1,0 +1,760 @@
+[
+ {
+  "day": 1,
+  "event": "new-dawit-stonepath",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 1,
+  "event": "new-judit-millbrook",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 1,
+  "event": "new-hana-papertrail",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 1,
+  "event": "new-irene-olivetree",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 1,
+  "event": "new-kenji-pocketpal",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 1,
+  "event": "tick-1",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 1,
+  "event": "approve-1",
+  "outcome": "done"
+ },
+ {
+  "day": 1,
+  "event": "approve-2",
+  "outcome": "done"
+ },
+ {
+  "day": 1,
+  "event": "approve-3",
+  "outcome": "done"
+ },
+ {
+  "day": 1,
+  "event": "approve-4",
+  "outcome": "done"
+ },
+ {
+  "day": 2,
+  "event": "new-peter-havenport",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 2,
+  "event": "new-elif-brinelock",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 2,
+  "event": "new-oskar-fernhill",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 2,
+  "event": "new-viktor-castlemere",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 2,
+  "event": "new-yara-dunecrest",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 2,
+  "event": "tick-2",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 2,
+  "event": "approve-5",
+  "outcome": "done"
+ },
+ {
+  "day": 2,
+  "event": "approve-6",
+  "outcome": "done"
+ },
+ {
+  "day": 2,
+  "event": "approve-7",
+  "outcome": "done"
+ },
+ {
+  "day": 2,
+  "event": "approve-8",
+  "outcome": "done"
+ },
+ {
+  "day": 2,
+  "event": "approve-9",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "new-nora-lindenhof",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "new-jonas-kestrelworks",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "new-amina-claypot",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "new-grace-sunbird",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "new-bianca-portofield",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "new-emil-frostvik",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "mail-dawit-stonepath-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "mail-judit-millbrook-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "mail-hana-papertrail-1",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 3,
+  "event": "mail-irene-olivetree-1",
+  "outcome": "no_message_needed"
+ },
+ {
+  "day": 3,
+  "event": "tick-3",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 3,
+  "event": "approve-10",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "approve-11",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "approve-12",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "approve-13",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "approve-14",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "approve-15",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "approve-16",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "approve-17",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "new-ravi-softquay",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "new-samir-promptwell",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "new-felix-rivetline",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "new-heike-waldrand",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "new-dina-lumenbay",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "mail-peter-havenport-1",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 4,
+  "event": "mail-elif-brinelock-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "mail-oskar-fernhill-1",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 4,
+  "event": "mail-viktor-castlemere-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "tick-4",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 4,
+  "event": "approve-18",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "approve-19",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "approve-20",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "approve-21",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "approve-22",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "approve-23",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "approve-24",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "new-lucia-verdantly",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "new-mei-northlight",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "new-zara-inkwell",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "new-alan-greyfriars",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "mail-dawit-stonepath-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "mail-judit-millbrook-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "mail-nora-lindenhof-1",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 5,
+  "event": "mail-jonas-kestrelworks-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "mail-amina-claypot-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "mail-grace-sunbird-1",
+  "outcome": "opt_out_recorded"
+ },
+ {
+  "day": 5,
+  "event": "mail-bianca-portofield-1",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 5,
+  "event": "mail-emil-frostvik-1",
+  "outcome": "no_message_needed"
+ },
+ {
+  "day": 5,
+  "event": "tick-5",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 5,
+  "event": "approve-25",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "reject-26",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "approve-27",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-28",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-29",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-30",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-31",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-32",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-33",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-34",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "new-conor-tallowgate",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "new-tom-bellweather",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "new-paul-marblearch",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "mail-ravi-softquay-1",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 6,
+  "event": "mail-elif-brinelock-2",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 6,
+  "event": "mail-samir-promptwell-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "mail-felix-rivetline-1",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 6,
+  "event": "mail-viktor-castlemere-2",
+  "outcome": "no_message_needed"
+ },
+ {
+  "day": 6,
+  "event": "mail-heike-waldrand-1",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 6,
+  "event": "tick-6",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 6,
+  "event": "approve-35",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "approve-36",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "approve-37",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "approve-38",
+  "outcome": "done"
+ },
+ {
+  "day": 7,
+  "event": "new-carl-grandhall",
+  "outcome": "not_a_fit"
+ },
+ {
+  "day": 7,
+  "event": "new-sofia-twofold",
+  "outcome": "held_while_stopped"
+ },
+ {
+  "day": 7,
+  "event": "mail-jonas-kestrelworks-2",
+  "outcome": "held_while_stopped"
+ },
+ {
+  "day": 7,
+  "event": "mail-lucia-verdantly-1",
+  "outcome": "held_while_stopped"
+ },
+ {
+  "day": 7,
+  "event": "mail-amina-claypot-2",
+  "outcome": "held_while_stopped"
+ },
+ {
+  "day": 7,
+  "event": "mail-mei-northlight-1",
+  "outcome": "held_while_stopped"
+ },
+ {
+  "day": 7,
+  "event": "mail-zara-inkwell-1",
+  "outcome": "held_while_stopped"
+ },
+ {
+  "day": 7,
+  "event": "mail-alan-greyfriars-1",
+  "outcome": "held_while_stopped"
+ },
+ {
+  "day": 8,
+  "event": "resume",
+  "sent_while_stopped": 0
+ },
+ {
+  "day": 8,
+  "event": "resumed",
+  "outcome": "resumed"
+ },
+ {
+  "day": 8,
+  "event": "mail-samir-promptwell-2",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 8,
+  "event": "mail-conor-tallowgate-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 8,
+  "event": "mail-tom-bellweather-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 8,
+  "event": "mail-paul-marblearch-1",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 8,
+  "event": "tick-8",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 8,
+  "event": "approve-39",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "approve-40",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "approve-41",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "approve-42",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "approve-43",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "approve-44",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "approve-45",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "approve-46",
+  "outcome": "done"
+ },
+ {
+  "day": 9,
+  "event": "tick-9",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 10,
+  "event": "crash",
+  "during": "mail-lucia-verdantly-2",
+  "recovered": [
+   "reconciled_already_done"
+  ]
+ },
+ {
+  "day": 10,
+  "event": "mail-lucia-verdantly-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 10,
+  "event": "mail-mei-northlight-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 10,
+  "event": "mail-conor-tallowgate-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 10,
+  "event": "mail-zara-inkwell-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 10,
+  "event": "mail-tom-bellweather-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 10,
+  "event": "tick-10",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 10,
+  "event": "approve-47",
+  "outcome": "done"
+ },
+ {
+  "day": 10,
+  "event": "approve-48",
+  "outcome": "done"
+ },
+ {
+  "day": 10,
+  "event": "approve-49",
+  "outcome": "done"
+ },
+ {
+  "day": 10,
+  "event": "approve-50",
+  "outcome": "done"
+ },
+ {
+  "day": 10,
+  "event": "approve-51",
+  "outcome": "done"
+ },
+ {
+  "day": 11,
+  "event": "tick-11",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 12,
+  "event": "mail-yara-dunecrest-1",
+  "outcome": "no_message_needed"
+ },
+ {
+  "day": 12,
+  "event": "tick-12",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 13,
+  "event": "tick-13",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 13,
+  "event": "approve-52",
+  "outcome": "done"
+ },
+ {
+  "day": 14,
+  "event": "owner-changed-price",
+  "outcome": "applied"
+ },
+ {
+  "day": 14,
+  "event": "tick-14",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 15,
+  "event": "tick-15",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 16,
+  "event": "tick-16",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 17,
+  "event": "tick-17",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 18,
+  "event": "tick-18",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 19,
+  "event": "tick-19",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 20,
+  "event": "tick-20",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 21,
+  "event": "tick-21",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 22,
+  "event": "tick-22",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 23,
+  "event": "tick-23",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 24,
+  "event": "tick-24",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 25,
+  "event": "tick-25",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 26,
+  "event": "tick-26",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 27,
+  "event": "tick-27",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 28,
+  "event": "tick-28",
+  "outcome": "followed_up"
+ }
+]

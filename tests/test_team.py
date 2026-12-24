@@ -531,3 +531,52 @@ def test_a_claim_number_is_taken_out_of_the_letter_and_the_claim_stays_cited(mak
     team.new_prospect("p1", ADDR, PROFILE, "n1")
     a = s.approvals.pending()[0]["action"]
     assert a["body"] == text.replace(" (H2)", "") and a["evidence_ids"] == ["H2"]
+
+
+# ---- what the unseen customers taught us (24 December, 25 of 30) ------------------------------------
+def test_a_customer_who_arrived_during_the_stop_is_written_to_after_it(make):
+    team, s, _ = make()
+    s.kill.kill()
+    assert team.new_prospect("p1", ADDR, PROFILE, "n1")["outcome"] == "held_while_stopped"             # Sofia, never written to
+    assert [team.tick(f"s{i}")["outcome"] for i in range(5)] == ["nothing_due"] * 5                       # a stop uses up no tries
+    s.kill.resume(); team.resumed()
+    assert team.tick("t1")["first"] == {"p1": "queued_for_approval"} and team.tick("t2")["outcome"] == "nothing_due"
+    team.owner_decided(s.approvals.pending()[0]["approval_id"], False, "no"); team.owner_decided(s.approvals.pending()[0]["approval_id"], False, "no")
+    assert team.tick("t3")["outcome"] == "nothing_due"                                                    # the owner refused twice: that is an answer
+
+
+def test_after_the_date_a_person_named_we_write_once_more(make):
+    team, s, _ = make(conversation=talk(intent="other"), lead={"reason": "", "follow_up": ["p1"], "report": "", "proposal": None},
+                      outreach=[FIRST, {"reason": "", "body": "You are back now. Would a short call help?", "evidence_ids": []}])
+    contacted(team)
+    team.reply("m1", "Automatic reply: I am out of the office until 18 December.", sender=ADDR)            # Emil, forgotten
+    s.clock.set("2026-12-17T09:00:00+00:00"); assert team.tick("t1")["outcome"] == "nothing_due"
+    s.clock.set("2026-12-19T09:00:00+00:00"); assert team.tick("t2")["results"]["p1"]["outcome"] == "queued_for_approval"
+
+
+def test_a_yes_over_two_lines_is_still_an_exact_yes(make):
+    team, s, _ = make(conversation=[talk(body="The pilot is 5 changes for $2,000.", quote="pilot"), talk(intent="pilot_yes", approver="Elif", their_words="Please start with five tickets. I approve spending myself.")],
+                      pilot_delivery={"reason": "", "order": True, "spec": "five tickets"})
+    contacted(team); team.owner_decided(team.reply("m1", "What does a pilot cost?", sender=ADDR)["approval_id"], True)
+    res = team.reply("m2", "I approve the pilot budget. Please start with five tickets.\n\nI approve spending myself.", sender=ADDR)
+    assert res["outcome"] == "queued_for_approval" and s.approvals.pending()[0]["action"]["tool"] == "submit_order"
+
+
+def test_an_approved_audit_reaches_the_owner_with_the_customers_words(make):
+    team, s, _ = make(research={**FIT, "product_id": "routing-audit"}, conversation=[talk(body="The audit is $300.", quote="unit"), talk(intent="pilot_yes", approver="Samir", their_words="I approve that")])
+    contacted(team); team.owner_decided(team.reply("m1", "What does the audit cost?", sender=ADDR)["approval_id"], True)
+    res = team.reply("m2", "I approve that. Please start the audit.", sender=ADDR)
+    assert res["outcome"] == "handed_to_owner" and "I approve that" in res["reason"] and "deliver this product yourself" in res["reason"]
+
+
+def test_a_profile_with_work_we_cannot_do_gets_a_second_look(make):
+    team, s, brain = make(research=[FIT, {"reason": "", "fit": False, "product_id": None, "ruled_out_by": "No evidence for mobile (iOS/Android) stacks", "facts": {}}])
+    assert team.new_prospect("p1", ADDR, {"name": "Kenji", "stack": "Swift and Kotlin apps only"}, "n1")["outcome"] == "not_a_fit"
+    assert "['Kotlin', 'Swift']" in brain.calls[1][1] or "Swift" in brain.calls[1][1].split("not accepted")[1]
+
+
+def test_a_model_that_returns_only_its_reasoning_is_told_what_is_missing(make):
+    team, s, brain = make(conversation=[{"reason": "He asks about PHP."}, talk(body="We have no evidence for PHP yet, so I cannot promise it. Would a short call help?")])
+    contacted(team)
+    assert team.reply("m1", "Do you work with PHP?", sender=ADDR)["outcome"] == "queued_for_approval"          # Felix
+    assert "held only ['reason']" in brain.calls[-1][1] and "also return intent and body" in brain.calls[-1][1]

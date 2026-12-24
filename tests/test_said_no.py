@@ -47,7 +47,7 @@ def test_rule_23_nothing_before_the_date_they_named(make):
 
 
 @pytest.mark.parametrize("text,date", [("no budget until March", "2027-03"), ("Write to me again in January", "2027-01"), ("not before 2027-02-15 please", "2027-02-15"),
-                                       ("We hired two people in March", None), ("> until March\nSounds good", None)])
+                                       ("We hired two people in March", None), ("> until March\nSounds good", None), ("I am out of the office until 18 January. Bye.", "2027-01-18"), ("Back on January 5th", "2027-01-05"), ("I am away until Monday, 28 Dec", "2026-12-28"), ("I was away until 20 December", None), ("Is that price valid until 20 January?", None), ("Can you deliver before 18 January?", None), ("until 45 January", None)])
 def test_dates_are_read_from_their_own_words(text, date):
     got = wait_until(text, "2026-12-24T09:00:00+00:00")
     assert (got or "").startswith(date) if date else got is None

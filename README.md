@@ -4,7 +4,7 @@ Mosisa Olana · 10 Academy / Tenacious Intelligence · TRP2 Week 3
 
 Five AI agents that sell for an owner over weeks: they find who fits, write, answer, follow up, book calls and place a paid pilot. **A model suggests, code checks, the owner decides.** Everything runs in a sandbox with invented people and `.test` addresses. Nothing here contacts a real person or moves real money.
 
-**The submitted month:** 29 of 30 invented customers ended where their script allows, and 15 calls were booked against a goal of 6 ([RESULTS.md](RESULTS.md)). It is one run in our own market. What it does not show stands in [CLAIMS.md](CLAIMS.md).
+**The submitted month:** 29 of 30 invented customers ended where their script allows, and 15 calls were booked against a goal of 6 ([RESULTS.md](RESULTS.md)). It is one run in our own market. On 30 other customers it had never met, the agent got 25 of 30 right ([what went wrong](CLAIMS.md#after-the-submitted-month)). What this does not show stands in [CLAIMS.md](CLAIMS.md).
 
 ## Start here
 

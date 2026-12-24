@@ -22,7 +22,7 @@ STOP = [re.compile(p, re.I) for p in (
     r"\b(stop|quit|cease|discontinue)\s+(contacting|emailing|e-mailing|messaging|mailing|spamming|bothering)\b",
     rf"\b(stop|quit|cease)\s+(writing|calling|texting)\s+(to\s+)?{_WHO}\b",
     r"\b(stop|quit|cease|discontinue)\s+(sending\s+)?(me\s+|us\s+)?(these|this|those|any|more|your|all|e?-?mails?|messages?)(\s+(e?-?mails?|messages?|mailings?|communications?|contact))?\s*(?=[.!,]|$)",
-    rf"\b(do not|don'?t|never)\s+(ever\s+)?(contact|email|e-mail|message|mail|write(\s+to)?|call|text)\s+(to\s+)?{_WHO}(\s+(again|any ?more|ever|please))*\s*(?=[.!,;]|$|\band\b)",
+    rf"\b(do not|don'?t|never)\s+(ever\s+)?(contact|email|e-mail|message|mail|write(\s+to)?|call|text)\s+(to\s+)?{_WHO}(\s+(again|any ?more|ever|please))*\s*(?=[.!,;]|$|\band\b|\bor\s+(any(one|body)?|my|our|us)\b)",
     r"\bunsubscribe\b", r"\bopt(ing)?[- ]?(me |us )?out\b",
     r"\b(remove|take|delete)\s+(me|us|my (address|email|e-mail|name|details))\s+(from|off)\b",
     r"\bno more\s+(e?-?mails?|messages?|contact)\b", r"\bleave (me|us) alone\b", r"\blose my (number|email|address)\b",

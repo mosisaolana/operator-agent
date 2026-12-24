@@ -210,7 +210,7 @@ class PolicyGate:
                 block("G_NOT_BEFORE", f"{person} asked us not to write before {rec['not_before'][:10]}")
         if a.tool == "book_call":
             words, row = str(a.meta.get("agreed_words") or "").strip(), self._message(a)
-            if row is None or len(words) < 4 or words not in row["text"]:
+            if row is None or len(words) < 4 or not quoted(words, row["text"]):
                 block("G_CALL", "no written agreement to a call: agreed_words must be copied from the message being answered")
             else:
                 ok("G_CALL")
@@ -311,6 +311,12 @@ class PolicyGate:
             block("G_CAPACITY", f"{running} of {limit} pilots already open")
         else:
             ok("G_CAPACITY")
+
+
+def quoted(words: str, text: str) -> bool:
+    """The words stand in the text. Line breaks and spacing may differ: a model joins two lines into one."""
+    squeeze = lambda t: re.sub(r"\s+", " ", str(t)).strip().lower()
+    return bool(squeeze(words)) and squeeze(words) in squeeze(text)
 
 
 def _affirmative(answer, product_id: str | None) -> bool:

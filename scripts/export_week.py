@@ -154,11 +154,11 @@ def main():
     if any(not x.endswith(".test") for x in addresses):
         raise SystemExit("A message left the sandbox. Do not publish this run before you know why.")
     for name in ("traces", "memory"):
-        shutil.rmtree(into / name, ignore_errors=True); (into / name).mkdir(parents=True)
+        (into / name).mkdir(parents=True, exist_ok=True)              # other runs keep their own subfolder
     for f in ("traces.jsonl", "mail.json", "events.json", "results.json"):
         (into / "traces" / f).write_text((m.dir / f).read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
     if other:
-        (into / "traces" / "one-agent").mkdir()
+        (into / "traces" / "one-agent").mkdir(exist_ok=True)
         for f in ("traces.jsonl", "results.json"):
             (into / "traces" / "one-agent" / f).write_text((other.dir / f).read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
     for f in sorted((m.dir / "memory").glob("week_*.json")):

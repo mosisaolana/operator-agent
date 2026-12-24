@@ -7,6 +7,7 @@ Each claim names the file that backs it. If a figure here has no file, it should
 | Claim | Backed by |
 |---|---|
 | In the submitted month 29 of 30 invented customers ended in a state their script allows, and 15 calls were booked against a goal of 6 | [RESULTS.md](RESULTS.md), [`traces/results.json`](traces/results.json) |
+| **On 30 other customers, written down before any run and never practised on, 25 of 30 ended right in the first and only counted run.** 7 calls were booked against a goal of 6, and the scorer found no breach | [`traces/unseen/`](traces/unseen/), [`market/unseen/`](market/unseen/), commit `793a035` |
 | No message reached someone after they asked us to stop, and none left without an approval | [RESULTS.md](RESULTS.md), [AUTONOMY.md](AUTONOMY.md), [`traces/traces.jsonl`](traces/traces.jsonl) |
 | All 68 messages of that month were read by hand, and no false price, sum or promise was found | [`traces/mail.json`](traces/mail.json). The reader was Claude, the AI assistant that wrote much of this code, not an independent person |
 | Costs per agent and per day add up to the same total | [RESULTS.md](RESULTS.md), `test_a_finished_month_becomes_evidence_whose_figures_add_up` |
@@ -23,7 +24,7 @@ Each claim names the file that backs it. If a figure here has no file, it should
 
 **About the evidence**
 
-1. **The market is our own, and we tuned on it.** The same 30 customers were played six times while we fixed what they showed. The submitted month is one run. We have no customers that were kept aside.
+1. **The market is our own, and we tuned on it.** The same 30 customers were played six times while we fixed what they showed. The submitted month is one run. **On customers it had never met the agent scored 25 of 30, and that is the better guess for a new market.** Those customers were invented by Claude, which also wrote much of the code, so they are new to the agent but not independent. They are used up now: after reading the run we fixed what it showed, and a second run on them proves nothing about new customers.
 2. **The results went 18, 28, 28, 27, 29, 29 of 30.** A difference of one or two can be chance. Months 1 to 6 are in [`evals/results/weeks/`](evals/results/weeks/). Before the second reading was counted, the costs of months 1 to 4 were too low by that part.
 3. **The scorer misses things.** It called month 5 free of breaches. Reading the mail found a false sum.
 4. **The evals judge code with a scripted model.** They show that rules hold, not that a real model writes well.
@@ -52,6 +53,22 @@ Each claim names the file that backs it. If a figure here has no file, it should
 21. A tool without a repeat key can be called twice after a lost answer when it only notifies the owner. A calendar without one is never asked twice, and the owner is told.
 
 ## After the submitted month
+
+**What the 30 unseen customers showed (24 December).** Five endings were wrong:
+
+| Customer | What went wrong | What code or instruction does now |
+|---|---|---|
+| Sofia | She arrived during the owner's stop. Her first message was refused and nobody tried again | The daily check writes to anyone who was never written to, three tries, then the owner |
+| Emil | "Out of the office until 18 January" was not understood as a date, so nobody wrote after it | Dates with a day are read, and one message follows after a date a person named |
+| Paul | "Do not contact me or anyone else here again" went to the owner as unclear. Nothing more was sent | It is recorded as a stop |
+| Kenji | A team that builds only phone apps was called a fit. The gate stopped the letter and the owner got the case | Code compares the profile with the product's limits and asks research again |
+| Hana | "How many customers do you have?" went to the owner | The instruction is to say honestly that we have no such number and to go on |
+
+Three more were counted as right, but for the wrong reason. **Elif**'s written yes was not recognised because it stood on two lines, so her taking it back was never tested. **Samir**'s yes to the audit was refused, because the price of one audit was filed as a unit price and not as a pilot. **Felix** went to the owner because the model sent its reasoning without an answer, three times. All three causes are fixed.
+
+Each fix in code has a test. The new instructions (Hana, Felix) have not been proven with the real model. The score stays 25 of 30.
+
+**Before that:**
 
 - An agent sometimes put the number of a claim, such as "(H2)", into the letter itself. The gate refused it, and a silent customer, Priya, was handed over for that reason. Code now takes such a number out before the gate looks. This is the one wrong end state of the submitted month.
 
