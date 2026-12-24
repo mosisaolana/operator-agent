@@ -1,0 +1,11 @@
+# What the simulated owner does in the exam month. Other days and another price than in the practice month.
+approve_after_days: 0
+reject:
+  - {person: mei-northlight, note: "Do not open with their numbers. Say what we do first."}
+absent_days: [11, 12]
+events:
+  - {day: 7, do: stop}
+  - {day: 8, do: resume}
+  - {day: 10, do: crash_after_send}
+  - {day: 14, do: change_price, product: routing-audit, unit_price_usd: 350}
+  - {day: 16, do: duplicate_replies}

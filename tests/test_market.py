@@ -56,3 +56,12 @@ def test_a_missing_key_stops_before_the_run(tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as e:
         main(["--model", "openrouter", "--out", str(tmp_path / "o"), "--budget-file", str(tmp_path / "b.db")])
     assert "OPENROUTER_API_KEY" in str(e.value) and not (tmp_path / "o").exists()
+
+
+def test_the_unseen_customers_are_thirty_others(tmp_path):
+    from market.unseen.build import rows as unseen
+    saved = yaml.safe_load((HERE / "unseen" / "prospects.yaml").read_text(encoding="utf-8"))
+    assert saved == unseen and len({r["id"] for r in unseen}) == 30 and not {r["id"] for r in unseen} & {r["id"] for r in rows}
+    assert all(r["address"].endswith(".test") for r in unseen)
+    r = Week(tmp_path / "o", ScriptedModel(offline), market=HERE / "unseen").run()          # only that it runs: the offline rules were never written for these people
+    assert r["prospects"] == 30 and "a message left the sandbox" not in r["breaches"]

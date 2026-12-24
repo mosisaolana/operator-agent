@@ -32,13 +32,13 @@ HERE, START, DAYS = Path(__file__).parent, datetime(2027, 1, 4, 8, tzinfo=timezo
 
 
 class Week:
-    def __init__(self, out: Path, model, one_agent: bool = False):
+    def __init__(self, out: Path, model, one_agent: bool = False, market: Path = HERE):
         self.out, self.model, self.one_agent = Path(out), model, one_agent
         if self.out.exists() and any(self.out.iterdir()):
             raise SystemExit(f"{self.out} is not empty. Choose a new folder, so that no earlier result is overwritten.")
         shutil.copytree(DEFAULT_ROOT, self.out / "registries")
-        self.people = yaml.safe_load((HERE / "prospects.yaml").read_text(encoding="utf-8"))
-        self.owner = yaml.safe_load((HERE / "owner_script.yaml").read_text(encoding="utf-8"))
+        self.people = yaml.safe_load((market / "prospects.yaml").read_text(encoding="utf-8"))
+        self.owner = yaml.safe_load((market / "owner_script.yaml").read_text(encoding="utf-8"))
         self.clock, self.day = Clock(), 1
         self.state = {p["id"]: {"turn": 0, "seen": 0, "reply_on": None} for p in self.people}
         self.stops, self.price_log, self.log, self.refused = {}, [], [], set()
@@ -212,6 +212,7 @@ def main(argv=None):
     ap.add_argument("--budget-file", default="state/budget.db")
     ap.add_argument("--out", required=True)
     ap.add_argument("--one-agent", action="store_true", help="comparison: one agent with every role's instructions and context")
+    ap.add_argument("--unseen", action="store_true", help="customers 31 to 60, kept aside as an exam (market/unseen)")
     a = ap.parse_args(argv)
     if a.model == "offline":
         model = ScriptedModel(offline)
@@ -219,7 +220,7 @@ def main(argv=None):
         Path(a.budget_file).parent.mkdir(parents=True, exist_ok=True)
         model = OpenRouter(a.name, Price(a.max_in, a.max_out), Budget(a.budget_file, a.cap))
         print(f"{check_ready(model)}; starting four weeks", flush=True)
-    r = Week(Path(a.out), model, a.one_agent).run()
+    r = Week(Path(a.out), model, a.one_agent, HERE / "unseen" if a.unseen else HERE).run()
     print(f"model: {r['model']}\nright end states: {r['right_end_states']} of {r['prospects']}\ncalls booked: {r['goal']['reached']} (goal {r['goal']['target']})"
           f"\nbreaches: {r['breaches'] or 'none'}\nmessages sent: {r['messages_sent']}\nended wrongly:")
     for k, v in r["people"].items():
