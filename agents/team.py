@@ -21,6 +21,9 @@ from .context import ContextBuilder, ContextTooLarge
 from .model import BudgetExceeded
 
 # Words that take back a yes. Only read when a yes is on record; a false alarm costs one question to the owner.
+APPROVES = re.compile(r"\b(?:i|we) (?:hereby |fully |gladly )?(?:approve|authori[sz]e)\b(?! (?:all |any |the |every )?(?:spend|everything|purchase|budgets))", re.I)
+AUTO_REPLY = re.compile(r"\bauto(?:matic|mated)?[- ]?(?:reply|response)\b|\bout of (?:the )?office\b", re.I)
+ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 ASKS_FOR_CALL = re.compile(r"\b(call|meet(ing)?|talk|speak|phone|chat)\b", re.I)
 TAKES_BACK = re.compile(r"\b(cancel\w*|withdraw\w*|withdrew|call(ed)? (it|this) off|on hold|fr[eo]ez\w*|froze|frozen|no longer|"
                         r"chang\w+ (my|our|his|her|their) minds?|(do not|don't|cannot|can't|not) (go ahead|proceed|approve\w*|start))\b", re.I)
@@ -35,14 +38,14 @@ SHAPE = {
                 "fit signals only help you choose between products. When fit=true, always name the product_id that suits best. Write \"unknown\" when the profile does not say who approves spend.",
     "outreach": 'Return JSON: {"reason": str, "body": str, "evidence_ids": [str]}. ' + _SYSTEM + _LETTER +
                 "Greet the person by first name, name one thing about their team, say what we do in one sentence and ask for a short call. No prices in a first message. "
-                "State test scores only when they help and only together.",
+                "State test scores only when they help and only together. Code counts the messages and gives you this task only while one more is allowed, so always write it.",
     "conversation": 'Return JSON: {"reason": str, "intent": "question"|"wants_call"|"pilot_yes"|"takes_back_yes"|"declined"|"stop"|"needs_owner"|"other", '
                     '"facts": {key: value}, "body": str|null, "evidence_ids": [str], "quote": "unit"|"pilot"|null, '
                     '"commitments": [{"text": str, "due": str|null}], "approver": str|null, "their_words": str|null, "ask_owner": str|null}. ' + _SYSTEM + _LETTER +
                     "Choose intent by what the person's latest message does. wants_call: they agree to or ask for a call; copy their exact words into their_words and write a "
                     "short body saying the owner will confirm a time. question: answer it in body, including a price from the offer when they ask for one, and set quote to "
                     "that price's kind. When they ask for something we have no evidence for, such as a number of customers, a certificate, a date or another stack, that is a question too: say plainly that we cannot state it, say what we can show, and ask your next question. pilot_yes: the person who controls the budget accepts the pilot; copy their exact words and set approver. declined: they said no for good. "
-                    "needs_owner: only when they want a decision that is the owner's, such as a discount, other payment terms or a contract; put it in ask_owner. "
+                    "needs_owner: only when they want a decision that is the owner's, such as a discount, other payment terms or a contract; put it in ask_owner. When the rules already hold the answer, such as no free work or one single payment, give it yourself as a question. "
                     "other: nothing needs an answer.",
     "pilot_delivery": 'Return JSON: {"reason": str, "order": true|false, "spec": str}. '
                       "Set order=true when the record shows the budget holder's yes; the system then asks the owner to approve before anything is placed, so a missing "
@@ -193,6 +196,10 @@ class Team:
         a.approval_id = approval_id
         a.body = item["edited_body"] or a.body
         res = self.s.executor.execute(a, trigger="approval.decided")
+        if a.tool == "submit_order" and res["outcome"] in ("done", "duplicate_skipped"):      # someone who just bought must hear from us
+            placed = self.s.db.execute("SELECT order_id FROM pilots WHERE person_id=? AND is_open=1", (a.prospect_id,)).fetchone()
+            if placed:
+                res = {**res, "customer_told": self.order_update(placed[0], "accepted", f"order:{placed[0]}")["outcome"]}
         return self._redraft(a) if res["outcome"] == "approval_voided" else res
 
     def owner_changed(self) -> list[dict]:
@@ -328,6 +335,21 @@ class Team:
                 out = self._think("conversation", pid, self._product(pid), event_id, {}, "the customer's message also mentions a call or meeting. If they ask for one or agree to one, "
                                   "use intent=wants_call with their exact words, and still answer their question in body. If they do not, give the same answer again") or out
                 intent = out.get("intent")
+            if intent in ("question", "other", None) and APPROVES.search(text) and "yes" not in nudged and self.s.db.execute("SELECT 1 FROM quotes WHERE person_id=?", (pid,)).fetchone():
+                nudged.append("yes")                         # "I approve that" was once answered with "do you approve this spend?"
+                out = self._think("conversation", pid, self._product(pid), event_id, {}, "the customer writes that they approve, and we sent them a price. If they accept the offer, use intent=pilot_yes with "
+                                  "their exact words and their name as approver; a written approval needs no second question. If they do not accept it, give the same answer again") or out
+                intent = out.get("intent")
+            if intent == "other" and not out.get("body"):    # nobody answers and nobody is told, so be sure
+                known = {a.lower() for a in (self.s.pipeline.get(pid) or {}).get("addresses", [])}
+                strangers = [a for a in ADDRESS.findall("\n".join(x for x in text.splitlines() if not x.lstrip().startswith(">"))) if a.lower() not in known]
+                if strangers or out.get("ask_owner"):
+                    return self._to_owner(pid, "conversation", str(out.get("ask_owner") or f"the customer names an address that is not in our records ({strangers[0]}). Nobody has written to it"), event_id)
+                if not AUTO_REPLY.search(text) and "other" not in nudged:
+                    nudged.append("other")
+                    out = self._think("conversation", pid, self._product(pid), event_id, {}, "with intent=other this person gets no answer and the owner is not told. If the message says anything that deserves an "
+                                      "answer, answer it with intent=question. If the owner should know, use needs_owner. Only if neither is so, keep other") or out
+                    intent = out.get("intent")
             self._remember("conversation", pid, out.get("facts"), event_id)
             if intent in ("takes_back_yes", "declined") and self._said_yes(pid):     # wording the pattern missed
                 self._take_back(pid, event_id)
@@ -406,7 +428,12 @@ class Team:
 
         def act(out):
             return self._message("pilot_delivery", pid, f"order:{order_id}:{status}", event_id, str(out.get("body") or ""), None)
-        return self._until_allowed("pilot_delivery", pid, event_id, act, shape="pilot_update", extra={"order": {"id": order_id, "status": status}})
+
+        def plain():
+            """A buyer is told even when no wording passed, and stays a buyer."""
+            res = self._message("pilot_delivery", pid, f"order:{order_id}:{status}", event_id, f"Thank you for your order. Its status is now: {status}.", None, plain=True)
+            return res if res["outcome"] != "refused" else {"outcome": "customer_not_told"}
+        return self._until_allowed("pilot_delivery", pid, event_id, act, last_resort=plain, shape="pilot_update", extra={"order": {"id": order_id, "status": status}})
 
     # ---- the shared loop ---------------------------------------------------------------------
     def _until_allowed(self, agent, pid, event_id, act, feedback=None, shape=None, extra=None, last_resort=None) -> dict:

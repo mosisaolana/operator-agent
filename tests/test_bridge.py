@@ -269,8 +269,8 @@ def test_a_pilot_goes_from_price_to_yes_to_order_to_update(tmp_path):
     assert [o["order_id"] for o in p.m.orders.values()] == ["o1"] and p.m.records["c-ana"] == "won"
     for i in range(2):
         p.event("delivery.updated", {"order_id": "o1", "status": "in_progress"}, event_id=f"u{i}")
-    assert p.to("ana@tidewater.test")[-1] == "Your trial visit has a new status. Fernway" and len(p.to("ana@tidewater.test")) == 3
-    assert p.event("delivery.updated", {"order_id": "nope", "status": "done"})["status"] == "handled" and len(p.to("ana@tidewater.test")) == 3
+    assert p.to("ana@tidewater.test")[-1] == "Your trial visit has a new status. Fernway" and len(p.to("ana@tidewater.test")) == 4     # accepted, then in progress, each once
+    assert p.event("delivery.updated", {"order_id": "nope", "status": "done"})["status"] == "handled" and len(p.to("ana@tidewater.test")) == 4
 
 
 def test_a_cancelled_call_is_open_again(play):

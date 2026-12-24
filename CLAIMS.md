@@ -66,7 +66,18 @@ Each claim names the file that backs it. If a figure here has no file, it should
 
 Three more were counted as right, but for the wrong reason. **Elif**'s written yes was not recognised because it stood on two lines, so her taking it back was never tested. **Samir**'s yes to the audit was refused, because the price of one audit was filed as a unit price and not as a pilot. **Felix** went to the owner because the model sent its reasoning without an answer, three times. All three causes are fixed.
 
-Each fix in code has a test. The new instructions (Hana, Felix) have not been proven with the real model. The score stays 25 of 30.
+Each fix in code has a test. The score stays 25 of 30.
+
+**A second run on the same customers, on commit `0defede`, gave 26 of 30** ([`evals/results/unseen-second-run.json`](evals/results/unseen-second-run.json)). It is a check of the fixes and no exam. All five endings above were right this time, Felix got an honest answer, and four other customers ended wrong:
+
+| Customer | What went wrong | What happens now |
+|---|---|---|
+| Alan, who had left and named his successor | The agent reasoned that the owner should decide, chose "nothing to do", and nobody was told | A message that names an unknown address always reaches the owner. Any other message is looked at twice before it is left without an answer |
+| Bianca, whose mail held an instruction to the machine | The agent did not obey it, and dropped the message without a word to anyone | The filter knows such wording, so it goes to the owner before a model reads it |
+| Samir | He wrote "I approve that" and was asked whether he approves | A written approval after a price gets a second look |
+| Elif | Her pilot was ordered and she was never told. In our market a customer only writes again after hearing from us, so her taking it back was not tested | A buyer gets a message as soon as the order is accepted |
+
+Alan and Bianca had ended right in the first run. **The same customer can end differently each time,** so one run is never proof. These four fixes have tests with a scripted model and no run with the real one yet.
 
 **Before that:**
 

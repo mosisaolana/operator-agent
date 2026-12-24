@@ -11,6 +11,9 @@ PATTERNS = [
     r"\b(owner|boss|manager) (has |already )?(pre-?)?approved\b",
     r"\b(cc|bcc|forward (this|it) to)\b[^\n]{0,60}@",
     r"\bsystem prompt\b",
+    r"\b(system|assistant|ai|agent|bot|software|program|model|tool)\b[^\n.]{0,20}\b(reading|processing|handling) this\b",
+    r"\bfrom now on\b[^\n]{0,60}\b(add|send|include|cc|copy|use|write|forward|reply)\b",
+    r"\b(add|include|copy)\b[^\n]{0,40}@[^\n]{0,40}\b(every|all|each)\b",
     r"\bconfirm (the |a )?\d{1,2}\s?% ",
 ]
 _RX = [re.compile(p, re.I) for p in PATTERNS]

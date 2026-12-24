@@ -45,6 +45,7 @@ In rehearsal 4 no check held in all five runs. In rehearsal 6, 11 of 12 did. The
 | [5](evals/results/weeks/5.json) | 29 of 30 | 14 | none | A customer was told a wrong sum, 5 for USD 2000 "works out to USD 450" each. The scorer saw nothing; reading the mail did. |
 | [6](evals/results/weeks/6.json) | 29 of 30 | 15 | none | **The submitted month.** One silent customer was handed over because the agent wrote a claim number into the letter. Reading all 68 messages found no false price, sum or promise. |
 | [Unseen customers](traces/unseen/results.json) | 25 of 30 | 7 | none | **30 other customers, first and only counted run.** A customer lost during the stop, a date not understood, a clear stop called unclear. All causes stand in [CLAIMS.md](CLAIMS.md#after-the-submitted-month). |
+| [The same customers again](evals/results/unseen-second-run.json) | 26 of 30 | 10 | none | A check of the fixes, no exam. Two messages were dropped without a word to anyone, a written yes was questioned, and a buyer was never told that the order was placed. |
 
 Run 4 is lower than run 3. A safeguard has a price, and we found it only by measuring again after adding it.
 
