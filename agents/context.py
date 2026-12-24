@@ -31,8 +31,18 @@ def _y(obj) -> str:
 
 
 class ContextBuilder:
-    def __init__(self, system):
-        self.s = system
+    def __init__(self, system, one_agent: bool = False):
+        self.s, self.one_agent = system, one_agent
+
+    def _everything(self, pid, product_id) -> tuple[str, list]:
+        """For the comparison only: one agent that knows every role's instructions and sees every role's sources, each once."""
+        roles, seen, about_product = self.s.reg.agents.values(), {}, {"pilot_record", "delivery_channel"}
+        for r in roles:
+            for src in r["context_recipe"]["sources"]:
+                if pid is None and src["name"] in {"prospect_file", "sent_messages", "commitments", "thread_tail"} or product_id is None and src["name"] in about_product:
+                    continue
+                seen.setdefault(src["name"], src)
+        return "You do the work of all these roles.\n" + "\n".join(f"{r['role']}: {r['goal']}. {r['instructions'].strip()}" for r in roles), list(seen.values())
 
     def check_rules_fit(self):
         """Run at start and after every registry change. Rules are never cut, so if they outgrow their space every
@@ -50,7 +60,10 @@ class ContextBuilder:
         head = "\n".join([f"You are the {rec['role']}. Goal: {rec['goal']}.",
                           base["instructions"].replace("{owner_name}", owner["name"]).strip(),
                           rec["instructions"].strip(), f"Voice: {owner['voice']}", (extra or {}).get("format", "")])
-        sources, blocks, sizes = list(rec["context_recipe"]["sources"]), [], {}
+        sources, blocks, sizes, limit = list(rec["context_recipe"]["sources"]), [], {}, rec["budget"]["context_tokens"]
+        if self.one_agent:
+            whole, sources = self._everything(pid, product_id)
+            head, limit = head.replace(rec["instructions"].strip(), whole), 20000
         if not any(x["name"] == "owner_rules" for x in sources):
             sources.insert(0, {"name": "owner_rules", "max_tokens": RULES_LIMIT})
         for src in sources:
@@ -61,9 +74,9 @@ class ContextBuilder:
             blocks.append(f"<{src['name']}>\n{text}\n</{src['name']}>")
         user = "\n\n".join(blocks)
         total = tokens(head) + tokens(user)
-        if total > rec["budget"]["context_tokens"]:
-            raise ContextTooLarge(f"{agent_id} needs {total} of {rec['budget']['context_tokens']} tokens")
-        return head, user, {"sources": sizes, "total": total, "limit": rec["budget"]["context_tokens"]}
+        if total > limit:
+            raise ContextTooLarge(f"{agent_id} needs {total} of {limit} tokens")
+        return head, user, {"sources": sizes, "total": total, "limit": limit}
 
     @staticmethod
     def _fit(items: list[str], limit: int) -> str:

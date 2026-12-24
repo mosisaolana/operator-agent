@@ -80,9 +80,9 @@ def _stated(words: str, lines: list[str]) -> bool:
 
 
 class Team:
-    def __init__(self, system, model, review: bool = False):
+    def __init__(self, system, model, review: bool = False, one_agent: bool = False):
         self.review, self.last_turn = review, True          # a second reading of every message, for claims in ordinary words that patterns cannot see
-        self.s, self.model, self.context = system, model, ContextBuilder(system)
+        self.s, self.model, self.context = system, model, ContextBuilder(system, one_agent)
         self.context.check_rules_fit()
         self.about = ""                                      # what the owner's brief says about the business, for the second reading
         self.booked_for = lambda pid: None                   # the time of a booked call, when a calendar gave one

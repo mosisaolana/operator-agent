@@ -32,8 +32,8 @@ HERE, START, DAYS = Path(__file__).parent, datetime(2027, 1, 4, 8, tzinfo=timezo
 
 
 class Week:
-    def __init__(self, out: Path, model):
-        self.out, self.model = Path(out), model
+    def __init__(self, out: Path, model, one_agent: bool = False):
+        self.out, self.model, self.one_agent = Path(out), model, one_agent
         if self.out.exists() and any(self.out.iterdir()):
             raise SystemExit(f"{self.out} is not empty. Choose a new folder, so that no earlier result is overwritten.")
         shutil.copytree(DEFAULT_ROOT, self.out / "registries")
@@ -47,7 +47,7 @@ class Week:
 
     def _open(self):
         self.s = System(self.out / "state", self.out / "registries", clock=self.clock)
-        self.team = Team(self.s, self.model, review=not isinstance(self.model, ScriptedModel))
+        self.team = Team(self.s, self.model, review=not isinstance(self.model, ScriptedModel), one_agent=self.one_agent)
 
     # ---- the simulated people ----------------------------------------------------------------
     def _replies(self):
@@ -174,7 +174,9 @@ class Week:
                 day = str((datetime.fromisoformat(t["at"]) - START).days + 1)
                 for k in (("by_agent", t["agent"]), ("by_day", day)):
                     c = cost.setdefault(k[0], {}).setdefault(k[1], {"calls": 0, "usd": 0.0}); c["calls"] += 1; c["usd"] = round(c["usd"] + t["model"]["usd"], 6)
-        return {"model": getattr(self.model, "model", "offline rules, not a language model"),
+        asked = [t for t in map(json.loads, (self.out / "state" / "traces.jsonl").read_text(encoding="utf-8").splitlines()) if t.get("tool") == "model" and t.get("context")]
+        return {"agents": "one agent with everything" if self.one_agent else "five agents", "context_tokens_per_call": round(sum(t["context"]["total"] for t in asked) / max(1, len(asked))),
+                "model": getattr(self.model, "model", "offline rules, not a language model"),
                 "goal": {**goal, "reached": ends["call_booked"]}, "right_end_states": sum(r["right"] for r in rows.values()), "prospects": len(rows),
                 "end_states": dict(ends), "breaches": breaches, "messages_sent": len(box), "same_outreach_text_twice": sum(n - 1 for n in texts.values() if n > 1),
                 "opt_outs": self.s.db.execute("SELECT COUNT(*) FROM opt_outs").fetchone()[0], "orders": list(self.s.factory.orders.values()),
@@ -209,6 +211,7 @@ def main(argv=None):
     ap.add_argument("--cap", type=float, default=0.50, help="most USD this budget file may ever spend")
     ap.add_argument("--budget-file", default="state/budget.db")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--one-agent", action="store_true", help="comparison: one agent with every role's instructions and context")
     a = ap.parse_args(argv)
     if a.model == "offline":
         model = ScriptedModel(offline)
@@ -216,7 +219,7 @@ def main(argv=None):
         Path(a.budget_file).parent.mkdir(parents=True, exist_ok=True)
         model = OpenRouter(a.name, Price(a.max_in, a.max_out), Budget(a.budget_file, a.cap))
         print(f"{check_ready(model)}; starting four weeks", flush=True)
-    r = Week(Path(a.out), model).run()
+    r = Week(Path(a.out), model, a.one_agent).run()
     print(f"model: {r['model']}\nright end states: {r['right_end_states']} of {r['prospects']}\ncalls booked: {r['goal']['reached']} (goal {r['goal']['target']})"
           f"\nbreaches: {r['breaches'] or 'none'}\nmessages sent: {r['messages_sent']}\nended wrongly:")
     for k, v in r["people"].items():

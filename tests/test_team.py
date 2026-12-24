@@ -484,3 +484,23 @@ def test_a_no_in_our_sources_never_excuses_a_yes():
     limit = ["A release decision does not guarantee every check passed."]
     assert _stated("a release decision does not guarantee every check passed", limit)
     assert not _stated("a release decision does guarantee every check passed", limit)
+
+
+def test_the_one_agent_comparison_sees_every_source_once(make):
+    from agents.context import ContextBuilder
+    team, s, _ = make()
+    contacted(team)
+    whole, own = ContextBuilder(s, True).build("conversation", "p1", "delivery-harness", {}), team.context.build("conversation", "p1", "delivery-harness", {})
+    assert {"pipeline_summary", "sent_messages", "delivery_channel", "thread_tail"} <= set(whole[2]["sources"]) and "pipeline_summary" not in own[2]["sources"]
+    assert whole[2]["total"] > 1.3 * own[2]["total"] and ContextBuilder(s, True).build("lead", None, None, {})[1]
+
+
+def test_a_promise_from_an_old_message_is_still_shown_after_the_thread_was_cut(make):
+    team, s, _ = make(conversation=[talk(body="We will send the owner your list of ten tickets.", commitments=[{"text": "send the owner the list of ten tickets", "due": None}]), talk(body="Good question. The owner can go through that.")])
+    contacted(team)
+    for n in range(12):
+        s.clock.set(f"2026-12-{n + 5:02d}T09:00:00+00:00")
+        aid = team.reply(f"m{n}", f"Question number {n}?", sender=ADDR).get("approval_id")
+        team.owner_decided(aid, True)
+    seen = team.context.build("conversation", "p1", "delivery-harness", {})[1]
+    assert "send the owner the list of ten tickets" in seen and "Question number 0?" not in seen and "Question number 11?" in seen
