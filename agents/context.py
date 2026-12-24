@@ -103,7 +103,8 @@ class ContextBuilder:
         better = {k: f"USD {v:g}" for k, v in kept.items() if v < {"unit": p["offer"]["price_usd"], "pilot": p["offer"]["pilot"]["price_usd"]}[k]}
         return _y({"product_id": product, **({"use_this_price_for_this_person": better} if better else {}), "version": p["version"], "name": p["name"], "outcome": p["delivers"]["outcome"],
                    "price": {"per_" + p["offer"]["unit"].replace(" ", "_"): f"USD {p['offer']['price_usd']}",
-                             "pilot": f"{p['offer']['pilot']['units']} for USD {p['offer']['pilot']['price_usd']}"},
+                             "pilot": f"{p['offer']['pilot']['units']} for USD {p['offer']['pilot']['price_usd']}" if p["offer"]["pilot"].get("offered", True)
+                             else "the owner named no trial or pilot, so do not offer one"},
                    "claims": {i: e["claim"] for i, e in self.s.reg.verified_claims(product).items()}, "limits": p["limits"]})
 
     def _commitments(self, agent, pid, product, limit, extra):

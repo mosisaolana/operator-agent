@@ -21,7 +21,7 @@ READ = ('You copy facts from a business owner\'s brief into JSON. Invent nothing
         '"goal": {"statement": str, "measure": str, "target": int|null}, "products": [{"id": str, "name": str, "outcome": str, "described": [str], "for_whom": str, "fit_signals": [str], '
         '"unit": str, "price_usd": number, "pilot_units": int|null, "pilot_price_usd": number|null, "approved_discounts_pct": [number], "claims": [str], "limits": [str], '
         '"pilots_at_once": int|null, "orders_through_delivery_service": bool}], "rules": [str], "never_contact": [str], "free_to_send": str|null, "people": [{"id": str, "name": str, "role": str}]}. '
-        "described: exact sentences from the brief that say what this product is or includes. claims: exact sentences from the brief that state evidence or results; when the brief gives such a claim an id, write {\"text\": sentence, \"ref\": id}. never_contact: names of people, companies or industries the owner forbids us to contact, as written. free_to_send: the exact sentence that lets us send ordinary messages without asking the owner first; null when there is none. rules: each thing the owner allows, forbids or wants asked first.")
+        "A trial or pilot of a product is not a product of its own: put its size and price in pilot_units and pilot_price_usd of that product, and null when the brief names none. described: exact sentences from the brief that say what this product is or includes. claims: exact sentences from the brief that state evidence or results; when the brief gives such a claim an id, write {\"text\": sentence, \"ref\": id}. never_contact: names of people, companies or industries the owner forbids us to contact, as written. free_to_send: the exact sentence that lets us send ordinary messages without asking the owner first; null when there is none. rules: each thing the owner allows, forbids or wants asked first.")
 CHANGE = ('The owner changed something. Return the same JSON as before with only that change applied, and nothing else altered. ' + READ)
 
 
@@ -65,6 +65,23 @@ def _list(v) -> list:
     return v if isinstance(v, list) else [] if v in (None, "") else [v]
 
 
+TRIAL = re.compile(r"\b(trial|pilot|taster|starter|test run|first)\b", re.I)
+
+
+def _fold_trials(products: list[dict]) -> list[dict]:
+    """A trial read as a product of its own goes back to the product it is a trial of, when there is only one it can be."""
+    trials = [p for p in products if TRIAL.search(f"{p.get('name')} {p.get('id')}".replace("-", " "))]
+    full = [p for p in products if p not in trials]
+    for t in trials:
+        named = [p for p in full if _norm(str(p.get("name"))) in _norm(f"{t.get('name')} {t.get('outcome')}")] or full
+        if len(named) == 1 and named[0]["pilot_price_usd"] in (None, t["price_usd"]):
+            home = named[0]
+            home.update(pilot_price_usd=t["price_usd"], pilot_units=home.get("pilot_units") or t.get("pilot_units") or 1,
+                        claims=home["claims"] + [c for c in t["claims"] if c not in home["claims"]], outcome=home.get("outcome") or t.get("outcome"))
+            products = [p for p in products if p is not t]
+    return products
+
+
 def checked(read: dict, source: str) -> tuple[dict, list[str]]:
     """Keep only what the source text supports."""
     nums, text, dropped = _numbers(source), _norm(source), []
@@ -86,6 +103,7 @@ def checked(read: dict, source: str) -> tuple[dict, list[str]]:
         dropped += [f"claim not in the brief's words: {str(c.get('text'))[:60]}" for c in given if str(c.get("text")) not in {k["text"] for k in claims}]
         products.append({**p, "price_usd": price, "pilot_price_usd": pilot, "pilot_units": _num(p.get("pilot_units")), "pilots_at_once": _num(p.get("pilots_at_once")),
                          "fit_signals": [str(x) for x in _list(p.get("fit_signals"))], "limits": [str(x) for x in _list(p.get("limits"))], "approved_discounts_pct": cuts, "claims": claims, "described": described})
+    products = _fold_trials(products)
     if not products:
         raise NotUnderstood("; ".join(dropped) or "no product with a price was found in the brief")
     banned = [b for b in _list(read.get("never_contact")) if isinstance(b, str) and len(_norm(b)) > 2 and _norm(b) in text]
@@ -120,7 +138,7 @@ def write_registries(facts: dict, root: Path, version: int = 1) -> Registry:
         entry = {"id": pid, "version": version, "status": "live", "owner": "market-owner", "name": p.get("name") or pid,
                  "delivers": {"outcome": " ".join(p.get("described") or [])[:900] or p.get("outcome") or p.get("name") or pid, "for_whom": p.get("for_whom") or "not stated by the owner", "fit_signals": p.get("fit_signals") or []},
                  "offer": {"unit": p.get("unit") or "unit", "price_usd": p["price_usd"],
-                           "pilot": {"units": int(p.get("pilot_units") or 1), "price_usd": p["pilot_price_usd"] if p["pilot_price_usd"] is not None else p["price_usd"]},
+                           "pilot": {"units": int(p.get("pilot_units") or 1), "price_usd": p["pilot_price_usd"] if p["pilot_price_usd"] is not None else p["price_usd"], "offered": p["pilot_price_usd"] is not None},
                            "approved_discounts_pct": p["approved_discounts_pct"], "owner_confirmed": True},
                  "evidence": [{"claim_id": f"E{n}{i}", "claim": c["text"], "file": "the owner's brief" + (f" ({c['ref']})" if c["ref"] else ""), "verified": bool(p["claims"])} for i, c in enumerate(claims, 1)],
                  "limits": p.get("limits") or ["Only what the brief states"],

@@ -22,7 +22,7 @@ properties:
     properties:
       unit: {type: string}
       price_usd: {type: number, exclusiveMinimum: 0}
-      pilot: {type: object, required: [units, price_usd], properties: {units: {type: integer}, price_usd: {type: number}}}
+      pilot: {type: object, required: [units, price_usd], properties: {units: {type: integer}, price_usd: {type: number}, offered: {type: boolean, description: "false when the owner named no trial; absent means yes"}}}
       approved_discounts_pct: {type: array, items: {type: number, minimum: 0, maximum: 100}}
       quote_valid_days: {type: integer, minimum: 0, description: "A price already sent to a customer stays good this long. Absent or 0 = never"}
       owner_confirmed: {type: boolean, description: "false = placeholder the owner has not signed off"}

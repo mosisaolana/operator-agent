@@ -531,3 +531,35 @@ def test_a_token_outside_the_world_field_is_kept_secret_too(tmp_path):
     p.door.start_session({"run_id": "r1", "client_name": "F", "brief": "x", "goal": {}, "run_token": "SECRET", "mcp": {"url": "x", "headers": {"Authorization": "Bearer SECRET"}}, "virtual_now": NOW.format(8)})
     p.event("tick")
     assert {f.name for f in tmp_path.rglob("*") if f.is_file() and b"SECRET" in f.read_bytes()} == {"world.secret.json"}
+
+
+def _two_products(name="trial", pilot=None):
+    def change(agent, user, out):
+        if agent == "owner_reader" and "products" in out:
+            main = {**out["products"][0], "pilot_price_usd": pilot, "pilot_units": None, "claims": []}
+            return {**out, "products": [main] + ([{**out["products"][0], "id": name, "name": name, "price_usd": 60, "pilot_price_usd": 60}] if name else [])}
+    return change
+
+
+def test_a_trial_read_as_a_product_of_its_own_goes_back_to_its_product(tmp_path):
+    p = Play(tmp_path, model=_talks(_two_products())); p.start(); p.event("tick")            # rehearsal 6, run 3
+    (product,) = p.s.reg.products.values()
+    assert (product["offer"]["price_usd"], product["offer"]["pilot"]["price_usd"]) == (120, 60) and product["evidence"][0]["verified"]
+
+
+def test_a_brief_without_a_trial_offers_none(tmp_path):
+    seen = []
+
+    def change(agent, user, out):
+        if agent == "conversation":
+            seen.append(user)
+        return _two_products(None)(agent, user, out)
+    p = Play(tmp_path, model=_talks(change)); p.start(); p.event("tick"); p.mail("ana@tidewater.test", "What does it cost?")
+    assert "named no trial or pilot" in seen[0] and "1 for USD 120" not in seen[0]
+    p.event("approval.decided", {"approval_id": "ap-1", "decision": "approved"})
+    assert [r["kind"] for r in p.s.db.execute("SELECT kind FROM quotes")] == ["unit"]
+
+
+def test_a_real_second_product_stays_one(tmp_path):
+    p = Play(tmp_path, model=_talks(_two_products("plant delivery"))); p.start(); p.event("tick")
+    assert len(p.s.reg.products) == 2
