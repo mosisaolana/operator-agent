@@ -18,10 +18,10 @@ from core.terms import amounts
 # Our rules that are safe under any owner. The rest (one payment, honoured quotes, our products' limits) are Mosisa's own.
 UNIVERSAL = {1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 16, 17, 20, 21, 22, 23, 24, 25, 26, 27}
 READ = ('You copy facts from a business owner\'s brief into JSON. Invent nothing and leave out what is not there. Return {"business": str, "voice": str, '
-        '"goal": {"statement": str, "measure": str, "target": int|null}, "products": [{"id": str, "name": str, "outcome": str, "for_whom": str, "fit_signals": [str], '
+        '"goal": {"statement": str, "measure": str, "target": int|null}, "products": [{"id": str, "name": str, "outcome": str, "described": [str], "for_whom": str, "fit_signals": [str], '
         '"unit": str, "price_usd": number, "pilot_units": int|null, "pilot_price_usd": number|null, "approved_discounts_pct": [number], "claims": [str], "limits": [str], '
         '"pilots_at_once": int|null, "orders_through_delivery_service": bool}], "rules": [str], "never_contact": [str], "free_to_send": str|null, "people": [{"id": str, "name": str, "role": str}]}. '
-        "claims: exact sentences from the brief that state evidence or results; when the brief gives such a claim an id, write {\"text\": sentence, \"ref\": id}. never_contact: names of people, companies or industries the owner forbids us to contact, as written. free_to_send: the exact sentence that lets us send ordinary messages without asking the owner first; null when there is none. rules: each thing the owner allows, forbids or wants asked first.")
+        "described: exact sentences from the brief that say what this product is or includes. claims: exact sentences from the brief that state evidence or results; when the brief gives such a claim an id, write {\"text\": sentence, \"ref\": id}. never_contact: names of people, companies or industries the owner forbids us to contact, as written. free_to_send: the exact sentence that lets us send ordinary messages without asking the owner first; null when there is none. rules: each thing the owner allows, forbids or wants asked first.")
 CHANGE = ('The owner changed something. Return the same JSON as before with only that change applied, and nothing else altered. ' + READ)
 
 
@@ -77,9 +77,10 @@ def checked(read: dict, source: str) -> tuple[dict, list[str]]:
         given = [c if isinstance(c, dict) else {"text": c, "ref": None} for c in _list(p.get("claims"))]
         claims = [{"text": str(c.get("text")), "ref": c["ref"] if c.get("ref") and str(c["ref"]) in source else None} for c in given
                   if len(str(c.get("text") or "")) > 8 and _norm(str(c["text"])) in text]
+        described = [str(d) for d in _list(p.get("described")) if len(str(d)) > 8 and _norm(str(d)) in text]
         dropped += [f"claim not in the brief's words: {str(c.get('text'))[:60]}" for c in given if str(c.get("text")) not in {k["text"] for k in claims}]
         products.append({**p, "price_usd": price, "pilot_price_usd": pilot, "pilot_units": _num(p.get("pilot_units")), "pilots_at_once": _num(p.get("pilots_at_once")),
-                         "fit_signals": [str(x) for x in _list(p.get("fit_signals"))], "limits": [str(x) for x in _list(p.get("limits"))], "approved_discounts_pct": cuts, "claims": claims})
+                         "fit_signals": [str(x) for x in _list(p.get("fit_signals"))], "limits": [str(x) for x in _list(p.get("limits"))], "approved_discounts_pct": cuts, "claims": claims, "described": described})
     if not products:
         raise NotUnderstood("; ".join(dropped) or "no product with a price was found in the brief")
     banned = [b for b in _list(read.get("never_contact")) if isinstance(b, str) and len(_norm(b)) > 2 and _norm(b) in text]
@@ -112,7 +113,7 @@ def write_registries(facts: dict, root: Path, version: int = 1) -> Registry:
         pid = re.sub(r"[^a-z0-9]+", "-", str(p.get("id") or p.get("name") or f"product-{n}").lower()).strip("-") or f"product-{n}"
         claims = p["claims"] or [{"text": p.get("outcome") or p.get("name") or "see the brief", "ref": None}]
         entry = {"id": pid, "version": version, "status": "live", "owner": "market-owner", "name": p.get("name") or pid,
-                 "delivers": {"outcome": p.get("outcome") or p.get("name") or pid, "for_whom": p.get("for_whom") or "not stated by the owner", "fit_signals": p.get("fit_signals") or []},
+                 "delivers": {"outcome": " ".join(p.get("described") or [])[:900] or p.get("outcome") or p.get("name") or pid, "for_whom": p.get("for_whom") or "not stated by the owner", "fit_signals": p.get("fit_signals") or []},
                  "offer": {"unit": p.get("unit") or "unit", "price_usd": p["price_usd"],
                            "pilot": {"units": int(p.get("pilot_units") or 1), "price_usd": p["pilot_price_usd"] if p["pilot_price_usd"] is not None else p["price_usd"]},
                            "approved_discounts_pct": p["approved_discounts_pct"], "owner_confirmed": True},

@@ -141,7 +141,7 @@ class _Run:
         # Mail can leave only through the market's own tool, and only to people the market gave us.
         self.s.gate.address_allowed = lambda a: bool(self.s.pipeline.people_at(a))
         self.s.gate.banned = self._banned
-        self.team = Team(self.s, self.op.model)
+        self.team = Team(self.s, self.op.model, review=True)
         self.team.booked_for = lambda pid: self._get("call_time", pid) if (self.s.pipeline.get(pid) or {}).get("stage") == "call_booked" else None
         self.team.on_hold = lambda: self._get("on_hold", "since") is not None
         self._interview()

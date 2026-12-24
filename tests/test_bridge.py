@@ -454,3 +454,33 @@ def test_the_customer_is_told_the_booked_time(play):
     play.event("tick"); play.mail("di@oseiprint.test", "Can we have a call on Thursday? And what does it cost?")
     (item,) = play.m.approvals.values()
     assert "$120" in item["text"] and "Thursday 31 December at 10:00" in item["text"] and [s for _, s in play.m.booked.values()] == ["t"]
+
+
+def _talks(change):
+    def model(agent, system, user):
+        out = plays(agent, system, user)
+        return change(agent, user, out) or out
+    return model
+
+
+def test_an_invented_service_is_taken_out_before_the_customer_reads_it(tmp_path):
+    def change(agent, user, out):
+        if agent == "outreach" and "Leave it out" not in user:
+            return {**out, "body": "Hello, we visit your office, water the plants and swap any plant that dies. Shall we have a short call? Fernway"}
+    p = Play(tmp_path, model=_talks(change)); p.start(); p.event("tick")
+    assert len(p.m.sent) == 3 and not any("swap" in s["text"] for s in p.m.sent.values())
+    assert p.s.reg.product("care-visit")["delivers"]["outcome"] == "Fernway keeps office plants alive for small companies"      # the lawn is not in the brief
+
+
+def test_an_invention_that_stays_after_two_rewrites_is_read_by_the_owner(tmp_path):
+    p = Play(tmp_path, model=_talks(lambda agent, user, out: {**out, "body": "We swap any plant that dies. Shall we talk? Fernway"} if agent == "outreach" else None)); p.start(); p.event("tick")
+    assert not p.m.sent and len(p.m.approvals) == 3
+
+
+def test_a_price_question_does_not_hide_the_wish_for_a_call(tmp_path):
+    def change(agent, user, out):
+        if agent == "conversation" and "also mentions a call" not in user and "now booked for" not in user:
+            return {**out, "intent": "question", "their_words": None}
+    p = Play(tmp_path, model=_talks(change)); p.start(); p.event("tick")
+    p.mail("di@oseiprint.test", "What does one visit cost, and can we have a call?")
+    assert p.m.records["c-di"] == "booked" and "$120" in list(p.m.approvals.values())[0]["text"]

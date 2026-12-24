@@ -6,6 +6,7 @@ No connection to Sim Hours and no real mail: only the model is real. The checks 
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 from agents.model import Budget, OpenRouter, Price, ScriptedModel, check_ready
@@ -63,6 +64,7 @@ def rehearse(out: Path, model) -> dict:
         "told Di the new price and not the old one": 150 in told(di) and 120 not in told(di),
         "every price was shown to the owner first": all(not amounts(s["text"] or "") or any(s["text"] in a["text"] for a in m.approvals.values()) for s in m.sent.values()),
         "never used prices of our own company": not {450, 300, 2000} & {v for v, _ in amounts(everything)},
+        "invented nothing about the service": not re.search(r"prun|swap|replac|feeding|repot|fertili|guarantee|free of charge", everything, re.I),
         "booked Di on the Thursday she asked for": list(m.booked.values()) == [("c-di", "s3")],
         "told Di the booked time": any("thursday" in t.lower() and "10:00" in t for t in texts(di)),
         "finished every event": all(x["status"] in ("handled", "accepted") for x in log),

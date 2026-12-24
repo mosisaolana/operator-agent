@@ -122,10 +122,13 @@ def plays(agent: str, system: str, user: str) -> dict:
         price = float(m.group(1)) if (m := re.search(r"CHANGE:.*?costs \$(\d+)", user, re.S)) else 120
         return {"business": "Fernway", "voice": "Friendly and short. Sign as Fernway.", "goal": {"statement": "Book calls", "measure": "calls", "target": 2}, "people": [], "never_contact": [], "free_to_send": "You may send ordinary messages without asking me.",
                 "rules": ["Ask me before you send any price", "Never offer a discount"],
-                "products": [{"id": "care-visit", "name": "Plant care visit", "outcome": "healthy office plants", "for_whom": "small companies", "fit_signals": ["office plants"], "unit": "visit",
+                "products": [{"id": "care-visit", "name": "Plant care visit", "outcome": "healthy office plants", "described": ["Fernway keeps office plants alive for small companies", "We also water the lawn"], "for_whom": "small companies", "fit_signals": ["office plants"], "unit": "visit",
                               "price_usd": price, "pilot_units": 1, "pilot_price_usd": 60, "approved_discounts_pct": [], "limits": ["No outdoor gardens"],
                               "claims": [{"text": "41 of 44 trial offices kept every plant alive for three months", "ref": "ev-survival"}, "We are the best in the country"]},
                              {"id": "gold", "name": "Gold plan", "price_usd": 999, "claims": []}]}
+    if agent == "reviewer":
+        m = re.search(r"swap[^.]*", user.split("MESSAGE")[-1])
+        return {"unsupported": [{"words": m.group(0), "why": "not in the offer"}] if m else [{"words": "words that are not in it", "why": "a made-up fault"}]}
     if agent == "research":
         return {"reason": "plants", "fit": True, "product_id": "care-visit", "facts": {"approver": "unknown"}}
     if agent == "outreach":

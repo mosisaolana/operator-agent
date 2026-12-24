@@ -26,6 +26,15 @@ class ModelError(Exception):
     """The model gave no usable answer."""
 
 
+class Unreadable(ModelError):
+    """An answer came, but it was cut off or was not a JSON object. Worth one more try."""
+
+
+# The model thinks before it writes, and the thinking counts. A brief needs far more room than a letter: at 3000 tokens
+# one in five readings of a short brief was cut off (rehearsal 4, 24 December).
+ROOM = {"owner_reader": 12000}
+
+
 @dataclass(frozen=True)
 class Price:
     """The most we agree to pay, in USD per million tokens."""
@@ -67,23 +76,31 @@ class OpenRouter:
     def __init__(self, model: str, price: Price, budget: Budget, *, max_output: int = 3000, timeout_s: float = 25, pause_s: float = 1.0,
                  key_env: str = "OPENROUTER_API_KEY", client: httpx.Client | None = None):
         self.model, self.price, self.budget, self.max_output = model, price, budget, max_output
-        self.pause_s = pause_s
+        self.pause_s, self.timeout_s = pause_s, timeout_s
         self.key_env, self.http = key_env, client or httpx.Client(timeout=timeout_s)
 
     def ask(self, agent: str, system: str, user: str) -> tuple[dict, dict]:
-        """Return (the model's JSON object, usage for the trace)."""
+        """Return (the model's JSON object, usage for the trace). An unreadable answer gets one more try with twice the room."""
+        room = max(self.max_output, ROOM.get(agent, 0))
+        try:
+            return self._ask(agent, system, user, room)
+        except Unreadable:
+            return self._ask(agent, system, user, room * 2, {"reasoning": {"effort": "low"}})
+
+    def _ask(self, agent: str, system: str, user: str, room: int, more: dict | None = None) -> tuple[dict, dict]:
         key = (os.environ.get(self.key_env) or "").strip()        # a pasted key often brings a space or a line break
         if not key:
             raise ModelError(f"set {self.key_env} first")
         # One token is at least one byte, so the byte count can only overestimate the input.
-        ceiling = self.price.of(len((system + user).encode()) + 200, self.max_output)
+        ceiling = self.price.of(len((system + user).encode()) + 200, room)
         rid, started = self.budget.reserve(agent, self.model, ceiling), time.monotonic()
-        body = {"model": self.model, "max_tokens": self.max_output, "temperature": 0, "response_format": {"type": "json_object"},
+        body = {"model": self.model, "max_tokens": room, **(more or {}), "temperature": 0, "response_format": {"type": "json_object"},
                 "provider": {"max_price": {"prompt": self.price.input, "completion": self.price.output}},
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         for left in (2, 1, 0):
             try:
-                r = self.http.post(URL, json=body, headers={"Authorization": f"Bearer {key}"})
+                r = self.http.post(URL, json=body, headers={"Authorization": f"Bearer {key}"},
+                                   timeout=max(self.timeout_s, room / 100))     # about 270 tokens a second were measured
             except httpx.HTTPError as e:
                 if isinstance(e, (httpx.ConnectError, httpx.ConnectTimeout)) and left:
                     time.sleep(self.pause_s); continue
@@ -103,10 +120,11 @@ class OpenRouter:
             usd = float(u["cost"]) if u.get("cost") is not None else self.price.of(tin, tout) if tin else ceiling
             self.budget.settle(rid, usd, tin, tout)
             out = _json(data["choices"][0]["message"]["content"])
-        except (KeyError, IndexError, TypeError, ValueError):
-            raise ModelError("the answer was not a JSON object") from None
+        except (KeyError, IndexError, TypeError, ValueError, AttributeError):
+            cut = "tout" in locals() and tout >= room
+            raise Unreadable("the answer was cut off: it needed more room" if cut else "the answer was not a JSON object") from None
         if not isinstance(out, dict):
-            raise ModelError("the answer was not a JSON object")
+            raise Unreadable("the answer was not a JSON object")
         return out, {"name": data.get("model", self.model), "tokens_in": tin, "tokens_out": tout, "usd": usd,
                      "ms": round((time.monotonic() - started) * 1000)}
 

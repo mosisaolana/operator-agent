@@ -127,6 +127,8 @@ class PolicyGate:
                 ok("G_OPTOUT")
         if person and a.tool in CONTACT and self.banned(person):
             block("G_OWNER_BAN", self.banned(person))
+        if a.tool in MAIL and a.meta.get("unproven"):
+            tier = _raise(tier, "wait_for_approval")
         if a.recipient is None and a.tool in MAIL:
             block("G_RECIPIENT", "a message needs a destination")
         elif a.recipient is not None:

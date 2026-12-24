@@ -47,7 +47,7 @@ class Week:
 
     def _open(self):
         self.s = System(self.out / "state", self.out / "registries", clock=self.clock)
-        self.team = Team(self.s, self.model)
+        self.team = Team(self.s, self.model, review=not isinstance(self.model, ScriptedModel))
 
     # ---- the simulated people ----------------------------------------------------------------
     def _replies(self):

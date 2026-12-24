@@ -81,7 +81,7 @@ def test_unusable_answers_are_errors_but_still_cost(tmp_path, content):
     m, b, _ = router(tmp_path, good(content, prompt_tokens=10, completion_tokens=5, cost=0.0001))
     with pytest.raises(ModelError):
         m.ask("a", "s", "u")
-    assert b.spent() == pytest.approx(0.0001)
+    assert b.spent() == pytest.approx(0.0002)                                            # asked twice, paid twice
 
 
 def test_the_key_never_appears_in_errors_or_the_budget_file(tmp_path):
@@ -151,3 +151,23 @@ def test_a_refused_key_stops_before_the_run_and_is_not_shown(tmp_path, monkeypat
     with pytest.raises(SystemExit) as e:
         check_ready(model)
     assert "does not accept this key" in str(e.value) and "abc" not in str(e.value)
+
+
+def test_an_answer_that_was_cut_off_is_asked_for_again_with_more_room(tmp_path, monkeypatch):
+    import httpx
+    import json
+    import pytest
+    from agents.model import ModelError
+    rooms = []
+
+    def handler(r):
+        body = json.loads(r.content); rooms.append(body["max_tokens"])
+        if len(rooms) == 1 or len(rooms) > 2:
+            return httpx.Response(200, json={"choices": [{"message": {"content": None}}], "usage": {"prompt_tokens": 5, "completion_tokens": body["max_tokens"], "cost": 0.01}})
+        return _good(r)
+    model, budget = _router(tmp_path, monkeypatch, handler)
+    model.ask("owner_reader", "s", "u")
+    assert rooms == [12000, 24000] and abs(budget.spent() - 0.011) < 1e-9                     # both answers are paid for
+    with pytest.raises(ModelError, match="cut off"):
+        model.ask("outreach", "s", "u")
+    assert rooms[2:] == [3000, 6000]
