@@ -27,7 +27,7 @@ def tokens(text: str) -> int:
 
 
 def _y(obj) -> str:
-    return yaml.safe_dump(obj, sort_keys=False, allow_unicode=True).strip()
+    return yaml.safe_dump(obj, sort_keys=False, allow_unicode=True, width=10000).strip()     # one claim, one line
 
 
 class ContextBuilder:

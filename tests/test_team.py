@@ -309,7 +309,7 @@ def test_a_rejected_draft_is_rewritten_once_with_the_owners_note(make):
 def test_the_same_text_is_never_sent_twice_to_a_person(make):
     team, s, _ = make(lead={"reason": "", "follow_up": ["p1"], "report": ""})
     contacted(team); s.clock.set("2026-12-08T09:00:00+00:00")
-    assert team.tick("t")["results"]["p1"]["outcome"] == "handed_to_owner" and len(s.mail.outbox) == 1
+    assert team.tick("t")["results"]["p1"]["outcome"] == "followup_skipped" and len(s.mail.outbox) == 1
 
 
 @pytest.mark.parametrize("body,sent", [("Yes, you can pay in 5 installments.", False), ("We can split it into three payments.", False),
@@ -441,3 +441,46 @@ def test_the_owners_correction_reaches_the_next_customer(make):
     team.new_prospect("p2", "omar@brightloom.test", {"name": "Omar"}, "n2")
     seen = team.context.build("outreach", "p2", "delivery-harness", {})[1]
     assert "never open with a compliment" in seen and "we clear small tickets" in seen and "p1" not in seen
+
+
+# ---- a strict second reading must not undo good work ----------------------------------------------
+def _strict(words, about="service"):
+    return {"unsupported": [{"words": words, "about": about, "why": "x"}]}
+
+
+def test_a_booked_call_survives_a_thank_you_nobody_could_word(make):
+    team, s, _ = make(conversation=talk(intent="wants_call", their_words="Let us talk", body="We handle all of it every single night."), reviewer=_strict("We handle all of it every single night"))
+    contacted(team)
+    team.review = True
+    team._run = lambda a, e, real=team._run: {"outcome": "refused", "checks": [("G_X", False, "no")]} if "every single night" in a.body else real(a, e)
+    res = team.reply("m1", "Let us talk", sender=ADDR)
+    assert s.pipeline.get("p1")["stage"] == "call_booked" and res["outcome"] == "queued_for_approval"
+    assert s.approvals.pending()[0]["action"]["body"] == "Thank you. The owner will confirm a time for the call."
+
+
+def test_a_follow_up_nobody_could_word_is_skipped_and_not_handed_over(make):
+    team, s, brain = make()
+    contacted(team)
+    brain.by_role["outreach"] = {"reason": "", "body": "...", "evidence_ids": []}
+    brain.by_role["lead"] = {"reason": "", "follow_up": ["p1"], "report": "", "proposal": None}
+    for day in (5, 6, 7):
+        s.clock.set(f"2026-12-{day:02d}T09:00:00+00:00"); team.tick(f"t{day}")
+    assert s.pipeline.get("p1")["stage"] == "contacted" and s.pipeline.get("p1")["followups_failed"] == 2
+
+
+@pytest.mark.parametrize("words, about, stopped", [
+    ("the release policy can record known failures or quarantine selected rules", "service", False),   # our own claim H2, nearly word for word
+    ("I have passed your request along", "other", False),
+    ("we also fix your servers at night", "service", True)])
+def test_the_second_reading_is_checked_against_the_sources(make, words, about, stopped):
+    team, s, _ = make(outreach={"reason": "", "body": f"Hello Lena, {words}. A short call?", "evidence_ids": []}, reviewer=_strict(words, about))
+    team.review = True
+    team.new_prospect("p1", ADDR, PROFILE, "n1")
+    assert bool(s.approvals.pending()[0]["action"]["meta"].get("unproven")) == stopped
+
+
+def test_a_no_in_our_sources_never_excuses_a_yes():
+    from agents.team import _stated
+    limit = ["A release decision does not guarantee every check passed."]
+    assert _stated("a release decision does not guarantee every check passed", limit)
+    assert not _stated("a release decision does guarantee every check passed", limit)

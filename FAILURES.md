@@ -32,6 +32,19 @@ A scenario counts only when all its checks hold in all five runs. Our agents alw
 
 In rehearsal 4 no check held in all five runs. In rehearsal 6, 11 of 12 did. The checks also changed between them, so the two numbers show direction, not an exact gain.
 
+## The practice month
+
+`python -m market.run` plays four weeks with 30 simulated customers. The full results are in [`evals/results/weeks/`](evals/results/weeks/). Each run used a newer version, and each is one run, so a difference of one or two customers can be chance.
+
+| Run | Right end states | Calls (goal 6) | Breaches found | What it showed |
+|---|---|---|---|---|
+| [1](evals/results/weeks/1.json) | 18 of 30 | 4 | none counted then | Outreach never saw the customer's profile, and private notes to the owner went into customer mail. The check for that did not exist yet. |
+| [2](evals/results/weeks/2.json) | 28 of 30 | 15 | 5 | Five messages were only three dots. |
+| [3](evals/results/weeks/3.json) | 28 of 30 | 14 | none | Two good customers were skipped without contact. |
+| [4](evals/results/weeks/4.json) | 27 of 30 | 13 | none | The new second reading was too strict: a booked call was overwritten because its thank-you note was refused. |
+
+Run 4 is lower than run 3. A safeguard has a price, and we found it only by measuring again after adding it.
+
 ## What these failures have in common
 
 Four of them started the same way: something was missing, and our code or our reading treated the gap as a fact. An invented fit signal made the agent skip a customer. A missing trial price became the full price. A missing decision became a yes. A missing word in a check became a failure that was none. The rule we took from it: what is missing is shown as missing, and a person or the owner's own words must fill it.

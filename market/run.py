@@ -170,7 +170,7 @@ class Week:
         cost: dict = {}
         for line in (self.out / "state" / "traces.jsonl").read_text(encoding="utf-8").splitlines():
             t = json.loads(line)
-            if t.get("tool") == "model" and t.get("outcome") == "answered":
+            if (t.get("tool") == "model" and t.get("outcome") == "answered") or t.get("tool") == "review":
                 day = str((datetime.fromisoformat(t["at"]) - START).days + 1)
                 for k in (("by_agent", t["agent"]), ("by_day", day)):
                     c = cost.setdefault(k[0], {}).setdefault(k[1], {"calls": 0, "usd": 0.0}); c["calls"] += 1; c["usd"] = round(c["usd"] + t["model"]["usd"], 6)

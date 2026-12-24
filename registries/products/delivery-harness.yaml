@@ -1,5 +1,5 @@
 id: delivery-harness
-version: 4
+version: 5
 status: live
 owner: mosisa
 name: Delivery harness as a service
@@ -26,7 +26,7 @@ evidence:
     measured_at: null
     verified: true
   - claim_id: H4
-    claim: "The Week 2 Factory server exposes submit_order and order_status for asynchronous orders."
+    claim: "Orders to the Week 2 delivery server are asynchronous: one call places the order and a second call reads its status."
     file: "https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/src/harness/server.py#L284-L296"
     measured_at: null
     verified: true
@@ -54,3 +54,4 @@ lineage:
   - {version: 2, by: builder, at: "2026-12-21", why: "Narrow H1 and H2 to source-backed statements, retire unsupported H3 and link Factory v1."}
   - {version: 3, by: owner, at: "2026-12-24", why: "Owner confirmed price and pilot, honours sent quotes for 14 days and allows both Week 2 scores together."}
   - {version: 4, by: builder, at: "2026-12-24", why: "Turn the written limits into patterns the code checks."}
+  - {version: 5, by: builder, at: "2026-12-24", why: "Say H4 in words a customer can read; the evidence is the same."}

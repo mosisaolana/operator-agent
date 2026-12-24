@@ -6,7 +6,7 @@ Owner: Mosisa Olana (developer-owner). Goal: 6 qualified calls in 4 weeks. Each 
 
 ## Delivery harness as a service
 
-`delivery-harness` version 4, status live
+`delivery-harness` version 5, status live
 
 - **Delivers:** A scoped change order with a release decision and status report
 - **For:** Small software teams (5-30 engineers) with a backlog of well-specified changes
@@ -22,7 +22,7 @@ Owner: Mosisa Olana (developer-owner). Goal: 6 qualified calls in 4 weeks. Each 
 |---|---|---|
 | H1 | The Week 2 release log records a Halden Trail change order as version v2. | [file](https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/RELEASES.md#L7-L9) |
 | H2 | The release policy for generated apps can record known failures or quarantine selected rules. | [file](https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/src/harness/gate.py#L110-L134) |
-| H4 | The Week 2 Factory server exposes submit_order and order_status for asynchronous orders. | [file](https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/src/harness/server.py#L284-L296) |
+| H4 | Orders to the Week 2 delivery server are asynchronous: one call places the order and a second call reads its status. | [file](https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/src/harness/server.py#L284-L296) |
 | H5 | In graded Sim Hours test runs the harness's best scores were 97 out of 100 on Halden Trail and 64 out of 100 on Larkspur Pantry. State both figures together. | [file](https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/runs/graded-runs.md?plain=1#L14-L35) |
 
 What it does not do:
