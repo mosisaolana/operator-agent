@@ -417,3 +417,18 @@ def test_a_model_that_writes_numbers_and_lists_loosely_is_still_understood(tmp_p
 def test_a_price_range_is_not_a_price():
     from bridge.owner import _num
     assert _num("$100-120") is None and _num("1,200.50") == 1200.5 and _num(True) is None
+
+
+def test_a_call_is_booked_on_the_day_the_customer_named_or_not_at_all():
+    from bridge.operator import _slot
+    m, now = PretendMarket(), "2027-01-04T09:00:00+00:00"                                  # a Monday; free: Wednesday and Thursday at 10:00
+    pick = lambda said, rows=None: _slot({"slots": rows or m.slots}, said, now)
+    assert pick("Yes, let us have a call") == "s2" and pick("Can we have a call on Thursday?") == "s3" and pick("Thursday at 10am works") == "s3"
+    for said in ("How about Friday?", "Tuesday please", "Thursday at 3pm", "Not Thursday please", "Any day after Wednesday", "Next week is better", "On the 14th"):
+        assert pick(said) is None, said
+    assert pick("Tomorrow", [{"id": "x", "label": "Tue 10:00"}]) == "x" and pick("Wednesday", ["2027-01-13T10:00:00+00:00"]) is None
+
+
+def test_when_no_time_fits_the_owner_decides(play):
+    play.event("tick"); play.mail("di@oseiprint.test", "Could we have a call on Friday?")
+    assert not play.m.booked and play.m.records["c-di"] == "with_owner" and len(play.to("di@oseiprint.test")) == 1

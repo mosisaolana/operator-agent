@@ -295,9 +295,10 @@ class _Run:
         when = None
         if "when" in self.jobs["book_call"].fields and "list_slots" in self.jobs:
             t = self.jobs["list_slots"]
-            when = _first_slot(self.world.read(t.name, t.args(person=a.prospect_id)))
+            said = self.db.execute("SELECT text FROM inbound_events WHERE event_id=?", (a.meta.get("in_reply_to"),)).fetchone()
+            when = _slot(self.world.read(t.name, t.args(person=a.prospect_id)), said[0] if said else "", self.s.clock.now())
             if when is None:
-                raise NotDone("the calendar shows no free time")
+                raise NotDone("the calendar has no free time that clearly fits what the customer asked for")
         try:
             self._definite(lambda: self._write("book_call", person=a.prospect_id, recipient=(self.s.pipeline.get(a.prospect_id)["addresses"] or [None])[0], when=when, key=key,
                                                reason=f"Agreed in writing: {a.meta.get('agreed_words')}", subject="Call with the owner", body=f"Agreed in writing: {a.meta.get('agreed_words')}"))
@@ -563,11 +564,35 @@ def _rows(got) -> list:
     return [r for r in rows if isinstance(r, dict)]
 
 
-def _first_slot(got):
+DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+
+def _slot(got, said: str, now: str):
+    """The first free slot that fits the day and hour the customer named. None when that is not clear: a person decides."""
     rows = got if isinstance(got, list) else next((v for v in got.values() if isinstance(v, list)), []) if isinstance(got, dict) else []
+    low = said.lower()
+    days = {d for d in DAYS if re.search(rf"\b{d}s?\b", low)}
+    if "tomorrow" in low:
+        days.add(DAYS[(_time(now).weekday() + 1) % 7])
+    if "today" in low:
+        days.add(DAYS[_time(now).weekday()])
+    hour = re.search(r"\b(\d{1,2})(?::(\d\d))?\s*(am|pm)\b|\b(\d{1,2}):(\d\d)\b", low)
+    vague = re.search(r"\b(next|in \w+) (week|month)|\b(not|except|after|before|until|n't)\b[^.?!]*\b(" + "|".join(DAYS) + r"|today|tomorrow)|\b\d{1,2}(st|nd|rd|th)\b", low)
+    if vague:
+        return None
     for r in rows:
-        if isinstance(r, str):
-            return r
-        if isinstance(r, dict) and str(r.get("available", r.get("free", True))).lower() != "false":
-            return next((r[k] for k in ("slot_id", "id", "start", "start_at", "time") if k in r), None)
+        if isinstance(r, dict) and str(r.get("available", r.get("free", True))).lower() == "false":
+            continue
+        text = json.dumps(r).lower()
+        at = re.search(r"(\d{4}-\d\d-\d\d)t(\d\d):(\d\d)", text)
+        if days:
+            day = DAYS[_time(at.group(1) + "T00:00:00+00:00").weekday()] if at else next((d for d in DAYS if re.search(rf"\b{d[:3]}", text)), None)
+            if day not in days or at and _time(at.group(1) + "T00:00:00+00:00") - _time(now) > timedelta(days=7):
+                continue
+        if hour:
+            h, m = (int(hour.group(1)) % 12 + (12 if hour.group(3) == "pm" else 0), int(hour.group(2) or 0)) if hour.group(1) else (int(hour.group(4)), int(hour.group(5)))
+            clock = (int(at.group(2)), int(at.group(3))) if at else None
+            if clock != (h, m):
+                continue
+        return r if isinstance(r, str) else next((r[k] for k in ("slot_id", "id", "start", "start_at", "time") if k in r), None)
     return None

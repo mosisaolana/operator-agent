@@ -20,8 +20,8 @@ The bridge ([`bridge/`](bridge/)) connects the five agents to another owner's ma
 Known gaps:
 
 - The names of the customer list, calendar, order and approval tools, and the fields inside events, are guesses. The message, inbox, `view`, `ask_person` and `escalate` tools follow the public Sim Hours tool catalogue read on this date. `python -m bridge.look` shows the matches; [`bridge/tools.yaml`](bridge/tools.yaml) corrects them.
-- `bridge.rehearse` passes 9 of 9 with a scripted stand-in. That tests the machinery. It says nothing about how well a real model reads a brief.
-- The first rehearsal with the real model scored 2 of 9 (24 December, 17:25): no model call got through, each failing in about 0.1 s, so it says nothing about the model. The program hid the reason. It now cleans the key, checks it before the run and names the cause.
+- `bridge.rehearse` is one short run with four invented customers. The first try with the real model (24 December, 17:25) scored 2 of 9 because no model call got through; the program hid the reason and now names it.
+- The second try (17:35, deepseek-v4.1-flash-1214, USD 0.0018) printed 7 of 9. Both failures were errors in the checks: they looked for "$120" and the agent wrote "USD 120". Read by hand, all nine were met. The same run showed a real fault that no check covered: a customer asked for Thursday and got the first free slot. The bridge now books only a slot that fits the day and hour the customer named, otherwise the owner decides, and a tenth check covers it.
 - Of the rules found by asking staff, only "never contact" and "ask first" are enforced by code. The others are shown to the agents as text, so a model could miss one.
 - The limits in another owner's brief are also text only. The word patterns behind check G_LIMITS exist only for our own products.
 - Our own rules on single payment and 14-day quotes are not applied to another owner.

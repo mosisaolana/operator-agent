@@ -33,7 +33,7 @@ class PretendMarket:
     def __init__(self, wrap=lambda x: x):
         self.wrap, self.sent, self.records, self.booked, self.told, self.asked, self.approvals, self.orders = wrap, {}, {}, {}, [], [], {}, {}
         self.inbox, self.calls, self.faults = [], Counter(), {}
-        self.staff = {"f-mara": "Owner", "f-tom": "Operations"}
+        self.slots = [{"slot_id": i, "start": f"2027-01-{d}T10:00:00+00:00", "available": free} for i, d, free in (("s1", "05", False), ("s2", "06", True), ("s3", "07", True))]
 
     def list_tools(self):
         self.calls["list_tools"] += 1
@@ -104,7 +104,7 @@ class PretendMarket:
         self.records[prospect_id] = stage; return {"prospect_id": prospect_id, "stage": stage}
 
     def _calendar_list_slots(self):
-        return {"slots": [{"slot_id": "s1", "available": False}, {"slot_id": "s2", "available": True}]}
+        return {"slots": self.slots}
 
     def _calendar_book_call(self, prospect_id, slot_id, idempotency_key):
         self.booked[idempotency_key] = (prospect_id, slot_id); return {"booking_id": "b1"}
@@ -138,7 +138,8 @@ def plays(agent: str, system: str, user: str) -> dict:
     out = {"reason": "", "intent": "question", "facts": {}, "body": None, "evidence_ids": [], "quote": None, "commitments": [], "approver": None, "their_words": None, "ask_owner": None}
     if "cost" in text:
         price = re.search(r"per_visit: USD ([\d.]+)", user).group(1)
-        return {**out, "body": f"A care visit costs ${float(price):g}. Fernway", "quote": "unit"}
+        both = {"intent": "wants_call", "their_words": text.strip()} if "call" in text else {}
+        return {**out, **both, "body": f"A care visit costs ${float(price):g}. Fernway", "quote": "unit"}
     if "call" in text:
         return {**out, "intent": "wants_call", "their_words": text.strip(), "body": "Thank you. The owner will confirm a time. Fernway"}
     return {**out, "body": "Thank you for writing. Fernway"}
