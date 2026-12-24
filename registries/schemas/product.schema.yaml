@@ -15,7 +15,7 @@ properties:
     properties:
       outcome: {type: string}
       for_whom: {type: string}
-      fit_signals: {type: array, items: {type: string}, minItems: 1}
+      fit_signals: {type: array, items: {type: string}, description: "Empty when the owner named none; then being in the audience is enough"}
   offer:
     type: object
     required: [unit, price_usd, pilot, approved_discounts_pct, owner_confirmed]

@@ -30,7 +30,7 @@ _SYSTEM = ("The system already has the address, sends the message, asks the owne
 SHAPE = {
     "research": 'Return JSON: {"reason": str, "fit": true|false, "product_id": str|null, "facts": {key: value}}. '
                 "Use only facts in the profile. Say fit=false only when the profile contradicts a product's limits or audience. Choose a product only "
-                "when the profile shows at least one of its fit signals. Any other missing detail is not a contradiction: record it as unknown. Write \"unknown\" when the profile does not say who approves spend.",
+                "when the profile shows at least one of its fit signals, or when the owner named none. Any other missing detail is not a contradiction: record it as unknown. Write \"unknown\" when the profile does not say who approves spend.",
     "outreach": 'Return JSON: {"reason": str, "body": str, "evidence_ids": [str]}. ' + _SYSTEM + _LETTER +
                 "Greet the person by first name, name one thing about their team, say what we do in one sentence and ask for a short call. No prices in a first message. "
                 "State test scores only when they help and only together.",
@@ -56,6 +56,7 @@ class Team:
     def __init__(self, system, model):
         self.s, self.model, self.context = system, model, ContextBuilder(system)
         self.context.check_rules_fit()
+        self.booked_for = lambda pid: None                   # the time of a booked call, when a calendar gave one
         self.on_hold = lambda: False                         # the bridge sets this while the owner's last change is unclear
 
     # ---- events ----------------------------------------------------------------------------
@@ -65,8 +66,14 @@ class Team:
         out = self._think("research", pid, None, event_id, {"profile": profile})
         if out is None:
             return self._to_owner(pid, "research", "research could not finish", event_id)
+        live = [i for i, p in self.s.reg.products.items() if p["status"] == "live"]
+        if out.get("fit") and out.get("product_id") not in live:      # "fits, but no product" would drop a customer without a reason
+            out = self._think("research", pid, None, event_id, {"profile": profile},
+                              f"you said fit=true without a product_id from {live}. Name the product, or say fit=false and which limit or audience the profile contradicts") or out
         self._remember("research", pid, out.get("facts"), event_id)
         product = out.get("product_id")
+        if out.get("fit") and product not in live and len(live) == 1 and not self.s.reg.products[live[0]]["delivers"]["fit_signals"]:
+            product = live[0]
         if not out.get("fit") or product not in self.s.reg.products:
             self.s.pipeline.upsert(pid, stage="declined", reason=f"not a fit: {out.get('reason', '')}"[:300])
             return {"outcome": "not_a_fit"}
@@ -215,6 +222,14 @@ class Team:
                                                         meta={"in_reply_to": event_id, "agreed_words": out.get("their_words")}), trigger="mail.received")
                 if booked["outcome"] == "refused":
                     return booked
+                if booked["outcome"] != "postponed" and (when := self.booked_for(pid)):
+                    again = self._think("conversation", pid, self._product(pid), event_id, {}, f"the draft is fine, but the call is now booked for {when}. Keep every answer in it, "
+                                        "state this day and time as booked, and do not ask the customer for a time") or {}
+                    body = str(again.get("body") or out.get("body") or "")
+                    day, _, clock = when.partition(" at ")
+                    if day.split()[0].lower() not in body.lower() or clock.split()[0] not in body:       # the customer must be told, whatever the model wrote
+                        body = f"{body}\n\nYour call is booked for {when}."
+                    out = {**out, "body": body.strip(), **{k: again[k] for k in ("quote", "evidence_ids") if again.get(k)}}
             if intent == "pilot_yes":
                 words = str(out.get("their_words") or "").strip()
                 offered = self.s.db.execute("SELECT 1 FROM quotes WHERE person_id=? AND product_id=? AND kind='pilot'", (pid, self._product(pid))).fetchone()

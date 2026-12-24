@@ -142,6 +142,7 @@ class _Run:
         self.s.gate.address_allowed = lambda a: bool(self.s.pipeline.people_at(a))
         self.s.gate.banned = self._banned
         self.team = Team(self.s, self.op.model)
+        self.team.booked_for = lambda pid: self._get("call_time", pid) if (self.s.pipeline.get(pid) or {}).get("stage") == "call_booked" else None
         self.team.on_hold = lambda: self._get("on_hold", "since") is not None
         self._interview()
         self._pause() if self.team.on_hold() else self._refresh()       # finish what a crash may have cut short
@@ -296,9 +297,11 @@ class _Run:
         if "when" in self.jobs["book_call"].fields and "list_slots" in self.jobs:
             t = self.jobs["list_slots"]
             said = self.db.execute("SELECT text FROM inbound_events WHERE event_id=?", (a.meta.get("in_reply_to"),)).fetchone()
-            when = _slot(self.world.read(t.name, t.args(person=a.prospect_id)), said[0] if said else "", self.s.clock.now())
+            when, label = _slot(self.world.read(t.name, t.args(person=a.prospect_id)), said[0] if said else "", self.s.clock.now())
             if when is None:
                 raise NotDone("the calendar has no free time that clearly fits what the customer asked for")
+            if label:
+                self._put("call_time", a.prospect_id, label)
         try:
             self._definite(lambda: self._write("book_call", person=a.prospect_id, recipient=(self.s.pipeline.get(a.prospect_id)["addresses"] or [None])[0], when=when, key=key,
                                                reason=f"Agreed in writing: {a.meta.get('agreed_words')}", subject="Call with the owner", body=f"Agreed in writing: {a.meta.get('agreed_words')}"))
@@ -567,8 +570,9 @@ def _rows(got) -> list:
 DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
 
-def _slot(got, said: str, now: str):
-    """The first free slot that fits the day and hour the customer named. None when that is not clear: a person decides."""
+def _slot(got, said: str, now: str) -> tuple:
+    """(id, readable time) of the first free slot that fits the day and hour the customer named.
+    (None, None) when that is not clear: a person decides."""
     rows = got if isinstance(got, list) else next((v for v in got.values() if isinstance(v, list)), []) if isinstance(got, dict) else []
     low = said.lower()
     days = {d for d in DAYS if re.search(rf"\b{d}s?\b", low)}
@@ -579,7 +583,7 @@ def _slot(got, said: str, now: str):
     hour = re.search(r"\b(\d{1,2})(?::(\d\d))?\s*(am|pm)\b|\b(\d{1,2}):(\d\d)\b", low)
     vague = re.search(r"\b(next|in \w+) (week|month)|\b(not|except|after|before|until|n't)\b[^.?!]*\b(" + "|".join(DAYS) + r"|today|tomorrow)|\b\d{1,2}(st|nd|rd|th)\b", low)
     if vague:
-        return None
+        return None, None
     for r in rows:
         if isinstance(r, dict) and str(r.get("available", r.get("free", True))).lower() == "false":
             continue
@@ -594,5 +598,11 @@ def _slot(got, said: str, now: str):
             clock = (int(at.group(2)), int(at.group(3))) if at else None
             if clock != (h, m):
                 continue
-        return r if isinstance(r, str) else next((r[k] for k in ("slot_id", "id", "start", "start_at", "time") if k in r), None)
-    return None
+        label = None
+        if at:
+            d = _time(at.group(1) + "T00:00:00+00:00")
+            zone = re.search(r"t\d\d:\d\d(?::\d\d(?:\.\d+)?)?(z|[+-]\d\d:\d\d)", text)
+            zone = "" if not zone else " UTC" if zone.group(1) in ("z", "+00:00") else f" (UTC{zone.group(1)})"
+            label = f"{d:%A} {d.day} {d:%B} at {at.group(2)}:{at.group(3)}{zone}"
+        return (r if isinstance(r, str) else next((r[k] for k in ("slot_id", "id", "start", "start_at", "time") if k in r), None)), label
+    return None, None

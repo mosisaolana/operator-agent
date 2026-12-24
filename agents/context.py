@@ -91,7 +91,9 @@ class ContextBuilder:
         return "\n".join(known + [""] * bool(known)) + self._fit([f"- {k}: {json.dumps(v['value'], ensure_ascii=False)} (source {v['source']}, {v['at'][:10]})" for k, v in facts.items()], limit - tokens("\n".join(known)))
 
     def _products_fit(self, agent, pid, product, limit, extra):
-        return _y({i: {"delivers": p["delivers"], "limits": p["limits"]} for i, p in self.s.reg.products.items() if p["status"] == "live"})
+        def shown(d):
+            return d if d["fit_signals"] else {**d, "fit_signals": "the owner named none, so being in the audience is enough"}
+        return _y({i: {"delivers": shown(p["delivers"]), "limits": p["limits"]} for i, p in self.s.reg.products.items() if p["status"] == "live"})
 
     def _offer(self, agent, pid, product, limit, extra):
         if not product:

@@ -112,7 +112,7 @@ def write_registries(facts: dict, root: Path, version: int = 1) -> Registry:
         pid = re.sub(r"[^a-z0-9]+", "-", str(p.get("id") or p.get("name") or f"product-{n}").lower()).strip("-") or f"product-{n}"
         claims = p["claims"] or [{"text": p.get("outcome") or p.get("name") or "see the brief", "ref": None}]
         entry = {"id": pid, "version": version, "status": "live", "owner": "market-owner", "name": p.get("name") or pid,
-                 "delivers": {"outcome": p.get("outcome") or p.get("name") or pid, "for_whom": p.get("for_whom") or "see the brief", "fit_signals": p.get("fit_signals") or ["a stated need"]},
+                 "delivers": {"outcome": p.get("outcome") or p.get("name") or pid, "for_whom": p.get("for_whom") or "not stated by the owner", "fit_signals": p.get("fit_signals") or []},
                  "offer": {"unit": p.get("unit") or "unit", "price_usd": p["price_usd"],
                            "pilot": {"units": int(p.get("pilot_units") or 1), "price_usd": p["pilot_price_usd"] if p["pilot_price_usd"] is not None else p["price_usd"]},
                            "approved_discounts_pct": p["approved_discounts_pct"], "owner_confirmed": True},

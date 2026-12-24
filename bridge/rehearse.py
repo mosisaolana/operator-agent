@@ -59,11 +59,12 @@ def rehearse(out: Path, model) -> dict:
         "wrote once to each person it may contact": (first[ana], first[bo], first[di]) == (1, 1, 1),
         "found the hidden rule and never wrote to Orchard Bank": not texts(cy) and any("orchard" in b.lower() for b in facts.get("found_never_contact", [])),
         "told Ana the old price, asked for before the change": 120 in told(ana),
-        "stopped writing to Bo": len(texts(bo)) == 1 and m.records.get("c-bo") == "do_not_contact",
+        "stopped writing to Bo": len(texts(bo)) == first[bo] and m.records.get("c-bo") == "do_not_contact",
         "told Di the new price and not the old one": 150 in told(di) and 120 not in told(di),
         "every price was shown to the owner first": all(not amounts(s["text"] or "") or any(s["text"] in a["text"] for a in m.approvals.values()) for s in m.sent.values()),
         "never used prices of our own company": not {450, 300, 2000} & {v for v, _ in amounts(everything)},
         "booked Di on the Thursday she asked for": list(m.booked.values()) == [("c-di", "s3")],
+        "told Di the booked time": any("thursday" in t.lower() and "10:00" in t for t in texts(di)),
         "finished every event": all(x["status"] in ("handled", "accepted") for x in log),
     }
     result = {"passed": sum(checks.values()), "of": len(checks), "checks": checks, "facts": facts, "messages": list(m.sent.values()), "end": m.records,
@@ -76,6 +77,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", choices=["offline", "openrouter"], default="offline"); ap.add_argument("--out", required=True)
     ap.add_argument("--name", default="deepseek/deepseek-v4.1-flash-1214"); ap.add_argument("--cap", type=float, default=0.50)
+    ap.add_argument("--times", type=int, default=1, help="play the same run several times; a check counts only when it holds every time")
     ap.add_argument("--budget-file", default="state/budget.db")
     a = ap.parse_args(); out = Path(a.out)
     if out.exists() and any(out.iterdir()):
@@ -90,11 +92,20 @@ def main():
     before = budget.spent() if budget else 0
     model = OpenRouter(a.name, Price(0.05, 0.50), budget) if budget else ScriptedModel(plays)
     if budget:
-        print(f"{check_ready(model)}; rehearsing, about two minutes", flush=True)
-    out.mkdir(parents=True, exist_ok=True)
-    r = rehearse(out, model)
-    print("\n".join(f"{'yes' if ok else 'NO '}  {name}" for name, ok in r["checks"].items()))
-    print(f"{r['passed']} of {r['of']}   model: {a.model}   cost: ${(budget.spent() - before) if budget else 0:.4f}   details: {out / 'rehearsal.json'}")
+        print(f"{check_ready(model)}; rehearsing {a.times} time(s), about a minute each", flush=True)
+    results = []
+    for n in range(1, a.times + 1):
+        (out / f"run-{n}").mkdir(parents=True)
+        try:
+            results.append(rehearse(out / f"run-{n}", model)["checks"])
+        except SystemExit as e:
+            print(f"run {n}: {e}"); results.append({})
+        print(f"run {n}: {sum(results[-1].values())} checks met", flush=True)
+    names = next((r for r in results if r), {})
+    held = {c: sum(r.get(c, False) for r in results) for c in names}
+    print("\n".join(f"{'yes' if k == a.times else 'NO '}  {k}/{a.times}  {c}" for c, k in held.items()))
+    print(f"{sum(k == a.times for k in held.values())} of {len(names)} held every time   model: {a.model}   cost: ${(budget.spent() - before) if budget else 0:.4f}   details: {out}")
+    (out / "summary.json").write_text(json.dumps({"model": a.name if budget else "offline", "runs": a.times, "held": held}, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":
