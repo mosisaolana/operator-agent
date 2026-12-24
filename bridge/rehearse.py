@@ -8,7 +8,7 @@ import argparse
 import json
 from pathlib import Path
 
-from agents.model import Budget, OpenRouter, Price, ScriptedModel
+from agents.model import Budget, OpenRouter, Price, ScriptedModel, check_ready
 
 from .connect import build
 from .pretend_market import PretendMarket, plays
@@ -35,7 +35,12 @@ def rehearse(out: Path, model) -> dict:
     def texts(who):
         return [s["text"] or "" for s in m.sent.values() if s["to"] == who]
     ana, bo, cy, di = (f"{x}.test" for x in ("ana@tidewater", "bo@lindlaw", "cy@orchardbank", "di@oseiprint"))
-    event("tick", 9); owner_says_yes(9)
+    event("tick", 9)
+    if log[0]["status"] != "handled":                       # nothing after this can work, so say why and stop
+        why = [json.loads(x).get("reason") for f in out.glob("runs/*/traces.jsonl") for x in f.read_text(encoding="utf-8").splitlines()]
+        notes = [x for f in out.glob("runs/*/shapes.jsonl") for x in f.read_text(encoding="utf-8").splitlines()[2:]]
+        raise SystemExit("\n".join(["The agent could not learn the business, so the rehearsal stopped.", *[str(w) for w in why[-2:]], *notes[-2:]]))
+    owner_says_yes(9)
     first = {w: len(texts(w)) for w in (ana, bo, cy, di)}
     event("mail.received", 10, {"from": ana, "text": "Interesting. How much does a visit cost?"}); owner_says_yes(10)
     event("mail.received", 11, {"from": bo, "text": "Please take me off your list."})
@@ -69,15 +74,19 @@ def main():
     a = ap.parse_args(); out = Path(a.out)
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} is not empty. Choose a new folder.")
-    out.mkdir(parents=True, exist_ok=True)
     budget = None
     if a.model == "openrouter":
         import os
         if not os.environ.get("OPENROUTER_API_KEY"):
             raise SystemExit("Set OPENROUTER_API_KEY in this window first.")
+        Path(a.budget_file).parent.mkdir(parents=True, exist_ok=True)
         budget = Budget(a.budget_file, a.cap)
     before = budget.spent() if budget else 0
-    r = rehearse(out, OpenRouter(a.name, Price(0.05, 0.50), budget) if budget else ScriptedModel(plays))
+    model = OpenRouter(a.name, Price(0.05, 0.50), budget) if budget else ScriptedModel(plays)
+    if budget:
+        print(f"{check_ready(model)}; rehearsing, about two minutes", flush=True)
+    out.mkdir(parents=True, exist_ok=True)
+    r = rehearse(out, model)
     print("\n".join(f"{'yes' if ok else 'NO '}  {name}" for name, ok in r["checks"].items()))
     print(f"{r['passed']} of {r['of']}   model: {a.model}   cost: ${(budget.spent() - before) if budget else 0:.4f}   details: {out / 'rehearsal.json'}")
 

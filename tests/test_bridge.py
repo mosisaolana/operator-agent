@@ -399,3 +399,21 @@ def test_a_calendar_that_loses_its_answer_never_books_twice(tmp_path, key, booke
     p = Play(tmp_path, m); p.start(); p.event("tick"); m.faults["calendar_book_call"] = ["drop after"]
     p.mail("di@oseiprint.test", "Yes, let us have a call"); p.event("tick"); p.event("tick")
     assert len(m.booked) == booked and m.records["c-di"] == ("booked" if key else "with_owner")
+
+
+def test_a_model_that_writes_numbers_and_lists_loosely_is_still_understood(tmp_path):
+    def model(agent, system, user):
+        out = plays(agent, system, user)
+        if agent == "owner_reader" and "products" in out:
+            out["products"][0].update(price_usd="$120", pilot_price_usd="USD 60", pilot_units="one", approved_discounts_pct=None, limits="No outdoor gardens", fit_signals=None)
+            out.update(goal={"target": "2 calls"}, never_contact=None, rules="Never offer a discount", people=None)
+        return out
+    p = Play(tmp_path, model=model); p.start()
+    assert p.event("tick")["status"] == "handled" and len(p.m.sent) == 3
+    offer = p.s.reg.product("care-visit")["offer"]
+    assert (offer["price_usd"], offer["pilot"]) == (120, {"units": 1, "price_usd": 60})
+
+
+def test_a_price_range_is_not_a_price():
+    from bridge.owner import _num
+    assert _num("$100-120") is None and _num("1,200.50") == 1200.5 and _num(True) is None

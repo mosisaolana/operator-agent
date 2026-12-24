@@ -17,10 +17,12 @@ from concurrent.futures import TimeoutError as Late
 from pathlib import Path
 from typing import Callable
 
+from agents.model import BudgetExceeded, ModelError
 from core.clock import Clock
 from core.system import System
 
 CONTRACT, CONTRACT_VERSION = "operator", "1"
+SAFE_TO_QUOTE = (ModelError, BudgetExceeded)          # their texts are written by us and hold no key and no customer words
 STATUSES = {"handled", "deferred", "ignored", "accepted"}
 NO_RUN = "no-run"
 
@@ -155,7 +157,7 @@ class FrontDoor:
                           "summary": str(got.get("summary", ""))[:2000]}
             except Exception as e:                    # keep the event; try again with the next one
                 session.system.tracer.write(trigger=event.get("kind"), event_id=event_id, tool="front_door",
-                                            outcome="deferred", reason=f"handler error {type(e).__name__}")
+                                            outcome="deferred", reason=f"handler error {type(e).__name__}" + (f": {e}" if isinstance(e, SAFE_TO_QUOTE) else ""))
                 answer, state = {"event_id": event_id, "status": "deferred", "summary": "could not finish; will retry"}, "retry"
         with self.lock:
             return self._answer(session.run_id, event, answer, state)

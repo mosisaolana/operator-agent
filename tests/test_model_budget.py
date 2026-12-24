@@ -102,3 +102,52 @@ def test_without_a_key_nothing_is_reserved(tmp_path, monkeypatch):
 def test_an_object_inside_a_code_fence_is_read(tmp_path):
     m, _, _ = router(tmp_path, good('```json\n{"ok": 2}\n```', prompt_tokens=1, completion_tokens=1, cost=0.0))
     assert m.ask("a", "s", "u")[0] == {"ok": 2}
+
+
+def _router(tmp_path, monkeypatch, handler, key="sk-or-abc"):
+    import httpx
+    from agents.model import Budget, OpenRouter, Price
+    monkeypatch.setenv("OPENROUTER_API_KEY", key)
+    budget = Budget(tmp_path / "b.db", 1.0)
+    return OpenRouter("m", Price(1, 1), budget, pause_s=0, client=httpx.Client(transport=httpx.MockTransport(handler))), budget
+
+
+def _good(request):
+    import httpx
+    return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "cost": 0.001}})
+
+
+def test_a_key_pasted_with_a_line_break_still_works(tmp_path, monkeypatch):
+    seen = []
+    model, _ = _router(tmp_path, monkeypatch, lambda r: seen.append(r.headers["authorization"]) or _good(r), " sk-or-abc\r\n")
+    model.ask("a", "s", "u")
+    assert seen == ["Bearer sk-or-abc"]
+
+
+def test_a_failed_connection_is_tried_again_and_costs_nothing(tmp_path, monkeypatch):
+    import httpx
+    import pytest
+    from agents.model import ModelError
+    tries = []
+
+    def handler(r):
+        tries.append(1)
+        if len(tries) != 3:
+            raise httpx.ConnectError("down")
+        return _good(r)
+    model, budget = _router(tmp_path, monkeypatch, handler)
+    model.ask("a", "s", "u")
+    assert len(tries) == 3 and budget.spent() == 0.001
+    with pytest.raises(ModelError, match="ConnectError"):
+        model.ask("a", "s", "u")
+    assert budget.spent() == 0.001
+
+
+def test_a_refused_key_stops_before_the_run_and_is_not_shown(tmp_path, monkeypatch):
+    import httpx
+    import pytest
+    from agents.model import check_ready
+    model, _ = _router(tmp_path, monkeypatch, lambda r: httpx.Response(401))
+    with pytest.raises(SystemExit) as e:
+        check_ready(model)
+    assert "does not accept this key" in str(e.value) and "abc" not in str(e.value)

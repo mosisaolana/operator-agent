@@ -13,7 +13,7 @@ from pathlib import Path
 
 import anyio
 
-from agents.model import Budget, OpenRouter, Price
+from agents.model import Budget, OpenRouter, Price, check_ready
 from door.front_door import FrontDoor
 from door.relay import DEFAULT_URL, run
 
@@ -30,14 +30,16 @@ def main():
     ap.add_argument("--cap", type=float, default=0.50); ap.add_argument("--model-id", default="deepseek/deepseek-v4.1-flash-1214")
     ap.add_argument("--price-in", type=float, default=0.05); ap.add_argument("--price-out", type=float, default=0.50)
     a = ap.parse_args()
-    missing = [k for k in ("SIMHOURS_RELAY_KEY", "OPENROUTER_API_KEY") if not os.environ.get(k)]
+    missing = [k for k in ("SIMHOURS_RELAY_KEY", "OPENROUTER_API_KEY") if not os.environ.get(k, "").strip()]
     if missing:
         raise SystemExit(f"Set {' and '.join(missing)} in this window first.")
     state = Path(a.state); state.mkdir(parents=True, exist_ok=True)
     budget = Budget(a.budget_file, a.cap)
     print(f"model {a.model_id}; spent ${budget.spent():.4f} of ${a.cap:.2f}")
-    door = build(state, OpenRouter(a.model_id, Price(a.price_in, a.price_out), budget))
-    anyio.run(run, door, a.url, os.environ["SIMHOURS_RELAY_KEY"])
+    model = OpenRouter(a.model_id, Price(a.price_in, a.price_out), budget)
+    print(check_ready(model), flush=True)
+    door = build(state, model)
+    anyio.run(run, door, a.url, os.environ["SIMHOURS_RELAY_KEY"].strip())
 
 
 if __name__ == "__main__":

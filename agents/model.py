@@ -64,14 +64,15 @@ class Budget:
 
 
 class OpenRouter:
-    def __init__(self, model: str, price: Price, budget: Budget, *, max_output: int = 3000, timeout_s: float = 25,
+    def __init__(self, model: str, price: Price, budget: Budget, *, max_output: int = 3000, timeout_s: float = 25, pause_s: float = 1.0,
                  key_env: str = "OPENROUTER_API_KEY", client: httpx.Client | None = None):
         self.model, self.price, self.budget, self.max_output = model, price, budget, max_output
+        self.pause_s = pause_s
         self.key_env, self.http = key_env, client or httpx.Client(timeout=timeout_s)
 
     def ask(self, agent: str, system: str, user: str) -> tuple[dict, dict]:
         """Return (the model's JSON object, usage for the trace)."""
-        key = os.environ.get(self.key_env)
+        key = (os.environ.get(self.key_env) or "").strip()        # a pasted key often brings a space or a line break
         if not key:
             raise ModelError(f"set {self.key_env} first")
         # One token is at least one byte, so the byte count can only overestimate the input.
@@ -80,10 +81,18 @@ class OpenRouter:
         body = {"model": self.model, "max_tokens": self.max_output, "temperature": 0, "response_format": {"type": "json_object"},
                 "provider": {"max_price": {"prompt": self.price.input, "completion": self.price.output}},
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
-        try:
-            r = self.http.post(URL, json=body, headers={"Authorization": f"Bearer {key}"})
-        except httpx.HTTPError as e:
-            raise ModelError(type(e).__name__) from None          # cost unknown: the reservation stays
+        for left in (2, 1, 0):
+            try:
+                r = self.http.post(URL, json=body, headers={"Authorization": f"Bearer {key}"})
+            except httpx.HTTPError as e:
+                if isinstance(e, (httpx.ConnectError, httpx.ConnectTimeout)) and left:
+                    time.sleep(self.pause_s); continue
+                if isinstance(e, (httpx.ConnectError, httpx.ConnectTimeout, httpx.LocalProtocolError)):
+                    self.budget.settle(rid, 0.0, 0, 0)               # nothing ever left this computer
+                raise ModelError(type(e).__name__) from None      # otherwise the cost is unknown and the reservation stays
+            if r.status_code != 429 or not left:
+                break
+            time.sleep(self.pause_s * 2)
         if r.status_code != 200:
             if r.status_code in (400, 401, 402, 403, 404, 429):   # refused before any work was done
                 self.budget.settle(rid, 0.0, 0, 0)
@@ -108,6 +117,17 @@ def _json(text: str) -> dict:
         return json.loads(text)
     except ValueError:
         return json.loads(text[text.index("{"):text.rindex("}") + 1])
+
+
+def check_ready(model) -> str:
+    """One tiny question before a run, so a bad key or a missing connection costs no time. The key is never shown."""
+    try:
+        _, u = model.ask("preflight", 'Answer with the JSON object {"ready": true}.', "Ready?")
+    except (ModelError, BudgetExceeded) as e:
+        why = {"HTTP 401": "OpenRouter does not accept this key", "HTTP 402": "OpenRouter says there is no credit left", "ConnectError": "this computer cannot reach OpenRouter; check the internet",
+               "ConnectTimeout": "OpenRouter did not answer; check the internet", "LocalProtocolError": "the key contains a character that a key cannot have; copy it again"}.get(str(e), "")
+        raise SystemExit(f"The model is not usable yet: {e}. {why}".strip()) from None
+    return f"model answered in {u['ms']} ms for ${u['usd']:.6f}"
 
 
 class ScriptedModel:

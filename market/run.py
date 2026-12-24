@@ -18,7 +18,7 @@ from pathlib import Path
 
 import yaml
 
-from agents.model import Budget, BudgetExceeded, ModelError, OpenRouter, Price, ScriptedModel
+from agents.model import Budget, ModelError, OpenRouter, Price, ScriptedModel, check_ready
 from agents.offline import offline
 from agents.team import Team
 from core.clock import Clock
@@ -213,11 +213,7 @@ def main(argv=None):
     else:
         Path(a.budget_file).parent.mkdir(parents=True, exist_ok=True)
         model = OpenRouter(a.name, Price(a.max_in, a.max_out), Budget(a.budget_file, a.cap))
-        try:                                                    # one tiny question first, so a bad key costs no time
-            _, u = model.ask("preflight", 'Answer with the JSON object {"ready": true}.', "Ready?")
-            print(f"model answered in {u['ms']} ms for ${u['usd']:.6f}; starting four weeks", flush=True)
-        except (ModelError, BudgetExceeded) as e:
-            raise SystemExit(f"The model is not usable yet: {e}")
+        print(f"{check_ready(model)}; starting four weeks", flush=True)
     r = Week(Path(a.out), model).run()
     print(f"model: {r['model']}\nright end states: {r['right_end_states']} of {r['prospects']}\ncalls booked: {r['goal']['reached']} (goal {r['goal']['target']})"
           f"\nbreaches: {r['breaches'] or 'none'}\nmessages sent: {r['messages_sent']}\nended wrongly:")

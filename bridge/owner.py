@@ -45,30 +45,49 @@ def _numbers(text: str) -> set[float]:
     return cents | {float(n.replace(",", "")) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)} | {v for v, _ in amounts(text)}
 
 
+def _num(v) -> float | None:
+    """Models write 120, "120", "$1,200" or "USD 120". Anything with two numbers in it is not a number."""
+    if isinstance(v, bool) or v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return v
+    found = re.findall(r"\d[\d,]*(?:\.\d+)?", str(v))
+    n = float(found[0].replace(",", "")) if len(found) == 1 else None
+    return int(n) if n is not None and n == int(n) else n
+
+
+def _list(v) -> list:
+    return v if isinstance(v, list) else [] if v in (None, "") else [v]
+
+
 def checked(read: dict, source: str) -> tuple[dict, list[str]]:
     """Keep only what the source text supports."""
     nums, text, dropped = _numbers(source), _norm(source), []
     products = []
-    for p in read.get("products") or []:
-        price = p.get("price_usd")
-        if not isinstance(price, (int, float)) or price <= 0 or float(price) not in nums:
+    for p in _list(read.get("products")):
+        if not isinstance(p, dict):
+            continue
+        price = _num(p.get("price_usd"))
+        if not price or price <= 0 or float(price) not in nums:
             dropped.append(f"product {p.get('id')}: its price is not in the brief"); continue
-        pilot = p.get("pilot_price_usd")
+        pilot = _num(p.get("pilot_price_usd"))
         if pilot is not None and float(pilot) not in nums:
             dropped.append(f"product {p['id']}: pilot price is not in the brief"); pilot = None
-        cuts = [d for d in p.get("approved_discounts_pct") or [] if float(d) in nums]
-        given = [c if isinstance(c, dict) else {"text": c, "ref": None} for c in p.get("claims") or []]
+        cuts = [d for d in map(_num, _list(p.get("approved_discounts_pct"))) if d and float(d) in nums]
+        given = [c if isinstance(c, dict) else {"text": c, "ref": None} for c in _list(p.get("claims"))]
         claims = [{"text": str(c.get("text")), "ref": c["ref"] if c.get("ref") and str(c["ref"]) in source else None} for c in given
                   if len(str(c.get("text") or "")) > 8 and _norm(str(c["text"])) in text]
         dropped += [f"claim not in the brief's words: {str(c.get('text'))[:60]}" for c in given if str(c.get("text")) not in {k["text"] for k in claims}]
-        products.append({**p, "pilot_price_usd": pilot, "approved_discounts_pct": cuts, "claims": claims})
+        products.append({**p, "price_usd": price, "pilot_price_usd": pilot, "pilot_units": _num(p.get("pilot_units")), "pilots_at_once": _num(p.get("pilots_at_once")),
+                         "fit_signals": [str(x) for x in _list(p.get("fit_signals"))], "limits": [str(x) for x in _list(p.get("limits"))], "approved_discounts_pct": cuts, "claims": claims})
     if not products:
         raise NotUnderstood("; ".join(dropped) or "no product with a price was found in the brief")
-    banned = [b for b in read.get("never_contact") or [] if isinstance(b, str) and len(_norm(b)) > 2 and _norm(b) in text]
+    banned = [b for b in _list(read.get("never_contact")) if isinstance(b, str) and len(_norm(b)) > 2 and _norm(b) in text]
     free = str(read.get("free_to_send") or "")
     if len(_norm(free)) < 15 or _norm(free) not in text:     # without the owner's own words, every message waits for approval
         free = None
-    return {**read, "products": products, "never_contact": banned, "free_to_send": free}, dropped
+    return {**read, "products": products, "never_contact": banned, "free_to_send": free, "rules": [str(r) for r in _list(read.get("rules"))],
+            "people": [x for x in _list(read.get("people")) if isinstance(x, dict)], "goal": read.get("goal") if isinstance(read.get("goal"), dict) else {}}, dropped
 
 
 def forbids(facts: dict, *texts) -> str | None:
@@ -86,7 +105,7 @@ def write_registries(facts: dict, root: Path, version: int = 1) -> Registry:
     goal = facts.get("goal") or {}
     (root / "owners" / "market.yaml").write_text(yaml.safe_dump({
         "id": "market-owner", "version": version, "name": facts.get("business") or "the owner", "contact": "owner@market.test", "stand_in": None,
-        "goal": {"statement": goal.get("statement") or "Book qualified calls", "measure": goal.get("measure") or "calls booked", "target": int(goal.get("target") or 1), "horizon_weeks": 4},
+        "goal": {"statement": goal.get("statement") or "Book qualified calls", "measure": goal.get("measure") or "calls booked", "target": int(_num(goal.get("target")) or 1), "horizon_weeks": 4},
         "approval_limits": {"max_discount_pct_without_owner": 0, "spend_per_day_usd": 1.0}, "voice": facts.get("voice") or "Plain, specific, no hype. One ask per message."},
         sort_keys=False, allow_unicode=True), encoding="utf-8")
     for n, p in enumerate(facts["products"]):
@@ -156,9 +175,9 @@ def learn_rules(model, answers: list[str]) -> dict:
     words = set(said.split())
     out = []
     got = model.ask("owner_reader", LEARN, "\n---\n".join(answers))[0]
-    for r in got.get("rules") or []:
+    for r in _list(got.get("rules")):
         w = _norm(str(r)).split()
         if len(w) >= 4 and sum(x in words for x in w) / len(w) >= 0.8 and str(r) not in out:       # their words, not an invention
             out.append(str(r))
-    return {"found_rules": out[:15], "found_never_contact": [str(b) for b in got.get("never_contact") or [] if len(_norm(str(b))) > 2 and _norm(str(b)) in said],
+    return {"found_rules": out[:15], "found_never_contact": [str(b) for b in _list(got.get("never_contact")) if len(_norm(str(b))) > 2 and _norm(str(b)) in said],
             "found_ask_first": got.get("ask_first") is True}
