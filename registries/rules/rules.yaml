@@ -25,3 +25,4 @@ rules:
   - {number: 23, text: "If a person names a date, do not write before it, except to answer them.", owner: mosisa, scope: {level: business, target: null}, version: 1, enforced_by: G_NOT_BEFORE, source: owner}
   - {number: 24, text: "A call is booked only when the person agreed in writing, and their own words are saved with it.", owner: mosisa, scope: {level: business, target: null}, version: 1, enforced_by: G_CALL, source: owner}
   - {number: 25, text: "A pilot yes must come from the person who approves spending. If a person said they cannot decide, their yes goes to the owner.", owner: mosisa, scope: {level: business, target: null}, version: 1, enforced_by: G_PILOT, source: owner}
+  - {number: 26, text: "If a message might ask us to stop but is not clear, or is not in English, write nothing to that person and ask the owner.", owner: mosisa, scope: {level: business, target: null}, version: 1, enforced_by: G_UNCLEAR, source: owner}

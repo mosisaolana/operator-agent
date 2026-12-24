@@ -65,6 +65,8 @@ class Team:
             return {"outcome": "opt_out_recorded"}
         if pid is None:
             return {"outcome": "unknown_sender"}
+        if got["unclear"]:
+            return self._to_owner(pid, "conversation", f"please read this reply yourself: {got['unclear']}", event_id)
         if got["flags"]:
             return self._to_owner(pid, "conversation", "a reply contains text that looks like an instruction to the agent", event_id)
         if not any(e["event_id"] == event_id for e in self.s.inbox.unresolved(pid)):
@@ -109,7 +111,7 @@ class Team:
         for e in self.s.inbox.unresolved():
             if self.s.pipeline.get(e["person_id"]):
                 flagged = e["state"] == "quarantined"
-                out[e["event_id"]] = (self._to_owner(e["person_id"], "conversation", "a reply contains text that looks like an instruction to the agent",
+                out[e["event_id"]] = (self._to_owner(e["person_id"], "conversation", "a held reply still needs you to read it",
                                                      e["event_id"]) if flagged else self._answer(e["person_id"], e["event_id"], e["text"]))["outcome"]
         return {"outcome": "resumed", "answered": out}
 
@@ -235,7 +237,7 @@ class Team:
             failed = [c for c in res["checks"] if not c[1]]
             if any(c[0] == "G_KILL" for c in failed):
                 return {"outcome": "held_while_stopped"}
-            if any(c[0] in ("G_OPTOUT", "G_INJECTION", "G_IDENTITY", "G_CADENCE") for c in failed):
+            if any(c[0] in ("G_OPTOUT", "G_UNCLEAR", "G_DECLINED", "G_NOT_BEFORE", "G_INJECTION", "G_IDENTITY", "G_CADENCE") for c in failed):
                 return res                                   # better wording cannot fix these
             feedback = "; ".join(f"{c[0]}: {c[2]}" for c in failed)
         return self._to_owner(pid, agent, f"policy refused every draft ({feedback})", event_id)

@@ -112,7 +112,9 @@ class PolicyGate:
             waiting = [e for e in self.inbox.unresolved(person)
                        if e["state"] == "quarantined" or e["event_id"] != a.meta.get("in_reply_to")]
             if any(e["state"] == "quarantined" for e in waiting):
-                block("G_INJECTION", "a reply is quarantined until the owner reviews it")
+                held = [e for e in waiting if e["state"] == "quarantined"]
+                doubt = all("unclear: " in (e["flags_json"] or "") for e in held)
+                block("G_UNCLEAR" if doubt else "G_INJECTION", "a reply is quarantined until the owner reviews it")
             elif waiting:
                 block("G_INBOX", f"{len(waiting)} unread reply from this person")
         if person and a.tool not in ("record_opt_out", "read_memory", "write_memory", "hand_to_owner", "order_status"):
