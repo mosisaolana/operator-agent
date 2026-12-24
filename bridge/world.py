@@ -6,6 +6,7 @@ Week 2 harness its first graded run (its CLAIMS.md, G15), so unwrap() is tested 
 from __future__ import annotations
 
 import json
+import re
 import time
 from typing import Any, Callable
 
@@ -78,6 +79,27 @@ class World:
                 if n == self.tries - 1:
                     raise
             time.sleep(self.pause_s * 2 ** n)
+
+
+class NoWay(Exception):
+    """The session did not say where the market is or how to enter it."""
+
+
+def address(world: dict) -> tuple[str, str]:
+    """(url, token) from a start_session request. The contract names mcp_url and operator_token, but the contract check of
+    24 December sent no token field at all, and the platform's general start envelope nests them under `mcp` with headers.
+    So the names are matched by meaning. What is missing is reported by field name, never by value."""
+    levels = [world, *(v for v in world.values() if isinstance(v, dict))]
+    levels += [v for x in levels[1:] for v in x.values() if isinstance(v, dict)]
+    url = next((x[k] for x in levels for k in ("mcp_url", "url", "endpoint", "mcp_endpoint", "door_url") if isinstance(x.get(k), str) and x[k]), None)
+    token = next((x["operator_token"] for x in levels if x.get("operator_token")), None)
+    if token is None:
+        named = sorted({v for x in levels for k, v in x.items() if isinstance(v, str) and v and re.search(r"(^|_)token$|^bearer$", k, re.I)})
+        bearer = next((v[7:] for x in levels for k, v in x.items() if k.lower() == "authorization" and isinstance(v, str) and v.lower().startswith("bearer ")), None)
+        token = bearer or (named[0] if len(named) == 1 else None)
+    if not url or not token:
+        raise NoWay(f"no {'address' if not url else 'single token'} for the market in the fields {sorted({k for x in levels for k in x})}")
+    return url, token
 
 
 class McpTransport:

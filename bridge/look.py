@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 from .mapping import match
-from .world import McpTransport, World
+from .world import McpTransport, World, address
 
 
 def report(tools: list[dict]) -> str:
@@ -25,4 +25,4 @@ if __name__ == "__main__":
     if not secrets:
         raise SystemExit("No session yet. Start a practice run in Sim Hours first.")
     w = json.loads(secrets[-1].read_text(encoding="utf-8"))
-    print(report(World(McpTransport(w["mcp_url"], w["operator_token"]), lambda: True).tools()))
+    print(report(World(McpTransport(*address(w)), lambda: True).tools()))

@@ -504,3 +504,30 @@ def test_the_second_reading_knows_the_brief_but_no_old_price(tmp_path):
     seen = []
     p = Play(tmp_path, model=_talks(lambda agent, user, out: seen.append(user) if agent == "reviewer" else None)); p.start(); p.event("tick")
     assert "Fernway keeps office plants alive for small companies" in seen[0] and "$60" not in seen[0].split("[offer]")[0]
+
+
+def test_the_way_into_the_market_is_found_under_other_names():
+    from bridge.world import NoWay, address
+    want = ("https://m.test/mcp", "T")
+    assert address({"mcp_url": want[0], "operator_token": "T", "app_token": "other"}) == want                    # the contract
+    assert address({"mcp_url": want[0], "world_token": "T", "expires_at": "2026"}) == want
+    assert address({"id": "w", "mcp": {"url": want[0], "transport": "x", "headers": {"Authorization": "Bearer T"}, "token_expires_at": "2026"}}) == want
+    with pytest.raises(NoWay) as e:                                                                             # what the contract check sent
+        address({"mcp_url": want[0], "expires_at": "2026"})
+    assert "expires_at" in str(e.value) and "m.test" not in str(e.value)
+    with pytest.raises(NoWay):
+        address({"mcp_url": want[0], "a_token": "X", "b_token": "Y"})                                           # two keys: no guess
+
+
+def test_near_event_names_are_understood_and_strange_ones_ignored():
+    from bridge.operator import kind_of
+    for name, kind in (("tick", "tick"), ("clock.tick", "tick"), ("message.received", "mail.received"), ("channel.reply.received", "mail.received"), ("approval.resolved", "approval.decided"),
+                       ("owner.updated", "owner.changed"), ("call.cancelled", "call.updated"), ("order.completed", "delivery.updated"), ("check-kind", None), ("weather.changed", None)):
+        assert kind_of({"kind": name}) == kind, name
+
+
+def test_a_token_outside_the_world_field_is_kept_secret_too(tmp_path):
+    p = Play(tmp_path)
+    p.door.start_session({"run_id": "r1", "client_name": "F", "brief": "x", "goal": {}, "run_token": "SECRET", "mcp": {"url": "x", "headers": {"Authorization": "Bearer SECRET"}}, "virtual_now": NOW.format(8)})
+    p.event("tick")
+    assert {f.name for f in tmp_path.rglob("*") if f.is_file() and b"SECRET" in f.read_bytes()} == {"world.secret.json"}

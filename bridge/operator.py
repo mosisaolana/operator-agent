@@ -20,7 +20,7 @@ from core.system import System
 
 from . import owner, payload
 from .mapping import FIELDS, STAGES, MissingValue, match, stage_word
-from .world import LATER, TRANSIENT, McpTransport, Stopped, World, WorldError
+from .world import LATER, TRANSIENT, McpTransport, NoWay, Stopped, World, WorldError, address
 
 CUSTOMER = re.compile(r"prospect|customer|client|buyer|lead contact|external|visitor", re.I)
 OWNER = re.compile(r"\b(owner|founder|ceo|managing director|principal)\b", re.I)
@@ -65,13 +65,32 @@ def make_system(state_dir, clock: Clock) -> System:
     return System(state_dir, clock=clock, mail=_Mail(), factory=_Factory(), **kw)
 
 
+KINDS = (("tick", r"tick|heartbeat"), ("approval.decided", r"approv.*(decid|resolv|grant|reject|approved|answer|updat)"),
+         ("mail.received", r"(mail|message|reply|inbox|channel).*(receiv|arriv|new|inbound|creat)"),
+         ("owner.changed", r"(owner|brief|price|policy|rule|offer|goal).*(chang|updat|revis)"), ("call.updated", r"(call|meeting|calendar).*(updat|chang|cancel|confirm|book|complet)"),
+         ("delivery.updated", r"(delivery|order|pilot).*(updat|chang|complet|accept|status|fail|releas)"))
+
+
+def kind_of(event: dict) -> str | None:
+    """The contract's six kinds, also under a near name. Each event must match exactly one of them."""
+    kind = str(event.get("kind") or "").lower()
+    if any(kind == k for k, _ in KINDS):
+        return kind
+    fits = [k for k, pattern in KINDS if re.search(pattern, kind)]
+    return fits[0] if len(fits) == 1 else None
+
+
 class MarketOperator:
     def __init__(self, model, connect=None, *, new_per_event: int = 6, pause_s: float = 3.0):
         self.model, self.new_per_event, self.pause_s = model, new_per_event, pause_s
-        self.connect = connect or (lambda w: McpTransport(w["mcp_url"], w["operator_token"]))
+        self.connect = connect or (lambda w: McpTransport(*address(w)))
         self.runs: dict[str, _Run] = {}
 
     def __call__(self, session, event: dict) -> dict:
+        if kind_of(event) is None:                          # nothing to do, so no reason to open the market
+            with (Path(session.system.state_dir) / "shapes.jsonl").open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"what": "unknown event", "kind": str(event.get("kind"))[:80], "shape": payload.shape(event.get("payload") or {})}) + "\n")
+            return {"status": "ignored", "summary": f"kind {event.get('kind')!r} is not known here"}
         run = self.runs.get(session.run_id)
         if run is None or run.s is not session.system:
             run = self.runs[session.run_id] = _Run(self, session)
@@ -382,12 +401,9 @@ class _Run:
     def handle(self, event: dict) -> dict:
         self._open()
         self.s.executor.restart_reconcile()
-        kind, p = str(event.get("kind")), payload.clean(event.get("payload") or {})
+        kind, p = kind_of(event), payload.clean(event.get("payload") or {})
         do = {"tick": self._tick, "mail.received": self._mail, "approval.decided": self._decided, "owner.changed": self._changed, "call.updated": self._call,
-              "delivery.updated": self._delivery}.get(kind)
-        if do is None:
-            self._note("unknown event", kind=kind, shape=payload.shape(p))
-            return {"status": "ignored", "summary": f"kind {kind!r} is not known here"}
+              "delivery.updated": self._delivery}[kind]
         if self.team.on_hold() and kind in ("tick", "approval.decided"):    # a yes given now may be a yes to old terms; it is asked again later
             out = {"outcome": "on hold until the owner's last change is clear", "read": self._read_inbox()}
         else:

@@ -72,8 +72,8 @@ class FrontDoor:
             old = self.db.execute("SELECT answer_json FROM runs WHERE run_id=?", (run_id,)).fetchone()
             if old:
                 return json.loads(old[0])
-            world = dict(request.get("world") or {})
-            public = {k: v for k, v in request.items() if k != "world"}
+            world = {**(request.get("world") or {}), **{k: request[k] for k in ("mcp", "headers") if k in request}}
+            public = {k: v for k, v in request.items() if k not in ("world", "mcp", "headers") and "token" not in k.lower()}
             self._write_secret(run_id, world)
             self._open(run_id, public)
             answer = {"accepted": True, "message": "session open"}
@@ -157,7 +157,7 @@ class FrontDoor:
                           "summary": str(got.get("summary", ""))[:2000]}
             except Exception as e:                    # keep the event; try again with the next one
                 session.system.tracer.write(trigger=event.get("kind"), event_id=event_id, tool="front_door",
-                                            outcome="deferred", reason=f"handler error {type(e).__name__}" + (f": {e}" if isinstance(e, SAFE_TO_QUOTE) else ""))
+                                            outcome="deferred", reason=f"handler error {type(e).__name__}" + (f": {e}" if isinstance(e, SAFE_TO_QUOTE) or type(e).__name__ == "NoWay" else ""))
                 answer, state = {"event_id": event_id, "status": "deferred", "summary": "could not finish; will retry"}, "retry"
         with self.lock:
             return self._answer(session.run_id, event, answer, state)
