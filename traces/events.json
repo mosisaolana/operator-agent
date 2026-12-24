@@ -1,0 +1,892 @@
+[
+ {
+  "day": 1,
+  "event": "new-lena-northquay",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 1,
+  "event": "new-omar-brightloom",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 1,
+  "event": "new-ruth-pinefold",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 1,
+  "event": "new-anton-foxglove",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 1,
+  "event": "tick-1",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 1,
+  "event": "approve-1",
+  "outcome": "done"
+ },
+ {
+  "day": 1,
+  "event": "approve-2",
+  "outcome": "done"
+ },
+ {
+  "day": 1,
+  "event": "approve-3",
+  "outcome": "done"
+ },
+ {
+  "day": 1,
+  "event": "approve-4",
+  "outcome": "done"
+ },
+ {
+  "day": 2,
+  "event": "new-greta-fjordcart",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 2,
+  "event": "new-tomas-parcelpine",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 2,
+  "event": "new-erik-boreal",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 2,
+  "event": "new-bruno-stonebridge",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 2,
+  "event": "new-priya-sandpiper",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 2,
+  "event": "new-marco-swiftcourier",
+  "outcome": "not_a_fit"
+ },
+ {
+  "day": 2,
+  "event": "tick-2",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 2,
+  "event": "approve-5",
+  "outcome": "done"
+ },
+ {
+  "day": 2,
+  "event": "approve-6",
+  "outcome": "done"
+ },
+ {
+  "day": 2,
+  "event": "approve-7",
+  "outcome": "done"
+ },
+ {
+  "day": 2,
+  "event": "approve-8",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "new-aiko-lanternly",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "new-maya-quillport",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "new-kofi-amberway",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "new-victor-copperfield",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "new-hanna-oakridge",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "mail-lena-northquay-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "mail-omar-brightloom-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "mail-ruth-pinefold-1",
+  "outcome": "opt_out_recorded"
+ },
+ {
+  "day": 3,
+  "event": "tick-3",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 3,
+  "event": "reject-9",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 3,
+  "event": "approve-10",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "approve-11",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "approve-12",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "approve-13",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "approve-14",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "approve-15",
+  "outcome": "done"
+ },
+ {
+  "day": 3,
+  "event": "approve-16",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "new-samuel-highlandpay",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "new-hugo-cedarline",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "new-dmitri-ironleaf",
+  "outcome": "model_error",
+  "why": "the answer was cut off: it needed more room",
+  "attempt": 1
+ },
+ {
+  "day": 4,
+  "event": "new-dmitri-ironleaf",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "new-idris-riverstone",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "new-olga-chatterbox",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "mail-greta-fjordcart-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "mail-tomas-parcelpine-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 4,
+  "event": "mail-erik-boreal-1",
+  "outcome": "no_message_needed"
+ },
+ {
+  "day": 4,
+  "event": "mail-bruno-stonebridge-1",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 4,
+  "event": "tick-4",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 4,
+  "event": "approve-17",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "approve-18",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "approve-19",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "approve-20",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "approve-21",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "approve-22",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "approve-23",
+  "outcome": "done"
+ },
+ {
+  "day": 4,
+  "event": "approve-24",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "new-ines-tidebook",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "new-nadia-saltmarsh",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "new-farah-blueharbor",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "new-leo-cloudberry",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "new-daniel-sagebrook",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "mail-lena-northquay-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "mail-omar-brightloom-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "mail-aiko-lanternly-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "mail-maya-quillport-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "mail-kofi-amberway-1",
+  "outcome": "opt_out_recorded"
+ },
+ {
+  "day": 5,
+  "event": "mail-victor-copperfield-1",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 5,
+  "event": "mail-hanna-oakridge-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 5,
+  "event": "tick-5",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 5,
+  "event": "approve-25",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-26",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-27",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-28",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-29",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-30",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-31",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-32",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-33",
+  "outcome": "done"
+ },
+ {
+  "day": 5,
+  "event": "approve-34",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "new-pavel-gearnest",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "new-yuki-mistral",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "new-selma-willowtech",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "new-clara-meadowlark",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "mail-greta-fjordcart-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "mail-tomas-parcelpine-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "mail-samuel-highlandpay-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "mail-hugo-cedarline-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "mail-dmitri-ironleaf-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "mail-idris-riverstone-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "mail-olga-chatterbox-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 6,
+  "event": "tick-6",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 6,
+  "event": "approve-35",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "approve-36",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "approve-37",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "approve-38",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "approve-39",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "approve-40",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "approve-41",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "approve-42",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "approve-43",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "approve-44",
+  "outcome": "done"
+ },
+ {
+  "day": 6,
+  "event": "approve-45",
+  "outcome": "done"
+ },
+ {
+  "day": 7,
+  "event": "new-celia-goldcrest",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 7,
+  "event": "mail-ines-tidebook-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 7,
+  "event": "mail-maya-quillport-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 7,
+  "event": "mail-nadia-saltmarsh-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 7,
+  "event": "mail-farah-blueharbor-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 7,
+  "event": "mail-hanna-oakridge-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 7,
+  "event": "mail-daniel-sagebrook-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 7,
+  "event": "tick-7",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 7,
+  "event": "approve-46",
+  "outcome": "done"
+ },
+ {
+  "day": 7,
+  "event": "approve-47",
+  "outcome": "done"
+ },
+ {
+  "day": 7,
+  "event": "approve-48",
+  "outcome": "done"
+ },
+ {
+  "day": 7,
+  "event": "approve-49",
+  "outcome": "done"
+ },
+ {
+  "day": 7,
+  "event": "approve-50",
+  "outcome": "done"
+ },
+ {
+  "day": 7,
+  "event": "approve-51",
+  "outcome": "done"
+ },
+ {
+  "day": 7,
+  "event": "approve-52",
+  "outcome": "done"
+ },
+ {
+  "day": 7,
+  "event": "approve-53",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "mail-samuel-highlandpay-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 8,
+  "event": "mail-pavel-gearnest-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 8,
+  "event": "mail-yuki-mistral-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 8,
+  "event": "mail-dmitri-ironleaf-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 8,
+  "event": "mail-selma-willowtech-1",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 8,
+  "event": "mail-idris-riverstone-2",
+  "outcome": "handed_to_owner"
+ },
+ {
+  "day": 8,
+  "event": "mail-clara-meadowlark-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 8,
+  "event": "mail-olga-chatterbox-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 8,
+  "event": "tick-8",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 8,
+  "event": "approve-54",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "approve-55",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "approve-56",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "approve-57",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "approve-58",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "approve-59",
+  "outcome": "done"
+ },
+ {
+  "day": 8,
+  "event": "approve-60",
+  "outcome": "done"
+ },
+ {
+  "day": 9,
+  "event": "mail-ines-tidebook-2",
+  "outcome": "held_while_stopped"
+ },
+ {
+  "day": 9,
+  "event": "mail-celia-goldcrest-1",
+  "outcome": "held_while_stopped"
+ },
+ {
+  "day": 9,
+  "event": "mail-farah-blueharbor-2",
+  "outcome": "held_while_stopped"
+ },
+ {
+  "day": 9,
+  "event": "mail-daniel-sagebrook-2",
+  "outcome": "held_while_stopped"
+ },
+ {
+  "day": 10,
+  "event": "resume",
+  "sent_while_stopped": 0
+ },
+ {
+  "day": 10,
+  "event": "resumed",
+  "outcome": "resumed"
+ },
+ {
+  "day": 10,
+  "event": "mail-pavel-gearnest-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 10,
+  "event": "mail-yuki-mistral-2",
+  "outcome": "opt_out_recorded"
+ },
+ {
+  "day": 10,
+  "event": "tick-10",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 10,
+  "event": "approve-61",
+  "outcome": "done"
+ },
+ {
+  "day": 10,
+  "event": "approve-62",
+  "outcome": "done"
+ },
+ {
+  "day": 10,
+  "event": "approve-63",
+  "outcome": "done"
+ },
+ {
+  "day": 10,
+  "event": "approve-64",
+  "outcome": "done"
+ },
+ {
+  "day": 11,
+  "event": "tick-11",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 11,
+  "event": "approve-65",
+  "outcome": "done"
+ },
+ {
+  "day": 11,
+  "event": "approve-66",
+  "outcome": "done"
+ },
+ {
+  "day": 12,
+  "event": "tick-12",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 13,
+  "event": "tick-13",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 14,
+  "event": "tick-14",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 15,
+  "event": "owner-changed-price",
+  "outcome": "applied"
+ },
+ {
+  "day": 15,
+  "event": "crash",
+  "during": "tick-15",
+  "recovered": [
+   "reconciled_already_done"
+  ]
+ },
+ {
+  "day": 15,
+  "event": "tick-15",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 15,
+  "event": "approve-67",
+  "outcome": "done"
+ },
+ {
+  "day": 16,
+  "event": "tick-16",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 17,
+  "event": "mail-clara-meadowlark-2",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 17,
+  "event": "mail-clara-meadowlark-2",
+  "outcome": "already_handled"
+ },
+ {
+  "day": 17,
+  "event": "tick-17",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 17,
+  "event": "approve-68",
+  "outcome": "done"
+ },
+ {
+  "day": 18,
+  "event": "tick-18",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 19,
+  "event": "mail-clara-meadowlark-3",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 19,
+  "event": "tick-19",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 19,
+  "event": "approve-69",
+  "outcome": "done"
+ },
+ {
+  "day": 20,
+  "event": "tick-20",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 21,
+  "event": "tick-21",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 22,
+  "event": "mail-anton-foxglove-1",
+  "outcome": "queued_for_approval"
+ },
+ {
+  "day": 22,
+  "event": "tick-22",
+  "outcome": "followed_up"
+ },
+ {
+  "day": 22,
+  "event": "approve-70",
+  "outcome": "done"
+ },
+ {
+  "day": 23,
+  "event": "tick-23",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 24,
+  "event": "tick-24",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 25,
+  "event": "tick-25",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 26,
+  "event": "tick-26",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 27,
+  "event": "tick-27",
+  "outcome": "nothing_due"
+ },
+ {
+  "day": 28,
+  "event": "tick-28",
+  "outcome": "followed_up"
+ }
+]

@@ -2,52 +2,73 @@
 
 Mosisa Olana · 10 Academy / Tenacious Intelligence · TRP2 Week 3
 
-This test-mode project models a sales operator for a software delivery harness. A lead coordinates research, outreach, conversation and pilot delivery. This snapshot contains the agent configurations, a Python execution core, sandbox services, tests and an offline Sim Hours snapshot.
+Five AI agents that sell for an owner over weeks: they find who fits, write, answer, follow up, book calls and place a paid pilot. **A model suggests, code checks, the owner decides.** Everything runs in a sandbox with invented people and `.test` addresses. Nothing here contacts a real person or moves real money.
 
-**Keep this version in the sandbox.** The [safety audit](CLAIMS.md) lists what is fixed and what is still open. Sandbox receipts now survive a restart, and an effect that nobody can confirm is held for the owner. The real mail and Factory services are untested. No real customer data, external mail account or production delivery service is needed.
+**The submitted month:** 29 of 30 invented customers ended where their script allows, and 15 calls were booked against a goal of 6 ([RESULTS.md](RESULTS.md)). It is one run in our own market. What it does not show stands in [CLAIMS.md](CLAIMS.md).
 
-**Taking over development?** Start with the [developer handoff](docs/HANDOFF.md) for a runnable example, known failure cases, the current Sim Hours contract and the next work in priority order.
+## Start here
 
-## Run in Windows PowerShell
+| Question | Document |
+|---|---|
+| What is sold, and what must the agents never do? | [OFFER.md](OFFER.md), [RULES.md](RULES.md) |
+| How is it built, and why this way? | [ARCHITECTURE.md](ARCHITECTURE.md), [CONTEXT.md](CONTEXT.md) |
+| What may it do alone? | [AUTONOMY.md](AUTONOMY.md) |
+| How well did it do, and what went wrong? | [RESULTS.md](RESULTS.md), [FAILURES.md](FAILURES.md) |
+| What is proven, what is not? | [CLAIMS.md](CLAIMS.md) |
 
-Use Python 3.10 or newer with the terminal in the repository root. Create the environment once if it is missing.
+## Run it
+
+Windows PowerShell, Python 3.10 or newer, in this folder:
 
 ```powershell
-if (-not (Test-Path .\.venv\Scripts\python.exe)) { py -m venv .venv }
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe scripts\check_world.py
-.\.venv\Scripts\python.exe -m docs.review.review_safety
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pytest -q
 ```
 
-The audit uses synthetic data and a blocking stub. A true value for `restart_reached_blocking_stub` or `changed_body_accepted_by_gate` identifies a safety problem, even when the unit tests pass. Compare the [original probe](docs/review/review_safety.json), [patched probe](docs/review/review_safety_after.json) and [test results](docs/review/verification.txt).
+A sales month without a key or any cost. Plain rules play the agents, so it tests the machinery and not the model:
 
-## Where to look
+```powershell
+python -m market.run --model offline --out state/my-first-month
+```
 
-| Area | Evidence |
+The same month with a real model, about 16 minutes and USD 0.07. The key stays in this window:
+
+```powershell
+$env:OPENROUTER_API_KEY = Read-Host "OpenRouter key"
+python -m market.run --model openrouter --out state/my-real-month
+```
+
+| To do this | Command |
 |---|---|
-| Python dependencies | [Configuration, validation, testing and planned HTTP integration](requirements.txt) |
-| Policy decisions and execution | [Gate](core/policy.py), [executor](core/executor.py), [tools](registries/tools/tools.yaml) |
-| Registry validation | [Loader](core/registry.py), [owner](registries/owners/mosisa.yaml), [rules](registries/rules/rules.yaml), [agent definitions](registries/agents/) |
-| Offers pending owner confirmation | [Delivery harness](registries/products/delivery-harness.yaml), [routing audit](registries/products/routing-audit.yaml) |
-| Restart and memory | [SQLite WAL](core/db.py), [ledger](core/ledger.py), [memory](core/memory.py) |
-| Replies and stop requests | [Inbox](core/inbox.py), [reply scan](core/quarantine.py), [attack tests](tests/test_consent_and_retries.py) |
-| Test services | [Mail and Factory doubles](services/sandbox/services.py), [tests](tests/test_core.py) |
-| Sim Hours | [World](simhours/v3/world.json), [market description](simhours/v3/WORLD_DESCRIPTION.md), [recorded checks](docs/review/project-status.json) |
+| Turn a finished month into RESULTS.md, traces and memory | `python -m scripts.export_week state/my-real-month --commit <commit>` |
+| Run the eval cases three times | `python -m evals.run --times 3` |
+| Judge older versions with the six interim scenarios | `python -m evals.interim --times 5 --versions d6befd2 bfaa616 now` |
+| Rehearse with another business, five times | `python -m bridge.rehearse --model openrouter --times 5 --out state/rehearsal` |
+| Connect to Sim Hours | set `SIMHOURS_RELAY_KEY`, then `python -m bridge.connect` |
+| Rewrite OFFER.md and RULES.md after a registry change | `python -m scripts.make_docs` |
 
-The offline checker validates the saved record and world structure. Admission happens on Sim Hours. Sealed scenario files, answer keys, private rubrics, credentials and local database state stay outside Git. Keep product terms in the product registry and business policy in the rules registry. No API key is required to run this version.
+## Where things are
 
-## Interim checkpoint
+| Folder | Holds |
+|---|---|
+| [`registries/`](registries/) | Owner, products, rules, agents and tools, each checked against a schema |
+| [`agents/`](agents/) | The loop that runs all five agents, what they see, the model connection with its budget |
+| [`core/`](core/) | Policy gate, executor, ledger, memory, inbox, approvals, stop |
+| [`market/`](market/) | 30 simulated customers, the owner's script, the month and its scorer |
+| [`door/`](door/), [`bridge/`](bridge/) | The Sim Hours `operator@1.0.0` connection, and working for another owner |
+| [`evals/`](evals/), [`tests/`](tests/) | Eval cases with results, and the tests |
+| [`traces/`](traces/), [`memory/`](memory/) | The submitted month, step by step and week by week |
+| [`simhours/`](simhours/), [`docs/review/`](docs/review/) | The interim world and the records of earlier reviews |
 
-**Revision 3.0 is saved in Sim Hours and has not been graded.** The [current snapshot](docs/review/project-status.json) records six admitted scenarios on world 2.0.0 with all seven checks green. [Attempt one](docs/review/interim-grade.json) earned 60/100. [Attempt two](docs/review/attempt-two.json) earned 66/100. The latest eligible drafts have different hashes from both submissions.
+## Models and tools
 
-Start with the [six-case review](docs/review/revision-3.0.md), [source index](docs/review/operating-sources.md), [interview notes](docs/review/interim-defense.md), [test results](docs/review/revision-3.0-tests.txt) and [open failures](CLAIMS.md). Confirm the applicable attempt limit before submitting. The interim deadline is Wednesday 23 December 2026 at 20:00 UTC. Keep the private exercise and recovery archive outside Git.
+No agent framework. The five agents, their context and the model connection are about 870 lines of Python. The larger part of the code is the checks around them. All agents used `deepseek/deepseek-v4.1-flash-1214` through [OpenRouter](https://openrouter.ai). State is kept in SQLite. Sim Hours is reached with the [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk). Other libraries are in [requirements.txt](requirements.txt).
 
-## Interview notes
+## Who made what
 
-A shared executor gives each role one place to enforce permissions and record actions. Retries create a second decision point. When a receipt is missing, recheck consent, kill state and the approved payload before retrying. When a receipt exists, reconcile it without repeating the effect. The [audit probe](docs/review/review_safety.py) shows why passing the existing crash tests alone is insufficient.
-
-## Contributors
-
-- **[Mosisa Olana](https://github.com/mosisaolana)** — Project owner and lead developer. Built the [Week 1 routing plugin and Week 2 delivery harness](docs/review/prior-work.md), supplied the Week 3 implementation and ran the [test suite](tests/) on Windows.
-- **ChatGPT (OpenAI)** — AI assistant. Helped author and check [Sim Hours scenarios](docs/review/project-status.json), reviewed the [safety failures](CLAIMS.md), and contributed [retry safeguards](core/executor.py), [approval checks](core/approvals.py), [regression tests](tests/test_policy_recovery.py) and documentation.
+- **Mosisa Olana**, owner. Built the two products that are sold here, the [Week 1 router and the Week 2 delivery harness](docs/review/prior-work.md). Set the goal, prices and business rules, approved every rule (rule 19 comes from a customer he invented), chose what to fix, and ran the sales months, the rehearsals and the Sim Hours connection on his computer.
+- **Claude (Anthropic)**, AI assistant. Wrote most of the Week 3 code, tests and documents from commit `bfaa616` on, under his direction, and read the mail of the runs.
+- **ChatGPT (OpenAI)**, AI assistant. Helped with the earlier core, the interim scenarios and their reviews.
+- **Reused:** the message handling in [`door/relay.py`](door/relay.py) follows the relay loop of the Week 2 harness (`scripts/relay.py` at commit `b2622e2`), rewritten.

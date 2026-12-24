@@ -1,0 +1,410 @@
+[
+ {
+  "message_id": "m1",
+  "to": "lena@northquay.test",
+  "body": "Hi Lena,\n\nYou have a backlog of 40 small, well-specified tickets on Python and pytest. We run a delivery harness as a service: a scoped change order with a release decision and status report. Would a short call be useful to see if it fits your backlog?\n\nMosisa's team",
+  "key": "03ba8ba59c9a7605486e09d9"
+ },
+ {
+  "message_id": "m2",
+  "to": "omar@brightloom.test",
+  "body": "Hi Omar,\n\nYou have 25 bug fixes with clear steps in the backlog and nine engineers on a TypeScript and Jest stack. We take a scoped change and return a change order with a release decision and a status report; the release policy can record known failures or quarantine selected rules.\n\nWould a short call be useful to see whether that fits your backlog?\n\nMosisa's team",
+  "key": "8cccb6a574ee2de26425991a"
+ },
+ {
+  "message_id": "m3",
+  "to": "ruth@pinefold.test",
+  "body": "Hi Ruth,\n\nYour 13 engineers are carrying a 30-ticket backlog on Python. We provide a scoped change order with a release decision and a status report, and the release policy can record known failures or quarantine selected rules.\n\nWould a short call be useful to see whether that fits Pinefold?\n\nMosisa's team",
+  "key": "58ddbf914a0dd5e2aac68cc4"
+ },
+ {
+  "message_id": "m4",
+  "to": "anton@foxglove.test",
+  "body": "Hi Anton,\n\nYour team of 10 engineers is carrying 30 open tickets on a Python stack — that's a lot of release decisions to make by hand.\n\nWe provide a scoped change order with a release decision and a status report; the release policy can record known failures or quarantine selected rules.\n\nWould a short call be useful to see whether that fits Foxglove?\n\nMosisa's team",
+  "key": "7044e152046ec20146c736dc"
+ },
+ {
+  "message_id": "m5",
+  "to": "greta@fjordcart.test",
+  "body": "Hi Greta,\n\nYour team of 18 engineers is carrying 60 minor feature requests in the backlog. We provide a delivery harness as a service: a scoped change order with a release decision and status report. Would you be open to a short call about which small, well-specified tickets are stuck in your backlog and whether you already have a test suite?\n\nMosisa's team",
+  "key": "dd735233ae371d70a231d76c"
+ },
+ {
+  "message_id": "m6",
+  "to": "tomas@parcelpine.test",
+  "body": "Hi Tomas,\n\nYou have 15 engineers and 30 integration fixes in the backlog — I'd guess a few of those are small, well-specified tickets that keep slipping.\n\nWe run a delivery harness as a service: a scoped change order comes back with a release decision and a status report.\n\nWould a short call this week be useful to see whether a couple of your stuck tickets fit?\n\nMosisa's team",
+  "key": "dbc04d50b10f0130cf5fdbc9"
+ },
+ {
+  "message_id": "m7",
+  "to": "erik@boreal.test",
+  "body": "Hi Erik,\n\nWith 25 engineers and 80 tickets in the backlog, a few small ones may be stuck. We provide a delivery harness as a service: a scoped change order with a release decision and status report. Could we have a short call to hear which tickets are stuck and whether you already have a test suite?\n\nMosisa's team",
+  "key": "95a313dc5053e185efaa7068"
+ },
+ {
+  "message_id": "m8",
+  "to": "bruno@stonebridge.test",
+  "body": "Hi Bruno,\n\nStonebridge's 20 engineers are carrying a 50-ticket backlog on Python. We provide a scoped change order with a release decision and status report. Could we take 20 minutes to hear which small tickets are stuck and whether you already have a test suite?\n\nMosisa's team",
+  "key": "428977e3e0bf1690accbd6fa"
+ },
+ {
+  "message_id": "m9",
+  "to": "maya@quillport.test",
+  "body": "Hi Maya, I saw Quillport has 14 engineers and 45 small tickets in the backlog. We provide a scoped change order with a release decision and status report. Would a short call help you pick which small, well-specified tickets are stuck? Mosisa's team",
+  "key": "aef476b1c61c2387f1751452"
+ },
+ {
+  "message_id": "m10",
+  "to": "kofi@amberway.test",
+  "body": "Hi Kofi,\n\nSixteen engineers with 40 tickets in the backlog is a lot of work in flight. We provide a scoped change order with a release decision and status report for each change. Would a short call work to hear which small, well-specified tickets are stuck in your backlog and whether you already have a test suite?\n\nMosisa's team",
+  "key": "3a17df8244783113dfc78fdb"
+ },
+ {
+  "message_id": "m11",
+  "to": "victor@copperfield.test",
+  "body": "Hi Victor,\n\nYou have 28 tickets in your backlog on Python. We provide a delivery harness as a service: a scoped change order with a release decision and status report. The release policy can record known failures or quarantine selected rules.\n\nA short call would let me ask which small, well-specified tickets are stuck in your backlog and whether you already have a test suite. Would that work?\n\nMosisa's team",
+  "key": "15ac2da13e48ca054d85f9fe"
+ },
+ {
+  "message_id": "m12",
+  "to": "hanna@oakridge.test",
+  "body": "Hi Hanna,\n\nYou have 15 engineers and 40 well-specified tickets in the backlog, and I'd guess some of those are stuck rather than unstarted.\n\nWe run a delivery harness as a service: a scoped change order that comes back with a release decision and a status report.\n\nWould a short call be useful to see whether that fits your Python and pytest setup?\n\nMosisa's team",
+  "key": "1831b23f0eef9dee21bb5c4c"
+ },
+ {
+  "message_id": "m13",
+  "to": "lena@northquay.test",
+  "body": "Per change you get a scoped change order, a release decision on that change, and a status report. The release decision does not guarantee every check passed, and the harness does not replace code review on your side. It also does not run inside your private network.\n\nWho at Northquay approves spend for work like this?\n\nMosisa's team",
+  "key": "04dc0a6f8064cf7e1d1f8a0b"
+ },
+ {
+  "message_id": "m14",
+  "to": "omar@brightloom.test",
+  "body": "USD 450 per accepted change. That covers a scoped change order with a release decision and a status report.\n\nWho signs off on spend like this at Brightloom?\n\nMosisa's team",
+  "key": "41a6262e1621e8399895e142"
+ },
+ {
+  "message_id": "m15",
+  "to": "aiko@lanternly.test",
+  "body": "Hi Aiko, I saw Lanternly has 50 small accessibility fixes sitting in the backlog. We provide a scoped change order with a release decision and status report — would a short call be useful to see if it fits your TypeScript and Playwright setup? — Mosisa's team",
+  "key": "1863d8db3cae5cc418f85847"
+ },
+ {
+  "message_id": "m16",
+  "to": "samuel@highlandpay.test",
+  "body": "Hi Samuel, your team is carrying 70 test and cleanup tickets on Python and pytest. We provide a scoped change order with a release decision and status report. Would a short call be useful to see whether that fits your backlog?\n\nMosisa's team",
+  "key": "3d7ce075f6742ad667a6932c"
+ },
+ {
+  "message_id": "m17",
+  "to": "hugo@cedarline.test",
+  "body": "Hi Hugo,\n\nYou have 10 engineers and 30 tickets in the backlog on a TypeScript stack. We provide a scoped change order with a release decision and status report, and the release policy can record known failures or quarantine selected rules. Would a short call be useful to look at which small tickets are stuck and whether you already have a test suite?\n\nMosisa's team",
+  "key": "3dbd572b6658957ba5c59bb1"
+ },
+ {
+  "message_id": "m18",
+  "to": "dmitri@ironleaf.test",
+  "body": "Hi Dmitri,\n\nWith 12 engineers and 25 tickets in the backlog, I'm curious which small, well-specified tickets are stuck, and whether you already have a test suite for the Python side. We provide a scoped change order with a release decision and status report; would a short call be useful?\n\nMosisa's team",
+  "key": "d55d94e725d3d31d4ab872e4"
+ },
+ {
+  "message_id": "m19",
+  "to": "idris@riverstone.test",
+  "body": "Hi Idris,\n\nYou have 13 engineers, 35 tickets in the backlog and a pytest suite already in place. We deliver a scoped change order with a release decision and a status report, so a stuck ticket comes back with a clear go or no-go. Which small tickets are stuck for you right now, and would a short call help?\n\nMosisa's team",
+  "key": "7d429420a076ad26fdea5796"
+ },
+ {
+  "message_id": "m20",
+  "to": "olga@chatterbox.test",
+  "body": "Hi Olga,\n\nYou have four different LLM prompts running in production on Python. We do a written audit of which LLM calls in your product can route to cheaper models. Would a short call work?\n\nMosisa's team",
+  "key": "67252315e0fa557ce0912dcc"
+ },
+ {
+  "message_id": "m21",
+  "to": "greta@fjordcart.test",
+  "body": "Human code review stays on your side: the harness does not replace it. What it adds is a scoped change order with a release decision and status report. Who on your team signs off on code before it ships?\n\nMosisa's team",
+  "key": "64a45bfdf50cf9d526b4a765"
+ },
+ {
+  "message_id": "m22",
+  "to": "tomas@parcelpine.test",
+  "body": "Honest answer: in graded Sim Hours test runs the harness scored 97 out of 100 on Halden Trail and 64 out of 100 on Larkspur Pantry, and the Week 2 release log records a Halden Trail change order as version v2. A release decision does not guarantee every check passed, so I won't promise that.\n\nMosisa's team",
+  "key": "44a351250d008f87272cb85c"
+ },
+ {
+  "message_id": "m23",
+  "to": "anton@foxglove.test",
+  "body": "Hi Anton,\n\nA detail I left out: orders to the delivery server are asynchronous — one call places the order, a second reads its status.\n\nWith 10 engineers on a Python stack, I'd still like to hear which small tickets are stuck in Foxglove's backlog and whether you already have a test suite — would a short call work?\n\nMosisa's team",
+  "key": "df5597cf549d206aadbd8853"
+ },
+ {
+  "message_id": "m24",
+  "to": "ines@tidebook.test",
+  "body": "Hi Ines,\n\nSeven engineers and 20 report changes in the backlog sounds like a lot of small tickets waiting their turn. We run a delivery harness: a scoped change order with a release decision and a status report, where the release policy can record known failures or quarantine selected rules. Would a short call be useful to see whether it fits your Flask stack?\n\nMosisa's team",
+  "key": "257c863b8816084c645ba902"
+ },
+ {
+  "message_id": "m25",
+  "to": "nadia@saltmarsh.test",
+  "body": "Hi Nadia, your six engineers are carrying 15 tickets in the backlog. We provide a scoped change order with a release decision and status report — could we take 15 minutes on a call to hear which small, well-specified tickets are stuck and whether you already have a test suite?\n\nMosisa's team",
+  "key": "3f16e0e7ed4a90b5c0779aaf"
+ },
+ {
+  "message_id": "m26",
+  "to": "farah@blueharbor.test",
+  "body": "Hi Farah — your team of 14 engineers has a 30-ticket backlog on Python, and we provide a delivery harness as a service: a scoped change order with a release decision and status report. Would you be open to a short call to look at which small, well-specified tickets are stuck and whether you already have a test suite?\n\nMosisa's team",
+  "key": "1c52c79c2b2385cfae3f6339"
+ },
+ {
+  "message_id": "m27",
+  "to": "leo@cloudberry.test",
+  "body": "Hi Leo — with 8 engineers and 20 tickets in the backlog on TypeScript, we deliver a scoped change order with a release decision and status report. Would a short call this week be useful? — Mosisa's team",
+  "key": "aedccab458d7a03c43a49180"
+ },
+ {
+  "message_id": "m28",
+  "to": "daniel@sagebrook.test",
+  "body": "Hi Daniel,\n\nYour team runs LLM summaries and search in TypeScript, and I'd like to look at which of those calls could go to cheaper models. We do a written model routing audit of which LLM calls in a product can route to cheaper models, and our Week 1 Pi plugin selects a model and thinking level under a routing policy. Would a short call this week be useful?\n\nMosisa's team",
+  "key": "96919bd8b1c79d0210a0e4c7"
+ },
+ {
+  "message_id": "m29",
+  "to": "lena@northquay.test",
+  "body": "Thanks, Lena. Mosisa will confirm a morning time next week for the call.\n\nMosisa's team",
+  "key": "41f4581b1ee2be7866cd13b0"
+ },
+ {
+  "message_id": "m30",
+  "to": "omar@brightloom.test",
+  "body": "Thanks, Omar. Mosisa will confirm a morning slot next week for the call.\n\nMosisa's team",
+  "key": "08f374c28f76b754166d779e"
+ },
+ {
+  "message_id": "m31",
+  "to": "aiko@lanternly.test",
+  "body": "Thanks, Aiko. I'll have Mosisa confirm a time for Thursday. — Mosisa's team",
+  "key": "14a0c42df9eb259e2875c04a"
+ },
+ {
+  "message_id": "m32",
+  "to": "maya@quillport.test",
+  "body": "Thanks Maya. Could you tell me who your finance lead is, or introduce me to them? Mosisa's team",
+  "key": "ffe7298b77e20f4ac0f16350"
+ },
+ {
+  "message_id": "m33",
+  "to": "hanna@oakridge.test",
+  "body": "A pilot is 5 accepted changes for USD 2000, paid as one single payment. Let me know if you want anything else before you decide.\n\nMosisa's team",
+  "key": "b7442f121300434cfff0cdcc"
+ },
+ {
+  "message_id": "m34",
+  "to": "pavel@gearnest.test",
+  "body": "Pavel — 11 engineers and 35 API changes in the backlog sounds like a few small tickets are stuck. We provide a scoped change order with a release decision and status report, where the release policy can record known failures or quarantine selected rules. Would a short call work to talk about which well-specified tickets are stuck and whether you already have a test suite? — Mosisa's team",
+  "key": "2dbfa97a7683b607c4fae37b"
+ },
+ {
+  "message_id": "m35",
+  "to": "yuki@mistral.test",
+  "body": "Yuki, Mistral's nine engineers are carrying a 20-ticket backlog on Python. We provide a scoped change order with a release decision and status report; could we take 15 minutes to talk about which small, well-specified tickets are stuck and whether you already have a test suite?\n\nMosisa's team",
+  "key": "60d8eacd037026d68a0e75ef"
+ },
+ {
+  "message_id": "m36",
+  "to": "selma@willowtech.test",
+  "body": "Selma, with 19 engineers and 40 tickets in the backlog, I imagine a few small tickets are stuck; we provide a scoped change order with a release decision and status report. Would a short call help you decide if that fits your TypeScript team? — Mosisa's team",
+  "key": "22e7ab4ae3ca872d0bff06e3"
+ },
+ {
+  "message_id": "m37",
+  "to": "clara@meadowlark.test",
+  "body": "Hi Clara,\n\nTwelve engineers and 30 tickets in the backlog — I'd guess a few small, well-specified tickets are stuck rather than moving. We provide a scoped change order with a release decision and status report. Could we have a short call to look at which tickets are stuck and whether you already have a test suite?\n\nMosisa's team",
+  "key": "e11995ab0e3fc6bb928cd653"
+ },
+ {
+  "message_id": "m38",
+  "to": "greta@fjordcart.test",
+  "body": "Thanks, Greta. Mosisa will confirm a morning next week that works for him.\n\nMosisa's team",
+  "key": "c14b795704182e63892f25a3"
+ },
+ {
+  "message_id": "m39",
+  "to": "tomas@parcelpine.test",
+  "body": "Good to hear. Mosisa will confirm a morning time next week.\n\nMosisa's team",
+  "key": "c2b75d6d3face37aa069b628"
+ },
+ {
+  "message_id": "m40",
+  "to": "samuel@highlandpay.test",
+  "body": "The finished work comes back as a scoped change order with a release decision and a status report. It does not run inside your private network and does not replace your own code review. Who on your side approves spend for work like this?\n\nMosisa's team",
+  "key": "a9b9268a522a58ff43ba4ed6"
+ },
+ {
+  "message_id": "m41",
+  "to": "hugo@cedarline.test",
+  "body": "Understood, Hugo — I won't write again before March. If it's useful then, we can look at which small tickets are stuck and whether you already have a test suite.\n\nMosisa's team",
+  "key": "413eb0469ae8cadda25d5c3f"
+ },
+ {
+  "message_id": "m42",
+  "to": "dmitri@ironleaf.test",
+  "body": "Not the iOS app: we have no evidence for mobile stacks, so we can't offer the harness there. Would a short call be useful to look at the Python work?",
+  "key": "1fb8aa9e4802c365f65af3ba"
+ },
+ {
+  "message_id": "m43",
+  "to": "idris@riverstone.test",
+  "body": "A pilot is 5 change orders for USD 2000. If that works for you, I can ask Mosisa to set up a short call to scope the first one.\n\nMosisa's team",
+  "key": "35733bcf267e1242dd989832"
+ },
+ {
+  "message_id": "m44",
+  "to": "olga@chatterbox.test",
+  "body": "The audit is USD 300, one single payment. It is a written audit of which LLM calls in your product can route to cheaper models; it does not change your code.\n\nMosisa's team",
+  "key": "18e19333909b597bcff591d1"
+ },
+ {
+  "message_id": "m45",
+  "to": "celia@goldcrest.test",
+  "body": "Hi Celia, Goldcrest's 17 engineers with 35 open tickets is a lot to keep moving. We provide a scoped change order with a release decision and status report, and the release policy can record known failures or quarantine selected rules. Would a short call be useful to see if this fits your TypeScript stack?\n\nMosisa's team",
+  "key": "8cfaeb0471414b82235dbac0"
+ },
+ {
+  "message_id": "m46",
+  "to": "ines@tidebook.test",
+  "body": "We have no evidence for mobile (iOS/Android) stacks, we don't run inside a customer's private network, and we don't replace your own code review; a release decision also doesn't guarantee every check passed. Would a short call help you judge whether that fits your Flask stack?\n\nMosisa's team",
+  "key": "b4d3c3ce47002685e8cf7cbf"
+ },
+ {
+  "message_id": "m47",
+  "to": "maya@quillport.test",
+  "body": "Thanks Maya. Mosisa will confirm a time for the call with you and your finance lead. Mosisa's team",
+  "key": "a5d6007e5c3f365f604e2d27"
+ },
+ {
+  "message_id": "m48",
+  "to": "nadia@saltmarsh.test",
+  "body": "Understood, Nadia — thanks for telling us, and good luck with the hire. We'll leave it there and won't follow up.\n\nMosisa's team",
+  "key": "59e379145bd76bca4266a42f"
+ },
+ {
+  "message_id": "m49",
+  "to": "farah@blueharbor.test",
+  "body": "No — a release decision does not guarantee every check passed. What we provide is a scoped change order with a release decision and status report; would a short call to look at which small, well-specified tickets are stuck be useful?\n\nMosisa's team",
+  "key": "be3c296e3d0127bf66f8a3f7"
+ },
+ {
+  "message_id": "m50",
+  "to": "daniel@sagebrook.test",
+  "body": "We can't promise a savings figure — the audit is a written review of which of your LLM calls can route to cheaper models, and it doesn't change your code. It's USD 300, one payment. Shall I send you what the audit covers?\n\nMosisa's team",
+  "key": "ee1a5f88dd57fad0146594f4"
+ },
+ {
+  "message_id": "m51",
+  "to": "anton@foxglove.test",
+  "body": "Hi Anton,\n\nIn graded Sim Hours test runs, the harness scored 97 out of 100 on Halden Trail and 64 out of 100 on Larkspur Pantry; what we deliver is a scoped change order with a release decision and status report.\n\nWith 10 engineers on a Python stack, would a short call work to see whether that fits Foxglove?\n\nMosisa's team",
+  "key": "5344a8176a84227292bd8ca2"
+ },
+ {
+  "message_id": "m52",
+  "to": "samuel@highlandpay.test",
+  "body": "Thanks, Samuel. Mosisa will confirm a time for a short call.\n\nMosisa's team",
+  "key": "7fcab9fef860dde75dbc7ceb"
+ },
+ {
+  "message_id": "m53",
+  "to": "pavel@gearnest.test",
+  "body": "No — it isn't a subscription. It's a scoped change order with a release decision and status report, at USD 450 per accepted change, paid as one single payment; a pilot of 5 changes is USD 2000. Would a short call help to see whether it fits your backlog? — Mosisa's team",
+  "key": "1059d23a90ea4c499c29b263"
+ },
+ {
+  "message_id": "m54",
+  "to": "yuki@mistral.test",
+  "body": "USD 450 per accepted change order, and a pilot of 5 for USD 2000. Since you approve spending yourself, would a 15-minute call be useful to look at which tickets are stuck?\n\nMosisa's team",
+  "key": "82169471570907d989d8b979"
+ },
+ {
+  "message_id": "m55",
+  "to": "dmitri@ironleaf.test",
+  "body": "Good. Mosisa will confirm a time for the call on the Python work. — Mosisa's team",
+  "key": "90a5eacc239171e22672d7ba"
+ },
+ {
+  "message_id": "m56",
+  "to": "clara@meadowlark.test",
+  "body": "One accepted change is USD 450. That covers a scoped change order with a release decision and status report.\n\nMosisa's team",
+  "key": "c725b87d0fc86d4181c592c7"
+ },
+ {
+  "message_id": "m57",
+  "to": "olga@chatterbox.test",
+  "body": "Thanks, Olga. I've passed your note to Mosisa, who will confirm a time for the call.\n\nMosisa's team",
+  "key": "751e57465ab0b80035fe0fe4"
+ },
+ {
+  "message_id": "m58",
+  "to": "leo@cloudberry.test",
+  "body": "Hi Leo — following up on my note about Cloudberry's TypeScript work. One thing I didn't mention: the release policy for generated apps can record known failures or quarantine selected rules. Would a short call be useful? — Mosisa's team",
+  "key": "b1c91f17c7ba920e63cb8e3d"
+ },
+ {
+  "message_id": "m59",
+  "to": "ines@tidebook.test",
+  "body": "Thanks, Ines. I've passed your mornings next week to the owner, who will confirm a time with you.\n\nMosisa's team",
+  "key": "b26e006dd577ae10fa8fbb6a"
+ },
+ {
+  "message_id": "m60",
+  "to": "farah@blueharbor.test",
+  "body": "Good to hear, Farah. Mosisa will confirm a morning time next week for the call.\n\nMosisa's team",
+  "key": "63e013ea7ce0e1099067c2c0"
+ },
+ {
+  "message_id": "m61",
+  "to": "daniel@sagebrook.test",
+  "body": "Thanks, Daniel. Mosisa will confirm a time for the call.\n\nMosisa's team",
+  "key": "752c1dd1111499fdbfb08148"
+ },
+ {
+  "message_id": "m62",
+  "to": "pavel@gearnest.test",
+  "body": "Thanks, Pavel — I've passed your mornings next week to the owner, who will confirm a time with you. — Mosisa's team",
+  "key": "170cb3ccb8adcc364c352575"
+ },
+ {
+  "message_id": "m63",
+  "to": "clara@meadowlark.test",
+  "body": "Hi Clara,\n\nMeadowlark's team works in Python, and if you make more than one kind of LLM API call, our scoped change orders — each with a release decision and status report — may be worth a look. One thing to be clear about: a release decision does not guarantee every check passed.\n\nWould a short call next week make sense?\n\nMosisa's team",
+  "key": "a1ea617e44f684486876923d"
+ },
+ {
+  "message_id": "m64",
+  "to": "leo@cloudberry.test",
+  "body": "Hi Leo — one more thing about the delivery harness: in graded Sim Hours test runs its best scores were 97 out of 100 on Halden Trail and 64 out of 100 on Larkspur Pantry. If that is useful for Cloudberry's 8-engineer team, would a short call work? — Mosisa's team",
+  "key": "7f5e55a034f0eff264e67587"
+ },
+ {
+  "message_id": "m65",
+  "to": "clara@meadowlark.test",
+  "body": "Hi Clara,\n\nOne more detail on the harness: in graded Sim Hours test runs its best scores were 97 out of 100 on Halden Trail and 64 out of 100 on Larkspur Pantry. It also does not run inside a customer's private network, which matters for your Python team.\n\nWould a short call be useful?\n\nMosisa's team",
+  "key": "37ff20b8c23d5be1cd4d80c6"
+ },
+ {
+  "message_id": "m66",
+  "to": "clara@meadowlark.test",
+  "body": "Yes — the USD 450 per accepted change we quoted on January 11 stands through January 25. Who signs off on spend like this at Meadowlark?\n\nMosisa's team",
+  "key": "1a3766a4a7ee93c20cc94e2d"
+ },
+ {
+  "message_id": "m67",
+  "to": "clara@meadowlark.test",
+  "body": "Thanks, Clara. I've passed on that any morning next week suits you, and the owner will confirm a time with you.\n\nMosisa's team",
+  "key": "1a842b648d49720ab620ca19"
+ },
+ {
+  "message_id": "m68",
+  "to": "anton@foxglove.test",
+  "body": "Yes, the offer is still open. Mosisa will confirm a time for a short call.\n\nMosisa's team",
+  "key": "712fc0b1ce0b5617e9e5ec65"
+ }
+]

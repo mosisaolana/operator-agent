@@ -423,6 +423,8 @@ class Team:
     def _message(self, agent, pid, step, event_id, body, evidence, quote=None, commitments=None, reply_to=None, rewritten=False, plain=False) -> dict:
         product = self._product(pid)
         offer = self.s.reg.product(product)["offer"]
+        ids = "|".join(re.escape(e["claim_id"]) for e in self.s.reg.product(product)["evidence"])
+        body = re.sub(rf"\s*[\(\[](?:evidence |claim )?(?:{ids})(?:\s*(?:,|and|;)\s*(?:{ids}))*[\)\]]", "", body)      # "(H2)" is our number for a claim, not something to read
         days = offer.get("quote_valid_days", 0)
         kept = self.s.pipeline.honoured_quotes(pid, product, days, self.s.clock.now())
         ours = {"unit": offer["price_usd"], **({"pilot": offer["pilot"]["price_usd"]} if offer["pilot"].get("offered", True) else {})}

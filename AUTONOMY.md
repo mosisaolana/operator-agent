@@ -13,7 +13,27 @@ The tiers stand in [`registries/tools/tools.yaml`](registries/tools/tools.yaml).
 The full traces are in [`traces/traces.jsonl`](traces/traces.jsonl). Search for the start of the trace id.
 
 <!-- table from the traces: begin -->
-Filled in by `python -m scripts.export_week` from the submitted month.
+| Action | Tier | What happened | Times | First trace |
+|---|---|---|---|---|
+| `write_memory` | act | done | 367 | `t-649595bc` |
+| `write_memory` | act | duplicate skipped | 24 | `t-56136891` |
+| `write_memory` | act | reconciled already done | 1 | `t-e2dd0f3b` |
+| `book_call` | act and notify | done notify owner | 15 | `t-87617040` |
+| `book_call` | act and notify | duplicate skipped | 2 | `t-0128ab0e` |
+| `book_call` | act and notify | refused | 4 | `t-75087221` |
+| `hand_to_owner` | act and notify | done notify owner | 6 | `t-d7987de9` |
+| `hand_to_owner` | act and notify | duplicate skipped | 2 | `t-75b6b35c` |
+| `propose_to_owner` | act and notify | done notify owner | 1 | `t-ba42af73` |
+| `quote_price` | wait for approval | done | 9 | `t-b42a23bf` |
+| `quote_price` | wait for approval | queued for approval | 9 | `t-a95261ff` |
+| `send_message` | wait for approval | done | 59 | `t-f1a32666` |
+| `send_message` | wait for approval | queued for approval | 60 | `t-321f1396` |
+| `send_message` | wait for approval | refused | 4 | `t-15c9cd5a` |
+| `submit_order` | wait for approval | done | 1 | `t-7f6f4100` |
+| `submit_order` | wait for approval | queued for approval | 1 | `t-81e2f674` |
+| `submit_order` | wait for approval | refused | 1 | `t-5176d0ce` |
+
+Messages sent without an approval number: 0 of 68.
 <!-- table from the traces: end -->
 
 `Refused` shows the gate stopping an action the agent wanted. `Duplicate skipped` shows the same step asked for again and not done again.

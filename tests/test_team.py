@@ -523,3 +523,11 @@ def test_a_plan_that_names_a_customer_is_not_shown_to_others(make):
     contacted(team)
     _weeks(team, s, (2,))
     assert "plan" not in s.memory.current("own_work", "lead")
+
+
+def test_a_claim_number_is_taken_out_of_the_letter_and_the_claim_stays_cited(make):
+    text = "The release policy for generated apps can record known failures (H2). A short call?"
+    team, s, _ = make(outreach={"reason": "", "body": text, "evidence_ids": ["H2"]})
+    team.new_prospect("p1", ADDR, PROFILE, "n1")
+    a = s.approvals.pending()[0]["action"]
+    assert a["body"] == text.replace(" (H2)", "") and a["evidence_ids"] == ["H2"]

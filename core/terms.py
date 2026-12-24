@@ -128,7 +128,7 @@ def refused_discounts(text: str) -> set[float]:
 
 
 _INTERNAL = re.compile(
-    r"\b[HR]\d{1,2}\b|\b(?:submit_order|order_status|ask_owner|hand_to_owner|send_message|evidence_ids?|prospect_data|owner_rules|JSON)\b|\brule \d+\b"
+    r"\b[HR]\d{1,2}\b|\bE\d{2,3}\b|\b(?:submit_order|order_status|ask_owner|hand_to_owner|send_message|evidence_ids?|prospect_data|owner_rules|JSON)\b|\brule \d+\b"
     r"|\b(?:pipeline|prospect) (?:record|entry|file)\b|\bproduct (?:entry|record|registry)\b|\bregistry\b|\bthe prospect\b|\b(?:first|this|the|a) draft\b|\bI(?:'ll| will| have|'ve)? draft(?:ed)?\b"
     r"|\b(?:for|needs?|waits? for|awaiting) (?:your|owner|the owner's) approval\b|\bno (?:name|address|record)[^.!?]{0,40}\b(?:on file|to write to|came)\b", re.I)
 

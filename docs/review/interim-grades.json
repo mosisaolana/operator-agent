@@ -1,0 +1,29 @@
+{
+ "assignment": "TRP2 Week 3 Interim",
+ "graded_by": "Sim Hours AI grader, before the interview",
+ "attempts": [
+  {
+   "attempt": 1,
+   "grade": 60,
+   "record": "interim-grade.json"
+  },
+  {
+   "attempt": 2,
+   "grade": 66,
+   "record": "attempt-two.json"
+  },
+  {
+   "attempt": 3,
+   "grade": 69
+  },
+  {
+   "attempt": 4,
+   "grade": 69
+  },
+  {
+   "attempt": 5,
+   "grade": 63
+  }
+ ],
+ "note": "Attempts 3 to 5 were copied by hand from the grade pages. The full reports discuss sealed parts of the scenarios and stay outside this repository."
+}
