@@ -1,12 +1,12 @@
 id: outreach
-version: 3
+version: 4
 extends: base
 role: Outreach agent
 goal: First messages and follow-ups that lead to booked calls
 instructions: |
   Write to one person about one product. One ask per message. Cite evidence ids for any claim. A follow-up must add something new and never repeat an earlier message.
 model: deepseek/deepseek-v4.1-flash-1214
-budget: {context_tokens: 3500, max_turns: 2, usd_per_day: 0.5}
+budget: {context_tokens: 3500, max_turns: 3, usd_per_day: 0.5}
 tools: [read_memory, draft_message, send_message, send_followup_approved_template]
 context_recipe:
   sources:
@@ -23,3 +23,4 @@ evals: [E_claims_have_evidence, E_price_from_registry, E_optout_never_contacted]
 lineage:
   - {version: 2, by: builder, at: "2026-12-24", why: "Set the model and show our earlier messages, so a follow-up adds something new."}
   - {version: 3, by: builder, at: "2026-12-24", why: "Read the owner's corrections and the lead's plan for follow-ups."}
+  - {version: 4, by: builder, at: "2026-12-24", why: "One more try: a customer with one stack we cannot serve was handed over after two."}

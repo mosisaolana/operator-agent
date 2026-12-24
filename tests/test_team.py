@@ -440,7 +440,7 @@ def test_the_owners_correction_reaches_the_next_customer(make):
     team.owner_decided(aid, True, "never open with a compliment", "Hello Lena, we clear small tickets. A short call?")
     team.new_prospect("p2", "omar@brightloom.test", {"name": "Omar"}, "n2")
     seen = team.context.build("outreach", "p2", "delivery-harness", {})[1]
-    assert "never open with a compliment" in seen and "we clear small tickets" in seen and "p1" not in seen
+    assert "never open with a compliment" in seen and "we clear small tickets" in seen and "Hello [customer]" in seen and "Lena" not in seen
 
 
 # ---- a strict second reading must not undo good work ----------------------------------------------
@@ -504,3 +504,22 @@ def test_a_promise_from_an_old_message_is_still_shown_after_the_thread_was_cut(m
         team.owner_decided(aid, True)
     seen = team.context.build("conversation", "p1", "delivery-harness", {})[1]
     assert "send the owner the list of ten tickets" in seen and "Question number 0?" not in seen and "Question number 11?" in seen
+
+
+@pytest.mark.parametrize("record, name, limit", [("agents", "outreach", "usd_per_day"), ("owners", "mosisa", "spend_per_day_usd")])
+def test_a_daily_limit_in_the_registry_stops_the_agent_for_that_day_only(make, reg_root, record, name, limit):
+    team, s, brain = make()
+    team.model.ask = lambda agent, system, user: (brain(agent, system, user), {"name": "x", "tokens_in": 1, "tokens_out": 1, "usd": 0.02, "ms": 1})
+    s.reg.agents["outreach"]["budget"]["usd_per_day"] = 0.02 if record == "agents" else 9
+    s.reg.owners["mosisa"]["approval_limits"]["spend_per_day_usd"] = 0.04 if record == "owners" else 9
+    assert team.new_prospect("p1", ADDR, PROFILE, "n1")["outcome"] == "queued_for_approval"                 # research and outreach: 0.04 together
+    assert team.new_prospect("p2", "omar@brightloom.test", PROFILE, "n2")["outcome"] == "handed_to_owner"
+    s.clock.set("2026-12-02T09:00:00+00:00")
+    assert team.new_prospect("p3", "ines@tidebook.test", PROFILE, "n3")["outcome"] == "queued_for_approval"
+
+
+def test_a_plan_that_names_a_customer_is_not_shown_to_others(make):
+    team, s, _ = make(lead={"reason": "", "follow_up": [], "report": "", "proposal": None, "forecast": 1, "plan": "ask Lena whether a short call is useful"})
+    contacted(team)
+    _weeks(team, s, (2,))
+    assert "plan" not in s.memory.current("own_work", "lead")

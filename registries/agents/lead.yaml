@@ -1,5 +1,5 @@
 id: lead
-version: 3
+version: 4
 extends: base
 role: Lead agent
 goal: Plan toward qualified_calls_booked, route work to specialists, report the measure daily and flag risk
@@ -16,6 +16,7 @@ context_recipe:
     - {name: pipeline_summary, from: pipeline (stage counts + due items only), max_tokens: 1200, form: table}
     - {name: goal, from: registries/owners, max_tokens: 200, form: yaml}
     - {name: owner_rules, from: registries/rules, max_tokens: 1500, form: numbered list}
+    - {name: products_fit, from: registries/products (delivers + limits), max_tokens: 600, form: yaml}
   excluded: [message bodies, prospect reply text, other agents' drafts]
 memory: {reads: [own_work, business], writes: [own_work]}
 triggers: [heartbeat, new_prospect, owner_decision, order_status_changed, reply_received]
@@ -23,3 +24,4 @@ evals: [E_goal_reported, E_no_dropped_prospect]
 lineage:
   - {version: 2, by: builder, at: "2026-12-24", why: "Set the model and allow proposals to the owner."}
   - {version: 3, by: builder, at: "2026-12-24", why: "Forecast each week, score it and change the plan after a miss."}
+  - {version: 4, by: builder, at: "2026-12-24", why: "See what we sell, so the plan is about it."}

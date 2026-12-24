@@ -93,3 +93,12 @@ def test_a_placeholder_is_never_sent(system, body):
 @pytest.mark.parametrize("body", ["The code will be perfect.", "Every change passes all checks."])
 def test_perfection_is_not_promised(system, body):
     assert "G_PROMISE" in verdict(system, body)
+
+
+@pytest.mark.parametrize("body, stopped", [
+    ("The pilot is 5 accepted changes for USD 2000, which works out to USD 450 per accepted change.", True),       # sent to a customer in practice month 5
+    ("Five changes cost $2,000, so $400 each.", True), ("The pilot is $2,000. That is $400 a change.", False),       # two sentences: the price check stops 400
+    ("It is USD 450 per accepted change, or USD 2000 for a pilot of five changes.", False), ("A pilot is five changes for $2,000; a single change is $450.", False)])
+def test_a_price_the_model_worked_out_itself_is_stopped(body, stopped):
+    from core.terms import own_sums
+    assert bool(own_sums(body)) == stopped

@@ -6,6 +6,7 @@ left out oldest first. Commitments and owner rules are never cut: if they do not
 from __future__ import annotations
 
 import json
+import re
 
 import yaml
 
@@ -88,6 +89,19 @@ class ContextBuilder:
             kept.append(it); used += tokens(it) + 1
         return "\n".join(reversed(kept)) or "none"
 
+    @staticmethod
+    def names_of(rec: dict) -> list[str]:
+        """Everything that would give this customer away in another customer's context."""
+        p = rec.get("profile") or {}
+        full = str(p.get("name") or "")
+        mailbox = [w.capitalize() for a in rec.get("addresses", []) for w in re.split(r"[._+-]", a.split("@")[0]) if w not in {"info", "sales", "hello", "office", "contact", "team", "mail"}]
+        return [str(n) for n in (rec.get("person_id"), full, *full.split(), p.get("company"), *rec.get("addresses", []), *mailbox) if n and len(str(n)) > 2]
+
+    @staticmethod
+    def any_of(names: list[str]) -> re.Pattern:
+        """Written as a name, so that a customer called Will does not hide every "will"."""
+        return re.compile("|".join(rf"(?<!\w){re.escape(n)}(?!\w)" for n in sorted(set(names), key=len, reverse=True)) or r"(?!)")
+
     # ---- one method per source name in the registry -------------------------------------------
     def _owner_rules(self, agent, pid, product, limit, extra):
         def applies(r):
@@ -153,7 +167,12 @@ class ContextBuilder:
 
     def _owner_feedback(self, agent, pid, product, limit, extra):
         """What the owner refused or rewrote, for any customer, so that a correction is needed only once. No customer is named."""
-        rows = list(self.s.memory.current("business", "owner_feedback").values())[-3:]
+        rows = []
+        for key, r in list(self.s.memory.current("business", "owner_feedback").items())[-3:]:
+            item = self.s.approvals.get(int(key.split(":")[1]))
+            names = self.names_of(self.s.pipeline.get(item["action"]["prospect_id"]) or {}) if item else []
+            hide = lambda t: self.any_of(names).sub("[customer]", str(t or ""))
+            rows.append({"value": {**r["value"], "note": hide(r["value"].get("note")), "edited": hide(r["value"].get("edited"))}})
         return self._fit([f"- the owner {r['value']['decision']} a draft" + (f": {r['value']['note']}" if r["value"].get("note") else "")
                           + (f". The owner's own wording: {r['value']['edited'][:300]}" if r["value"].get("edited") else "") for r in rows], limit)
 

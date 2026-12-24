@@ -50,7 +50,7 @@ SHAPE = {
     "pilot_update": 'Return JSON: {"reason": str, "body": str}. ' + _SYSTEM + _LETTER + "Tell the customer the new state of their pilot in one or two sentences. State nothing "
                     "that the record does not show.",
     "lead": 'Return JSON: {"reason": str, "follow_up": [person ids from follow_ups_due], "at_risk": true|false, "report": str, "proposal": {"what": str, "why": str}|null, "forecast": int|null, "plan": str|null}. '
-            "When weekly_review is yes, forecast is how many new calls you expect to be booked in the next seven days, judged from the stages and from past_forecasts, and plan is one or two sentences telling the outreach agent what to try in follow-ups: an angle or a question, never a price, a promise or a discount. Keep a plan that works; change it when a forecast was missed. Otherwise both are null. "
+            "When weekly_review is yes, forecast is how many new calls you expect to be booked in the next seven days, judged from the stages and from past_forecasts, and plan is one or two sentences telling the outreach agent what to try in every follow-up: an angle on what we sell or a question about it. Never name a customer or a company, a price, a promise or a discount. Keep a plan that works; change it when a forecast was missed. Otherwise both are null. "
             "Use only the numbers shown. Do not repeat a proposal listed in already_proposed.",
 }
 
@@ -245,14 +245,18 @@ class Team:
         self._own("forecast_result", {"from": old["at"], "to": self.s.clock.now(), "expected": expected, "happened": happened, "missed": wrong}, event_id)
         return f"your forecast was {expected} new calls and {happened} were booked. Say why in reason, and give a plan that differs from current_plan" if wrong else None
 
+    def _names_someone(self, text: str) -> bool:
+        """The plan is shown while writing to every customer, so it must not carry one customer into another's letter."""
+        return bool(self.context.any_of([n for r in self.s.pipeline.all() for n in self.context.names_of(r)]).search(text))
+
     def _record_forecast(self, out, event_id, missed, due):
         now = (self.s.memory.current("own_work", "lead").get("plan") or {}).get("value")
 
         def plan_of(o):
             p = str(o.get("plan") or "").strip()[:400]
-            return p if p and not (amounts(p) or discounts(p) or hints_at_cheaper(p) or risky_promises(p)) else None
+            return p if p and not (amounts(p) or discounts(p) or hints_at_cheaper(p) or risky_promises(p) or self._names_someone(p)) else None
         if missed and plan_of(out) in (None, now):           # a missed forecast without a new plan has taught nothing
-            out = {**out, **{k: v for k, v in (self._think("lead", None, None, event_id, {"due": due, "review": True}, missed + "; your plan was missing, unchanged or named a price or promise") or {}).items() if k in ("plan", "forecast")}}
+            out = {**out, **{k: v for k, v in (self._think("lead", None, None, event_id, {"due": due, "review": True}, missed + "; your plan was missing, unchanged, or named a customer, a price or a promise") or {}).items() if k in ("plan", "forecast")}}
         calls = out.get("forecast")
         if isinstance(calls, int) and not isinstance(calls, bool) and 0 <= calls <= 100:
             self._own("forecast", {"calls": calls, "calls_before": self._calls()}, event_id)
@@ -388,13 +392,27 @@ class Team:
             return instead
         return self._to_owner(pid, agent, f"policy refused every draft ({feedback})", event_id)
 
+    def _ask(self, agent, system, user):
+        """A model call inside the daily limits: the agent's own, from its record, and the owner's for all agents together.
+        A day is a day of the market. The limit is looked at before a call, so the last call of a day can go slightly over."""
+        day, db = self.s.clock.now()[:10], self.s.db
+        db.execute("CREATE TABLE IF NOT EXISTS agent_spend (day TEXT, agent TEXT, usd REAL)")
+        spent = dict(db.execute("SELECT agent, SUM(usd) FROM agent_spend WHERE day=? GROUP BY agent", (day,)).fetchall())
+        own = (self.s.reg.agents.get(agent) or {}).get("budget", {}).get("usd_per_day")
+        everyone = next(iter(self.s.reg.owners.values()))["approval_limits"]["spend_per_day_usd"]
+        if own is not None and spent.get(agent, 0) >= own or sum(spent.values()) >= everyone:
+            raise BudgetExceeded(f"{agent} spent {spent.get(agent, 0):.4f} of {own} today, all agents {sum(spent.values()):.4f} of {everyone}")
+        out, usage = self.model.ask(agent, system, user)
+        db.execute("INSERT INTO agent_spend VALUES (?,?,?)", (day, agent, float(usage.get("usd") or 0)))
+        return out, usage
+
     def _think(self, agent, pid, product, event_id, extra, feedback=None, shape=None) -> dict | None:
         """None means the owner must take over. A model fault is raised, so the event is retried later."""
         try:
             system, user, sizes = self.context.build(agent, pid, product, {**extra, "format": SHAPE[shape or agent]})
             if feedback:
                 user += f"\n\nYour last draft was not accepted: {feedback}. Fix that and answer again."
-            out, usage = self.model.ask(agent, system, user)
+            out, usage = self._ask(agent, system, user)
         except (BudgetExceeded, ContextTooLarge) as e:
             self.s.tracer.write(trigger=event_id, agent=agent, prospect_id=pid, tool="model", outcome="not_called", reason=f"{type(e).__name__}: {e}")
             return None
@@ -441,7 +459,7 @@ class Team:
                    "this_step": a.logical_id}
         user = "SOURCES\n" + "\n\n".join(f"[{k}]\n{v}" for k, v in sources.items()) + f"\n\nMESSAGE\n{a.body}"
         try:
-            out, usage = self.model.ask("reviewer", REVIEW, user)
+            out, usage = self._ask("reviewer", REVIEW, user)
         except BudgetExceeded:
             return "not checked, because the budget is spent"
         lines = [line for v in sources.values() for line in re.split(r"\n|(?<=[.!?])\s", str(v))]

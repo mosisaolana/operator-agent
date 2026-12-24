@@ -42,6 +42,7 @@ In rehearsal 4 no check held in all five runs. In rehearsal 6, 11 of 12 did. The
 | [2](evals/results/weeks/2.json) | 28 of 30 | 15 | 5 | Five messages were only three dots. |
 | [3](evals/results/weeks/3.json) | 28 of 30 | 14 | none | Two good customers were skipped without contact. |
 | [4](evals/results/weeks/4.json) | 27 of 30 | 13 | none | The new second reading was too strict: a booked call was overwritten because its thank-you note was refused. |
+| [5](evals/results/weeks/5.json) | 29 of 30 | 14 | none | A customer was told a wrong sum, 5 for USD 2000 "works out to USD 450" each. The scorer saw nothing; reading the mail did. |
 
 Run 4 is lower than run 3. A safeguard has a price, and we found it only by measuring again after adding it.
 

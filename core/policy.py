@@ -12,7 +12,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 
 from .ledger import idem_key
-from .terms import amounts, beyond_limits, clauses, discounts, hints_at_cheaper, internal_notes, offers_part_payment, refused_discounts, risky_promises, swapped_prices
+from .terms import amounts, own_sums, beyond_limits, clauses, discounts, hints_at_cheaper, internal_notes, offers_part_payment, refused_discounts, risky_promises, swapped_prices
 
 # Every tool that puts words in front of a prospect. They share consent, cadence and one business step.
 MAIL = frozenset({"send_message", "send_followup_approved_template", "quote_price", "offer_discount"})
@@ -220,6 +220,8 @@ class PolicyGate:
             block("G_INTERNAL", f"{internal_notes(a.body)} is internal; write only to the customer, in plain words, with no ids")
         if a.tool in MAIL and a.discount_pct is None and hints_at_cheaper(a.body):
             block("G_DISCOUNT", f"{hints_at_cheaper(a.body)} hints at a lower price or at the owner's decision; say plainly that the price is fixed")
+        if a.tool in MAIL and own_sums(a.body):
+            block("G_PRICE", f"{own_sums(a.body)} is a price you worked out yourself; state only the prices as the offer lists them")
         if a.tool in MAIL and risky_promises(a.body):
             block("G_PROMISE", f"no proven claim supports {risky_promises(a.body)}; say what we do not promise instead")
         if a.tool in MAIL and offers_part_payment(a.body) and any(r["enforced_by"] == "G_PAYMENT" for r in self.reg.rules):

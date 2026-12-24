@@ -8,7 +8,7 @@ Sizes are limits in tokens. We count one token per three characters, which overe
 
 | Agent | Sees (limit) | Total | May write | Kept out |
 |---|---|---|---|---|
-| Lead | owner rules (1500), goal (200), pipeline counts, due follow-ups, past forecasts, its plan (1200) | 3000 | its own work | message texts, replies, drafts |
+| Lead | owner rules (1500), goal (200), pipeline counts, due follow-ups, past forecasts, its plan (1200), what the products deliver and their limits (600) | 3000 | its own work | message texts, replies, drafts |
 | Research | owner rules (1500), this customer's profile (1000), what the products deliver and their limits (600) | 3000 | this customer | prices, other customers, message history |
 | Outreach | owner rules (1500), this customer's file (1200), the offer (800), our earlier messages to them (800), promises (300), the owner's last three corrections (300), the lead's plan (150) | 3500 | its own work | other customers, pipeline numbers, replies |
 | Conversation | owner rules (1500), this customer's file (1200), the last three messages (1200), the offer (800), promises (300), the owner's corrections (300) | 4000 | this customer, its own work | other customers, older messages, pipeline numbers |
@@ -17,6 +17,8 @@ Sizes are limits in tokens. We count one token per three characters, which overe
 The parts add up to more than the total on purpose: they are never all full at once. When the total would be passed, the model is not called and the work goes to the owner.
 
 A second reading of each message, before it is sent, sees the offer, the customer's file, the last messages, the promises and the rules. With another owner it also sees that owner's brief without its prices.
+
+The lead's plan and the owner's corrections are read while writing to every customer. So code drops a plan that names a customer or a company, and replaces the names in a correction. Before 24 December, 21:00, it did neither, and a plan with two customers' names was shown (practice month 5).
 
 ## Where each shared fact lives
 

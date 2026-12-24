@@ -149,3 +149,13 @@ def beyond_limits(text: str, out_of_scope: list[str]) -> list[str]:
             if not part.strip().endswith("?") and not re.search(r"\b(?:no|not|cannot|can't|don't|doesn't|won't|never|unable|isn't|aren't|without|outside|only)\b", part, re.I):
                 found += [m.group(0) for m in rx.finditer(part)]
     return found
+
+
+_SUM = re.compile(r"\b(?:works? out (?:to|at|as)|comes? (?:out )?(?:to|at)|amounts? to|equals?|averag\w+|that(?:'s| is)|which is|or (?:just |only |about )?|so (?:just |only |about )?|making it|saving (?:you )?)\s*"
+                  r"(?:about |around |roughly |only |just )?(?:USD|US\$|\$)\s?[\d,.]+\s*(?:per|for each|each|a|an|for every)\b", re.I)
+
+
+def own_sums(text: str) -> list[str]:
+    """A price the writer worked out, such as "5 for USD 2000, which works out to USD 450 per change". The model got exactly
+    that wrong on 24 December, and both numbers were real prices, so no price check saw it. We state listed prices only."""
+    return [m.group(0) for s in re.split(r"(?<=[.!?])\s+|\n+", text) if len(amounts(s)) > 1 for m in _SUM.finditer(s)]
