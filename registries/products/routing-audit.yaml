@@ -1,6 +1,6 @@
 # Second product: proves a new product enters by registry entry, not code.
 id: routing-audit
-version: 2
+version: 3
 status: live
 owner: mosisa
 name: Model routing audit
@@ -10,10 +10,11 @@ delivers:
   fit_signals: [uses an LLM API in production, more than one prompt type]
 offer:
   unit: audit
-  price_usd: 300            # PLACEHOLDER: owner to confirm
+  price_usd: 300
   pilot: {units: 1, price_usd: 300}
   approved_discounts_pct: []
-  owner_confirmed: false
+  quote_valid_days: 14
+  owner_confirmed: true
 evidence:
   - claim_id: R1
     claim: "The Week 1 Pi plugin selects a model and thinking level under a routing policy."
@@ -28,3 +29,4 @@ capacity: {pilots_at_once: 2, lead_time_days: 5}
 lineage:
   - {version: 1, by: builder, at: "2026-12-21", why: second product to prove registry-driven products}
   - {version: 2, by: builder, at: "2026-12-21", why: "Cite the Pi routing implementation without a savings claim."}
+  - {version: 3, by: owner, at: "2026-12-24", why: "Owner confirmed the price and honours sent quotes for 14 days."}

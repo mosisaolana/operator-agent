@@ -128,6 +128,16 @@ def build_services(mail: MailSandbox, factory: FactoryMock, memory, pipeline, cl
             rec = pipeline.get(a.prospect_id) or {}
             pipeline.upsert(a.prospect_id, unanswered=rec.get("unanswered", 0) + 1, last_outbound_at=clock.now(),
                             stage="contacted" if rec.get("stage", "new") == "new" else rec["stage"])
+            # A promise or a quote exists once the customer has been sent it, so it is recorded with the receipt.
+            made = [(c["text"], c.get("due")) for c in a.meta.get("commitments", [])]
+            if a.price_usd is not None:
+                v = ((a.versions or {}).get("products") or {}).get(a.product_id)
+                days = (a.meta.get("quote") or {}).get("valid_days")
+                db.execute("INSERT OR IGNORE INTO quotes VALUES (?,?,?,?,?,?,?)",
+                           (key, a.prospect_id, a.product_id, (a.meta.get("quote") or {}).get("kind", "unit"), a.price_usd, v, clock.now()))
+                made.append((f"Quoted USD {a.price_usd:g} for {a.product_id} (registry v{v}) on {clock.now()[:10]}" + (f", good for {days} days" if days else ""), None))
+            db.executemany("INSERT INTO commitments (prospect_id, text, due, source) VALUES (?,?,?,?)",
+                           [(a.prospect_id, text, due, f"sent:{key}") for text, due in made])
         elif a.tool == "submit_order":
             db.execute("INSERT OR IGNORE INTO pilots (idem_key, person_id, product_id, order_id, status) VALUES (?,?,?,?,?)",
                        (key, a.prospect_id, a.product_id, res.get("order_id"), res.get("status")))
@@ -148,7 +158,9 @@ def build_services(mail: MailSandbox, factory: FactoryMock, memory, pipeline, cl
         "submit_order": factory.submit_order, "order_status": order_status,
         "record_opt_out": lambda a, k: (memory.record_opt_out(a.prospect_id, a.meta.get("source", "reply")), {"ok": True})[1],
         "hand_to_owner": local(lambda a, k: (pipeline.upsert(a.prospect_id, stage="handed_to_owner", reason=a.meta.get("reason")), {"ok": True})[1]),
-        "book_call": local(lambda a, k: (pipeline.upsert(a.prospect_id, stage="call_booked"), {"ok": True})[1]),
+        "book_call": local(lambda a, k: (pipeline.upsert(a.prospect_id, stage="call_booked", call_agreed={"words": a.meta.get("agreed_words"), "message": a.meta.get("in_reply_to")}), {"ok": True})[1]),
+        "propose_to_owner": local(lambda a, k: (db.execute("INSERT OR IGNORE INTO proposals (idem_key, agent, what, why, at) VALUES (?,?,?,?,?)",
+                                                           (k, a.agent, a.meta["what"], a.meta["why"], clock.now())), {"ok": True})[1]),
         "read_memory": read_memory,
         "write_memory": local(lambda a, k: memory.put(a.meta["scope"], a.meta["subject"], a.meta["key"], a.meta["value"],
                                                       a.meta.get("source", a.agent), write_key=k)),

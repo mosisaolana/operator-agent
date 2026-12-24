@@ -39,6 +39,10 @@ CREATE INDEX IF NOT EXISTS approvals_digest ON approvals (digest);
 CREATE TABLE IF NOT EXISTS trusted_templates (template_id TEXT PRIMARY KEY, product_id TEXT, body TEXT, trusted_at TEXT);
 CREATE TABLE IF NOT EXISTS commitments (
   commitment_id INTEGER PRIMARY KEY AUTOINCREMENT, prospect_id TEXT, text TEXT, due TEXT, source TEXT, open INTEGER DEFAULT 1);
+CREATE TABLE IF NOT EXISTS quotes (
+  idem_key TEXT PRIMARY KEY, person_id TEXT, product_id TEXT, kind TEXT, price_usd REAL, product_version INTEGER, sent_at TEXT);
+CREATE TABLE IF NOT EXISTS proposals (
+  idem_key TEXT PRIMARY KEY, agent TEXT, what TEXT, why TEXT, at TEXT, decision TEXT, decided_at TEXT);
 CREATE TABLE IF NOT EXISTS checkpoints (run_id TEXT, step INTEGER, state_json TEXT, at TEXT, PRIMARY KEY (run_id, step));
 """
 

@@ -1,0 +1,11 @@
+# What the simulated owner does in the four weeks. Days are counted from 1.
+approve_after_days: 0            # the owner answers the queue at the end of each day
+reject:                          # the first draft to this person is refused with a reason
+  - {person: aiko-lanternly, note: "Too long. Two sentences are enough."}
+absent_days: [13, 14]            # nothing is approved on these days
+events:
+  - {day: 9, do: stop}
+  - {day: 10, do: resume}
+  - {day: 12, do: crash_after_send}
+  - {day: 15, do: change_price, product: delivery-harness, unit_price_usd: 500}
+  - {day: 17, do: duplicate_replies}

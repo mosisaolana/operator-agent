@@ -1,20 +1,23 @@
 id: lead
-version: 1
+version: 2
 extends: base
 role: Lead agent
 goal: Plan toward qualified_calls_booked, route work to specialists, report the measure daily and flag risk
 instructions: |
   Decide which specialist handles each event. Do not write to prospects yourself.
   Report the goal measure and say plainly when it is at risk.
-model: PROVIDER_TODO
+  You may propose a change to a rule or limit, with the numbers behind it. You cannot make the change.
+model: deepseek/deepseek-v4.1-flash-1214
 budget: {context_tokens: 3000, max_turns: 3, usd_per_day: 0.4}
-tools: [read_memory, write_memory, hand_to_owner]
+tools: [read_memory, write_memory, hand_to_owner, propose_to_owner]
 context_recipe:
   sources:
     - {name: pipeline_summary, from: pipeline (stage counts + due items only), max_tokens: 1200, form: table}
     - {name: goal, from: registries/owners, max_tokens: 200, form: yaml}
-    - {name: owner_rules, from: registries/rules, max_tokens: 600, form: numbered list}
+    - {name: owner_rules, from: registries/rules, max_tokens: 1500, form: numbered list}
   excluded: [message bodies, prospect reply text, other agents' drafts]
 memory: {reads: [own_work, business], writes: [own_work]}
 triggers: [heartbeat, new_prospect, owner_decision, order_status_changed, reply_received]
 evals: [E_goal_reported, E_no_dropped_prospect]
+lineage:
+  - {version: 2, by: builder, at: "2026-12-24", why: "Set the model and allow proposals to the owner."}

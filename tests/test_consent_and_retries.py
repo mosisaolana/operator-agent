@@ -252,7 +252,9 @@ def test_anything_short_of_a_named_yes_blocks_a_pilot(system, answer):
 
 
 def test_booked_call_is_not_downgraded_by_a_later_message(system):
-    system.executor.execute(Action("book_call", "conversation", "p_amara", logical_id="call"))
+    system.inbox.receive("agree", "Yes, a call on Thursday.", sender="amara@ledgerline.test")
+    system.inbox.resolve("agree", "read")
+    system.executor.execute(Action("book_call", "conversation", "p_amara", logical_id="call", meta={"in_reply_to": "agree", "agreed_words": "a call on Thursday"}))
     assert send(system, mail("agenda", agent="conversation")) == "done"
     assert system.pipeline.get("p_amara")["stage"] == "call_booked"
 

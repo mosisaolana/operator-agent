@@ -1,5 +1,5 @@
 id: delivery-harness
-version: 2
+version: 3
 status: live
 owner: mosisa
 name: Delivery harness as a service
@@ -9,10 +9,11 @@ delivers:
   fit_signals: [backlog of small well-specified tickets, existing test suite, a stack in the evidence list]
 offer:
   unit: accepted change
-  price_usd: 450            # PLACEHOLDER: owner to confirm
-  pilot: {units: 5, price_usd: 2000}   # PLACEHOLDER
+  price_usd: 450
+  pilot: {units: 5, price_usd: 2000}
   approved_discounts_pct: []
-  owner_confirmed: false
+  quote_valid_days: 14
+  owner_confirmed: true
 evidence:
   - claim_id: H1
     claim: "The Week 2 release log records a Halden Trail change order as version v2."
@@ -29,6 +30,12 @@ evidence:
     file: "https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/src/harness/server.py#L284-L296"
     measured_at: null
     verified: true
+  - claim_id: H5
+    claim: "In graded Sim Hours test runs the harness's best scores were 97 out of 100 on Halden Trail and 64 out of 100 on Larkspur Pantry."
+    file: "https://github.com/mosisaolana/verified-delivery-harness/blob/b2622e20151e5a97178df448b7edc22a2135417a/runs/graded-runs.md?plain=1#L14-L35"
+    measured_at: "2026-12-19"
+    verified: true
+    state_together: ["97", "64"]
 limits:
   - A release decision does not guarantee every check passed.
   - No evidence for mobile (iOS/Android) stacks
@@ -41,3 +48,4 @@ objections:
 lineage:
   - {version: 1, by: builder, at: "2026-12-21", why: initial entry}
   - {version: 2, by: builder, at: "2026-12-21", why: "Narrow H1 and H2 to source-backed statements, retire unsupported H3 and link Factory v1."}
+  - {version: 3, by: owner, at: "2026-12-24", why: "Owner confirmed price and pilot, honours sent quotes for 14 days and allows both Week 2 scores together."}

@@ -12,7 +12,7 @@ def test_prior_work_is_commit_pinned_and_offers_still_unconfirmed():
         ("delivery-harness", "verified-delivery-harness", {"H1", "H2", "H4"}),
         ("routing-audit", "routed-harness", {"R1"}),
     ]:
-        assert r.product(pid)["offer"]["owner_confirmed"] is False
+        assert r.product(pid)["offer"]["owner_confirmed"] is True
         claims = r.verified_claims(pid)
         assert keys.issubset(claims)
         for item in claims.values():

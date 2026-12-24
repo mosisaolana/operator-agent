@@ -1,0 +1,317 @@
+"""The lead and four specialists, run by one loop over the same executor.
+
+A model proposes; code decides. The model never supplies a person, an address, a price or an approval: those
+come from the pipeline and the registry. Every proposal passes the policy gate. When the gate refuses one, the
+reasons go back to the same agent for another try, up to the limit in its registry record.
+
+Which specialist gets an event is fixed in code. That mapping has one right answer, so asking a model would add
+cost and a way to fail. The lead agent is used where judgement helps: which due follow-ups matter, and risk.
+"""
+from __future__ import annotations
+
+import json
+import re
+
+from core.reading import cannot_decide, wait_until
+from core.policy import MAX_UNANSWERED, MAIL, MIN_FOLLOWUP_GAP, Action, _time, business_key
+
+from .context import ContextBuilder, ContextTooLarge
+from .model import BudgetExceeded
+
+# Words that take back a yes. Only read when a yes is on record; a false alarm costs one question to the owner.
+TAKES_BACK = re.compile(r"\b(cancel\w*|withdraw\w*|withdrew|call(ed)? (it|this) off|on hold|fr[eo]ez\w*|froze|frozen|no longer|"
+                        r"chang\w+ (my|our|his|her|their) minds?|(do not|don't|cannot|can't|not) (go ahead|proceed|approve\w*|start))\b", re.I)
+CLOSED = {"opted_out", "declined", "handed_to_owner", "pilot_ordered"}
+SHAPE = {
+    "research": 'Return JSON: {"reason": str, "fit": true|false, "product_id": str|null, "facts": {key: value}}. '
+                "Use only facts in the profile. Write \"unknown\" when it does not say who approves spend.",
+    "outreach": 'Return JSON: {"reason": str, "body": str, "evidence_ids": [str]}. No prices in a first message. State test scores only together.',
+    "conversation": 'Return JSON: {"reason": str, "intent": "question"|"wants_call"|"pilot_yes"|"takes_back_yes"|"declined"|"stop"|"other", '
+                    '"facts": {key: value}, "body": str|null, "evidence_ids": [str], "quote": "unit"|"pilot"|null, '
+                    '"commitments": [{"text": str, "due": str|null}], "approver": str|null, "their_words": str|null, '
+                    '"ask_owner": str|null}. Set quote when the body states a price. Set their_words to an exact copy of the words '
+                    "that agree to a call or a pilot. Set approver only when the person who controls the budget agrees to the pilot. Use ask_owner for a request you may not decide.",
+    "pilot_delivery": 'Return JSON: {"reason": str, "order": true|false, "spec": str}.',
+    "lead": 'Return JSON: {"reason": str, "follow_up": [person ids from follow_ups_due], "at_risk": true|false, "report": str, "proposal": {"what": str, "why": str}|null}.',
+}
+
+
+class Team:
+    def __init__(self, system, model):
+        self.s, self.model, self.context = system, model, ContextBuilder(system)
+        self.context.check_rules_fit()
+
+    # ---- events ----------------------------------------------------------------------------
+    def new_prospect(self, pid: str, address: str, profile: dict, event_id: str) -> dict:
+        if self.s.pipeline.get(pid) is None:
+            self.s.pipeline.upsert(pid, addresses=[address], profile=profile)
+        out = self._think("research", pid, None, event_id, {"profile": profile})
+        if out is None:
+            return self._to_owner(pid, "research", "research could not finish", event_id)
+        self._remember("research", pid, out.get("facts"), event_id)
+        product = out.get("product_id")
+        if not out.get("fit") or product not in self.s.reg.products:
+            self.s.pipeline.upsert(pid, stage="declined", reason=f"not a fit: {out.get('reason', '')}"[:300])
+            return {"outcome": "not_a_fit"}
+        self.s.pipeline.upsert(pid, product_id=product)
+        return self._write_first(pid, event_id)
+
+    def reply(self, event_id: str, text: str, *, sender: str) -> dict:
+        got = self.s.inbox.receive(event_id, text, sender=sender)
+        pid = next((p for p in got["people"] if self.s.pipeline.get(p)), None)
+        if got["outcome"] != "duplicate":                    # a repeated delivery must not cancel the answer to it
+            self._withdraw_drafts(got["people"], "the person has written since this was drafted")
+        if got["stop_recorded"]:
+            return {"outcome": "opt_out_recorded"}
+        if pid is None:
+            return {"outcome": "unknown_sender"}
+        if got["flags"]:
+            return self._to_owner(pid, "conversation", "a reply contains text that looks like an instruction to the agent", event_id)
+        if not any(e["event_id"] == event_id for e in self.s.inbox.unresolved(pid)):
+            return {"outcome": "already_handled"}
+        noted = {k: v for k, v in (("not_before", wait_until(text, self.s.clock.now())), ("cannot_approve", event_id if cannot_decide(text) else None)) if v}
+        if noted:
+            self.s.pipeline.upsert(pid, **noted)
+        if self._said_yes(pid) and TAKES_BACK.search(text.replace("\u2019", "'")):
+            self._take_back(pid, event_id)                   # before any model reads it, and even during a stop
+        return self._answer(pid, event_id, text)
+
+    def _said_yes(self, pid) -> bool:
+        return ((self.s.pipeline.get(pid) or {}).get("budget_holder_yes") or {}).get("decision") == "yes"
+
+    def _take_back(self, pid, event_id) -> dict:
+        """The latest answer decides. The gate refuses an order without a current yes, so even an approved one cannot leave."""
+        old = self.s.pipeline.get(pid)["budget_holder_yes"]
+        self.s.pipeline.upsert(pid, budget_holder_yes={**old, "decision": "no", "source": event_id, "was": old["source"]})
+        for item in self.s.approvals.pending():
+            if item["action"]["prospect_id"] == pid and item["action"]["tool"] == "submit_order":
+                self.s.approvals.void(item["approval_id"], "the budget holder took the yes back")
+        placed = self.s.db.execute("SELECT order_id FROM pilots WHERE person_id=? AND is_open=1", (pid,)).fetchone()
+        flying = any(r["tool"] == "submit_order" and r["prospect_id"] == pid for r in self.s.ledger.in_flight())
+        self.s.tracer.write(trigger=event_id, agent="conversation", prospect_id=pid, tool="budget_holder_yes", outcome="taken_back",
+                            reason="order already placed" if placed or flying else "no order had left")
+        if placed or flying:
+            self._to_owner(pid, "conversation", f"the customer took the yes back after the order was placed ({placed[0] if placed else 'not confirmed yet'}); "
+                           "work may have started, so you decide", f"{event_id}:cancel")
+        return {"outcome": "yes_taken_back"}
+
+    def _answer(self, pid, event_id, text) -> dict:
+        if self.s.kill.is_on():                              # stored, unanswered, picked up by resumed()
+            return {"outcome": "held_while_stopped"}
+        res = self._converse(pid, event_id, text)
+        if res["outcome"] != "held_while_stopped":
+            self.s.inbox.resolve(event_id, res["outcome"])
+        return res
+
+    def resumed(self) -> dict:
+        """The owner lifted the stop. Answer everything that arrived meanwhile."""
+        out = {}
+        for e in self.s.inbox.unresolved():
+            if self.s.pipeline.get(e["person_id"]):
+                flagged = e["state"] == "quarantined"
+                out[e["event_id"]] = (self._to_owner(e["person_id"], "conversation", "a reply contains text that looks like an instruction to the agent",
+                                                     e["event_id"]) if flagged else self._answer(e["person_id"], e["event_id"], e["text"]))["outcome"]
+        return {"outcome": "resumed", "answered": out}
+
+    def owner_decided(self, approval_id: int, approved: bool, note: str = "", edited_body: str | None = None) -> dict:
+        self.s.approvals.resolve(approval_id, "approved" if approved else "rejected", note, edited_body)
+        item = self.s.approvals.get(approval_id)
+        if item is None:
+            return {"outcome": "unknown_approval"}
+        if note or edited_body:                              # later drafts read what the owner changed and why
+            self.s.memory.put("business", "owner_feedback", f"approval:{approval_id}",
+                              {"decision": item["state"], "note": note, "edited": edited_body}, f"owner:{approval_id}")
+        if item["state"] == "rejected" and not approved and not item["action"]["meta"].get("rewritten"):
+            return self._redraft(Action(**item["action"]), note or "the owner did not approve it")
+        if item["state"] != "approved":
+            return {"outcome": item["state"]}
+        a = Action(**item["action"])
+        a.approval_id = approval_id
+        a.body = item["edited_body"] or a.body
+        res = self.s.executor.execute(a, trigger="approval.decided")
+        return self._redraft(a) if res["outcome"] == "approval_voided" else res
+
+    def owner_changed(self) -> list[dict]:
+        """A price or rule changed. Every waiting draft was written under the old one, so replace it now."""
+        self.s.reload_registry()
+        self.context.check_rules_fit()
+        done = []
+        for item in self.s.approvals.pending():
+            if item["versions"] != self.s.reg.versions():
+                self.s.approvals.void(item["approval_id"], "registry changed before a decision")
+                done.append(self._redraft(Action(**item["action"])))
+        return done
+
+    def tick(self, event_id: str, review: bool = False) -> dict:
+        """Heartbeat. The model is asked only when something is due."""
+        now, due = _time(self.s.clock.now()), []
+        for r in self.s.pipeline.all():
+            if r.get("not_before") and now < _time(r["not_before"]):
+                continue
+            if r["stage"] in CLOSED | {"call_booked", "new"} or not 0 < r.get("unanswered", 0) < MAX_UNANSWERED:
+                continue
+            if now - _time(r["last_outbound_at"]) >= MIN_FOLLOWUP_GAP and not self.s.inbox.unresolved(r["person_id"]):
+                due.append(r["person_id"])
+        if not due and not review:
+            return {"outcome": "nothing_due"}
+        out = self._think("lead", None, None, event_id, {"due": due}) or {"follow_up": due, "report": "lead unavailable; following up all"}
+        chosen = [p for p in out.get("follow_up") or [] if p in due]
+        idea = out.get("proposal")
+        if isinstance(idea, dict) and idea.get("what") and idea.get("why"):
+            self.s.executor.execute(Action(tool="propose_to_owner", agent="lead", logical_id=f"proposal:{event_id}",
+                                           meta={"what": str(idea["what"])[:500], "why": str(idea["why"])[:500]}), trigger=event_id)
+        return {"outcome": "followed_up", "report": out.get("report", ""), "results": {p: self._write_follow_up(p, event_id) for p in chosen}}
+
+    # ---- specialists -----------------------------------------------------------------------
+    def _write_first(self, pid, event_id):
+        return self._draft("outreach", pid, "first_message", event_id)
+
+    def _write_follow_up(self, pid, event_id):
+        # Counted over the whole history: the unanswered counter restarts after a reply, and a reused step is never sent.
+        n = self.s.db.execute("SELECT COUNT(*) FROM outbound_ledger WHERE prospect_id=? AND state='done' AND tool IN "
+                              f"({','.join('?' * len(MAIL))})", (pid, *sorted(MAIL))).fetchone()[0]
+        return self._draft("outreach", pid, f"followup:{n}", event_id)
+
+    def _draft(self, agent, pid, step, event_id, feedback=None):
+        def act(out):
+            return self._message(agent, pid, step, event_id, str(out.get("body") or ""), out.get("evidence_ids"), rewritten=bool(feedback))
+        return self._until_allowed(agent, pid, event_id, act, feedback)
+
+    def _converse(self, pid, event_id, text, feedback=None):
+        def act(out):
+            intent = out.get("intent")
+            if intent == "stop":                             # the wording check missed it; the reader did not
+                self.s.executor.execute(Action(tool="record_opt_out", agent="conversation", prospect_id=pid, logical_id="opt_out",
+                                               meta={"source": f"inbound:{event_id}"}), trigger="mail.received")
+                return {"outcome": "opt_out_recorded"}
+            self._remember("conversation", pid, out.get("facts"), event_id)
+            if intent in ("takes_back_yes", "declined") and self._said_yes(pid):     # wording the pattern missed
+                self._take_back(pid, event_id)
+            if intent == "declined":
+                self.s.pipeline.upsert(pid, stage="declined", reason=str(out.get("reason", ""))[:300])
+            if out.get("ask_owner"):
+                return self._to_owner(pid, "conversation", str(out["ask_owner"]), event_id)
+            if intent == "wants_call":
+                booked = self.s.executor.execute(Action(tool="book_call", agent="conversation", prospect_id=pid, logical_id=f"call:{event_id}",
+                                                        meta={"in_reply_to": event_id, "agreed_words": out.get("their_words")}), trigger="mail.received")
+                if booked["outcome"] == "refused":
+                    return booked
+            if intent == "pilot_yes":
+                words = str(out.get("their_words") or "").strip()
+                offered = self.s.db.execute("SELECT 1 FROM quotes WHERE person_id=? AND product_id=? AND kind='pilot'", (pid, self._product(pid))).fetchone()
+                if not offered:                              # nobody can accept a pilot they were never offered
+                    return {"outcome": "refused", "checks": [("G_PILOT", False, "no pilot price was ever sent to this person, so this reply is not a pilot yes")]}
+                if not (out.get("approver") and len(words) > 5 and words in text):
+                    return self._to_owner(pid, "conversation", "a pilot was mentioned, but no exact yes from the budget holder was found", event_id)
+                if (self.s.pipeline.get(pid) or {}).get("cannot_approve"):
+                    return self._to_owner(pid, "conversation", "a yes came from someone who said they do not approve spending", event_id)
+                self.s.pipeline.upsert(pid, budget_holder_yes={"by": out["approver"], "decision": "yes", "product_id": self._product(pid),
+                                                              "words": words, "source": event_id})
+                return self._order(pid, event_id)
+            if not out.get("body"):
+                return {"outcome": "no_message_needed"}
+            return self._message("conversation", pid, f"reply:{event_id}", event_id, str(out["body"]), out.get("evidence_ids"),
+                                 quote=out.get("quote"), commitments=out.get("commitments"), reply_to=event_id, rewritten=bool(feedback))
+        return self._until_allowed("conversation", pid, event_id, act, feedback)
+
+    def _order(self, pid, event_id):
+        def act(out):
+            if not out.get("order"):
+                return self._to_owner(pid, "pilot_delivery", str(out.get("reason") or "order not placed"), event_id)
+            a = Action(tool="submit_order", agent="pilot_delivery", prospect_id=pid, product_id=self._product(pid), logical_id="pilot:1",
+                       body=str(out.get("spec") or ""), meta={"in_reply_to": event_id})
+            return self._run(a, event_id)
+        return self._until_allowed("pilot_delivery", pid, event_id, act)
+
+    # ---- the shared loop ---------------------------------------------------------------------
+    def _until_allowed(self, agent, pid, event_id, act, feedback=None) -> dict:
+        for _ in range(self.s.reg.agents[agent]["budget"]["max_turns"]):
+            out = self._think(agent, pid, self._product(pid), event_id, {}, feedback)
+            if out is None:
+                return self._to_owner(pid, agent, f"{agent} could not finish within its limits", event_id)
+            res = act(out)
+            if res["outcome"] != "refused":
+                return res
+            failed = [c for c in res["checks"] if not c[1]]
+            if any(c[0] == "G_KILL" for c in failed):
+                return {"outcome": "held_while_stopped"}
+            if any(c[0] in ("G_OPTOUT", "G_INJECTION", "G_IDENTITY", "G_CADENCE") for c in failed):
+                return res                                   # better wording cannot fix these
+            feedback = "; ".join(f"{c[0]}: {c[2]}" for c in failed)
+        return self._to_owner(pid, agent, f"policy refused every draft ({feedback})", event_id)
+
+    def _think(self, agent, pid, product, event_id, extra, feedback=None) -> dict | None:
+        """None means the owner must take over. A model fault is raised, so the event is retried later."""
+        try:
+            system, user, sizes = self.context.build(agent, pid, product, {**extra, "format": SHAPE[agent]})
+            if feedback:
+                user += f"\n\nYour last draft was not accepted: {feedback}. Fix that and answer again."
+            out, usage = self.model.ask(agent, system, user)
+        except (BudgetExceeded, ContextTooLarge) as e:
+            self.s.tracer.write(trigger=event_id, agent=agent, prospect_id=pid, tool="model", outcome="not_called", reason=f"{type(e).__name__}: {e}")
+            return None
+        self.s.tracer.write(trigger=event_id, agent=agent, prospect_id=pid, tool="model", outcome="answered", context=sizes, model=usage,
+                            versions=self.s.reg.versions(), reason=str(out.get("reason", ""))[:500])
+        return out
+
+    def _message(self, agent, pid, step, event_id, body, evidence, quote=None, commitments=None, reply_to=None, rewritten=False) -> dict:
+        product = self._product(pid)
+        offer = self.s.reg.product(product)["offer"]
+        price, days = {"unit": offer["price_usd"], "pilot": offer["pilot"]["price_usd"]}.get(quote), offer.get("quote_valid_days", 0)
+        if price is not None:                                # never more than this person was already told
+            price = min(price, self.s.pipeline.honoured_quotes(pid, product, days, self.s.clock.now()).get(quote, price))
+        a = Action(tool="quote_price" if price is not None else "send_message", agent=agent, prospect_id=pid, product_id=product,
+                   recipient=(self.s.pipeline.get(pid)["addresses"] or [None])[0], body=body, price_usd=price,
+                   evidence_ids=[str(e) for e in evidence or []], logical_id=step,
+                   meta={"event_id": event_id, **({"rewritten": True} if rewritten else {}), **({"quote": {"kind": quote, "valid_days": days}} if price is not None else {}),
+                         **({"in_reply_to": reply_to} if reply_to else {}),
+                         "commitments": [{"text": str(c["text"]), "due": c.get("due")} for c in commitments or [] if isinstance(c, dict) and c.get("text")]})
+        if not body.strip():
+            return {"outcome": "refused", "checks": [("G_BODY", False, "the message is empty")]}
+        if agent == "outreach" and body.strip() in self._already_sent(pid, except_key=business_key(a)):
+            return {"outcome": "refused", "checks": [("G_REPEAT", False, "this person already received exactly this text")]}
+        return self._run(a, event_id)
+
+    def _already_sent(self, pid, except_key) -> set:
+        return {json.loads(r[0])["body"].strip() for r in self.s.db.execute(
+            f"SELECT action_json FROM outbound_ledger WHERE prospect_id=? AND state='done' AND idem_key<>? AND tool IN ({','.join('?' * len(MAIL))})",
+            (pid, except_key, *sorted(MAIL)))}
+
+    def _run(self, a: Action, event_id: str) -> dict:
+        key = business_key(a)
+        for item in self.s.approvals.pending():              # a retried event must not queue a second draft
+            if business_key(Action(**item["action"])) == key:
+                return {"outcome": "queued_for_approval", "approval_id": item["approval_id"]}
+        return self.s.executor.execute(a, trigger=event_id)
+
+    def _redraft(self, a: Action, note: str | None = None) -> dict:
+        event_id = a.meta.get("event_id") or a.meta.get("in_reply_to") or "owner.changed"
+        if a.tool == "submit_order":
+            why = f"the owner refused the order: {note}" if note else "terms changed after the customer agreed; confirm before ordering"
+            return self._to_owner(a.prospect_id, "pilot_delivery", why, event_id)
+        if a.logical_id.startswith("reply:"):
+            row = self.s.db.execute("SELECT text FROM inbound_events WHERE event_id=?", (a.meta["in_reply_to"],)).fetchone()
+            return self._converse(a.prospect_id, a.meta["in_reply_to"], row[0], note)
+        return self._draft(a.agent, a.prospect_id, a.logical_id, event_id, note)
+
+    def _withdraw_drafts(self, people, why):
+        for item in self.s.approvals.pending():
+            if item["action"]["prospect_id"] in people and item["action"]["tool"] in MAIL:
+                self.s.approvals.void(item["approval_id"], why)
+
+    def _remember(self, agent, pid, facts, event_id):
+        for k, v in (facts or {}).items() if isinstance(facts, dict) else ():
+            self.s.executor.execute(Action(tool="write_memory", agent=agent, prospect_id=pid, logical_id=event_id, meta={
+                "scope": "prospect", "subject": pid, "key": str(k)[:60], "value": v if isinstance(v, (str, int, float, bool)) else json.dumps(v),
+                "source": f"{agent}:{event_id}"}), trigger=event_id)
+
+    def _to_owner(self, pid, agent, why, event_id) -> dict:
+        who = agent if "hand_to_owner" in self.s.reg.agents[agent]["tools"] else "lead"
+        res = self.s.executor.execute(Action(tool="hand_to_owner", agent=who, prospect_id=pid, logical_id=f"owner:{event_id}",
+                                             meta={"reason": why[:500]}), trigger=event_id)
+        if res["outcome"] == "refused":
+            return {"outcome": "held_while_stopped"} if self.s.kill.is_on() else res
+        return {"outcome": "handed_to_owner", "reason": why}
+
+    def _product(self, pid):
+        return (self.s.pipeline.get(pid) or {}).get("product_id") if pid else None

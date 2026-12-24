@@ -24,6 +24,7 @@ properties:
       price_usd: {type: number, exclusiveMinimum: 0}
       pilot: {type: object, required: [units, price_usd], properties: {units: {type: integer}, price_usd: {type: number}}}
       approved_discounts_pct: {type: array, items: {type: number, minimum: 0, maximum: 100}}
+      quote_valid_days: {type: integer, minimum: 0, description: "A price already sent to a customer stays good this long. Absent or 0 = never"}
       owner_confirmed: {type: boolean, description: "false = placeholder the owner has not signed off"}
   evidence:
     type: array
@@ -36,6 +37,7 @@ properties:
         claim: {type: string}
         file: {type: string, description: "Repo URL + path of the file that shows the claim"}
         measured_at: {type: [string, "null"]}
+        state_together: {type: array, items: {type: string}, minItems: 2, description: "Figures that may only be stated together"}
         verified: {type: boolean, description: "false = the gate refuses to send this claim"}
   limits: {type: array, items: {type: string}, minItems: 1}
   delivery_channel:

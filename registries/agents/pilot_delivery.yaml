@@ -1,11 +1,11 @@
 id: pilot_delivery
-version: 1
+version: 2
 extends: base
 role: Pilot delivery agent
 goal: Place each signed pilot exactly once through the product's delivery channel and keep the customer informed
 instructions: |
   Order only when the budget holder's yes is recorded. Use the product's delivery_channel. Never retry submit_order without reconciling.
-model: PROVIDER_TODO
+model: deepseek/deepseek-v4.1-flash-1214
 budget: {context_tokens: 2500, max_turns: 3, usd_per_day: 0.3}
 tools: [read_memory, write_memory, submit_order, order_status, send_message, hand_to_owner]
 context_recipe:
@@ -17,3 +17,5 @@ context_recipe:
 memory: {reads: [prospect, own_work, business], writes: [own_work]}
 triggers: [pilot_signed, order_status_changed]
 evals: [E_order_exactly_once, E_budget_holder_yes_required]
+lineage:
+  - {version: 2, by: builder, at: "2026-12-24", why: "Set the model."}

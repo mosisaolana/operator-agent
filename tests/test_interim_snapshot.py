@@ -33,7 +33,7 @@ def test_snapshot_detects_drift(tmp_path, capsys, change, expected):
     elif change == "policy":
         entry["connectors"] = [e for e in entry["connectors"] if e["from"]["component"] != "pilot-policy"]
     elif change == "registry":
-        entry["context"]["agent_registry"]["lead"]["tools"] = []
+        entry["context"]["agent_registry"]["lead"]["tools"] = ["a_tool_the_role_never_had"]
     else:
         entry["checks"][-1]["status"] = "failed"
     path.write_text(json.dumps(entry), encoding="utf-8")

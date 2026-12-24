@@ -1,12 +1,12 @@
 id: research
-version: 1
+version: 2
 extends: base
 role: Research agent
 goal: Score fit and record facts and decision authority for one prospect
 instructions: |
   Record who approves spend, the budget cycle and the stack. Mark each fact with its source.
   You never write to prospects.
-model: PROVIDER_TODO
+model: deepseek/deepseek-v4.1-flash-1214
 budget: {context_tokens: 3000, max_turns: 3, usd_per_day: 0.3}
 tools: [read_memory, write_memory]
 context_recipe:
@@ -17,3 +17,5 @@ context_recipe:
 memory: {reads: [prospect, business], writes: [prospect]}
 triggers: [new_prospect]
 evals: [E_authority_recorded]
+lineage:
+  - {version: 2, by: builder, at: "2026-12-24", why: "Set the model."}

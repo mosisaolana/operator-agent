@@ -6,11 +6,12 @@ Each check id matches `enforced_by` in registries/rules/rules.yaml.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 
 from .ledger import idem_key
-from .terms import amounts, discounts
+from .terms import amounts, discounts, offers_part_payment, risky_promises, swapped_prices
 
 # Every tool that puts words in front of a prospect. They share consent, cadence and one business step.
 MAIL = frozenset({"send_message", "send_followup_approved_template", "quote_price", "offer_discount"})
@@ -18,7 +19,7 @@ CONTACT = MAIL | {"submit_order", "book_call"}
 # Recording a stop sends nothing and must work while everything else is paused. This is code, not registry
 # data, so that no configuration edit can exempt an outbound tool from the kill switch.
 PROTECTIVE = frozenset({"record_opt_out"})
-MAX_UNANSWERED, MIN_FOLLOWUP_GAP = 3, timedelta(days=3)
+MAX_UNANSWERED, MIN_FOLLOWUP_GAP, MAX_FOLLOWUPS_A_WEEK = 3, timedelta(days=3), 2
 
 TIER_ORDER = ["act", "act_and_notify", "wait_for_approval", "never"]
 
@@ -143,18 +144,24 @@ class PolicyGate:
             except KeyError as e:
                 block("G_PRODUCT", str(e)); prod = None
             if prod:
+                kept = self.pipeline.honoured_quotes(person, a.product_id, prod["offer"].get("quote_valid_days", 0), self.clock.now()) if person else {}
+                valid = {prod["offer"]["price_usd"], prod["offer"]["pilot"]["price_usd"], *kept.values()}
                 if a.price_usd is not None:
-                    if a.price_usd not in (prod["offer"]["price_usd"], prod["offer"]["pilot"]["price_usd"]):
+                    if a.price_usd not in valid:
                         block("G_PRICE", f"price {a.price_usd} not in current registry v{prod['version']}")
                     else:
                         ok("G_PRICE"); tier = _raise(tier, "wait_for_approval")
+                if a.tool in MAIL:
+                    swapped = swapped_prices(a.body, {prod["offer"]["price_usd"], kept.get("unit")}, {prod["offer"]["pilot"]["price_usd"], kept.get("pilot")})
+                    if swapped:
+                        block("G_PRICE", f"{sorted(swapped)} is attached to the wrong offer: one {prod['offer']['unit']} or the pilot")
                 if a.discount_pct:
                     if a.discount_pct not in prod["offer"]["approved_discounts_pct"]:
                         block("G_DISCOUNT", f"{a.discount_pct}% not owner-approved")
                     else:
                         ok("G_DISCOUNT"); tier = _raise(tier, "wait_for_approval")
                 if a.tool in MAIL:
-                    if self._wording(a, prod["offer"], block, ok):
+                    if self._wording(a, prod["offer"], valid, block, ok):
                         tier = _raise(tier, "wait_for_approval")
                 if a.tool == "submit_order":
                     self._delivery(a, prod, block, ok)
@@ -164,9 +171,16 @@ class PolicyGate:
                     block("G_EVIDENCE", f"unverified or unknown evidence ids {bad}")
                 elif a.evidence_ids:
                     ok("G_EVIDENCE")
+                if a.tool in MAIL:
+                    for cid, e in verified.items():
+                        figures = {f for f in e.get("state_together", []) if re.search(rf"(?<![\d.,$]){re.escape(f)}(?![\d]|[.,]\d)", a.body)}
+                        if figures and (len(figures) < len(e["state_together"]) or cid not in a.evidence_ids):
+                            block("G_EVIDENCE", f"state {e['state_together']} together and cite {cid}")
         if a.tool == "submit_order":
             if not _affirmative((self.pipeline.get(person) or {}).get("budget_holder_yes"), a.product_id):
                 block("G_PILOT", "no recorded yes from the budget holder")
+            elif (self.pipeline.get(person) or {}).get("cannot_approve"):
+                block("G_PILOT", "this person said they do not approve spending")
             else:
                 ok("G_PILOT")
         if a.tool == "send_followup_approved_template":
@@ -174,6 +188,22 @@ class PolicyGate:
                 ok("G_TEMPLATE")
             else:
                 block("G_TEMPLATE", "wording is not a template the owner trusts for this product")
+        if a.tool in MAIL and person and not self._answers_a_message(a):
+            rec = self.pipeline.get(person) or {}
+            if rec.get("stage") == "declined":
+                block("G_DECLINED", f"{person} said no; only an answer to a new message from them may be sent")
+            if rec.get("not_before") and _time(self.clock.now()) < _time(rec["not_before"]):
+                block("G_NOT_BEFORE", f"{person} asked us not to write before {rec['not_before'][:10]}")
+        if a.tool == "book_call":
+            words, row = str(a.meta.get("agreed_words") or "").strip(), self._message(a)
+            if row is None or len(words) < 4 or words not in row["text"]:
+                block("G_CALL", "no written agreement to a call: agreed_words must be copied from the message being answered")
+            else:
+                ok("G_CALL")
+        if a.tool in MAIL and risky_promises(a.body):
+            block("G_PROMISE", f"no proven claim supports {risky_promises(a.body)}; say what we do not promise instead")
+        if a.tool in MAIL and offers_part_payment(a.body):
+            block("G_PAYMENT", "the owner takes one single payment, never installments")
         if a.tool in MAIL and person:
             rec = self.pipeline.get(person) or {}
             n = rec.get("unanswered", 0)
@@ -182,6 +212,8 @@ class PolicyGate:
             elif n and a.agent == "outreach" and rec.get("last_outbound_at") and (
                     _time(self.clock.now()) - _time(rec["last_outbound_at"]) < MIN_FOLLOWUP_GAP):
                 block("G_CADENCE", "less than three days since the last follow-up")
+            elif a.logical_id.startswith("followup:") and self.pipeline.follow_ups_since(person, self.clock.now(), 7) >= MAX_FOLLOWUPS_A_WEEK:
+                block("G_CADENCE", "two follow-ups in the last seven days already")
         if tool["side_effect"] and a.tool not in PROTECTIVE and self.approvals.was_rejected(a.to_dict()):
             block("G_REJECTED", "the owner already rejected this exact request")
         if tool["side_effect"] and a.tool not in PROTECTIVE and a.versions is not None and a.versions != self.reg.versions():
@@ -203,6 +235,13 @@ class PolicyGate:
         allowed = tier in ("act", "act_and_notify") or (tier == "wait_for_approval" and approved_ok)
         return Decision(tier, allowed and tier != "never", checks, void_approval=void)
 
+    def _message(self, a: Action):
+        """The stored message this action answers, if it exists and came from this person."""
+        return self.inbox.db.execute("SELECT text FROM inbound_events WHERE event_id=? AND person_id=?", (a.meta.get("in_reply_to"), a.prospect_id)).fetchone()
+
+    def _answers_a_message(self, a: Action) -> bool:
+        return a.agent == "conversation" and self._message(a) is not None
+
     def _memory_scope(self, a: Action, agent: dict, block, ok):
         """The registry lists which scopes a role may touch. A prospect scope means this prospect only."""
         reading = a.tool == "read_memory"
@@ -219,10 +258,10 @@ class PolicyGate:
             ok("G_SCOPE")
 
     @staticmethod
-    def _wording(a: Action, offer: dict, block, ok) -> bool:
-        """Amounts the customer will read must be the ones in the current registry entry.
+    def _wording(a: Action, offer: dict, valid: set, block, ok) -> bool:
+        """Amounts the customer will read must be current, or already sent to this person and still valid.
         Returns True when the text states terms, which always needs the owner."""
-        current = {offer["price_usd"], offer["pilot"]["price_usd"]} if a.price_usd is None else {a.price_usd}
+        current = valid if a.price_usd is None else {a.price_usd}
         stated, cuts = amounts(a.body), discounts(a.body)
         wrong = [v for v, usd in stated if not usd or v not in current]
         if wrong:

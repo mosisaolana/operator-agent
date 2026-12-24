@@ -1,12 +1,12 @@
 id: mosisa
-version: 1
+version: 2
 name: Mosisa Olana (developer-owner)
 contact: owner@operator-sandbox.test
 stand_in: null
 goal:
   statement: Book qualified discovery calls with small software teams the harness can serve
   measure: qualified_calls_booked
-  target: 6          # PLACEHOLDER: owner to confirm
+  target: 6
   horizon_weeks: 4
 approval_limits:
   max_discount_pct_without_owner: 0
@@ -14,3 +14,4 @@ approval_limits:
 voice: Plain, specific, no hype. One ask per message. Signs as "Mosisa's team".
 lineage:
   - {version: 1, by: builder, at: "2026-12-21", why: initial entry}
+  - {version: 2, by: owner, at: "2026-12-24", why: "Owner confirmed the goal of six calls in four weeks."}

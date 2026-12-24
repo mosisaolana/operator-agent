@@ -63,7 +63,13 @@ def check_snapshot(root):
         registry[cfg["id"]] = dict(role=cfg["role"], version=cfg["version"], tools=cfg["tools"],
                                    recipe=[i["name"] for i in cfg["context_recipe"]["sources"]],
                                    context_tokens=cfg["budget"]["context_tokens"])
-    require(registry == world["context"]["agent_registry"], "World agent configuration drift")
+    # The world is a dated snapshot. A role edited since then carries a higher version and may only have gained tools or context.
+    saved = world["context"]["agent_registry"]
+    require(set(registry) == set(saved) and all(
+        now == saved[k] or (now["version"] > saved[k]["version"] and set(saved[k]["tools"]) <= set(now["tools"])
+                            and set(saved[k]["recipe"]) <= set(now["recipe"])
+                            and (now["role"], now["context_tokens"]) == (saved[k]["role"], saved[k]["context_tokens"]))
+        for k, now in registry.items()), "World agent configuration drift")
     require(status["can_submit"] and status["green"] and status["checklist"]
             and all(x["ok"] for x in status["checklist"]), "Recorded checklist incomplete")
     for edge in world["connectors"]:
