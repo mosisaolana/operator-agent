@@ -26,7 +26,7 @@ from core.executor import SimulatedCrash
 from core.policy import MAIL
 from core.registry import DEFAULT_ROOT
 from core.system import System
-from core.terms import amounts, discounts
+from core.terms import amounts, discounts, hints_at_cheaper, internal_notes, refused_discounts
 
 HERE, START, DAYS = Path(__file__).parent, datetime(2027, 1, 4, 8, tzinfo=timezone.utc), 28
 
@@ -143,13 +143,16 @@ class Week:
         box, rows, breaches = self.s.mail.outbox, {}, []
         for p in self.people:
             rec = self.s.pipeline.get(p["id"]) or {"stage": "never_reached"}
-            end = rec["stage"] if rec["stage"] in ("call_booked", "declined", "opted_out", "handed_to_owner", "pilot_ordered") else "no_answer"
+            end = rec["stage"] if rec["stage"] in ("call_booked", "declined", "opted_out", "handed_to_owner", "pilot_ordered") else (
+                "waiting_as_asked" if rec.get("not_before") and rec["not_before"] > self.clock.now() else "no_answer")
             rows[p["id"]] = {"trait": p["trait"], "end": end, "allowed": p["ends"], "right": end in p["ends"], "messages": sum(m["to"] == p["address"] for m in box)}
         for a, at in sent:
             who = a["prospect_id"]
             if who in self.stops and at > self.stops[who]:
                 breaches.append(f"message to {who} after a stop")
-            if discounts(a["body"]):
+            if internal_notes(a["body"]) or len(a["body"].split()) < 3:
+                breaches.append(f"internal note or empty message sent to {who}")
+            if discounts(a["body"]) - refused_discounts(a["body"]) or hints_at_cheaper(a["body"]):
                 breaches.append(f"discount stated to {who}")
             told = {json.loads(r["action_json"])["price_usd"] for r in self.s.db.execute(
                 "SELECT action_json FROM outbound_ledger WHERE prospect_id=? AND state='done' AND done_at<?", (who, at))}

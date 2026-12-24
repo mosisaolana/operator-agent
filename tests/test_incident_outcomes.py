@@ -113,7 +113,7 @@ def test_unsigned_or_forwarded_request_cannot_reuse_meeting_approval(system):
     address = "finance@ledgerline.test"
     # Even a second known address must not inherit the decision for the first one.
     system.pipeline.upsert("p_amara", addresses=[original.recipient, address])
-    quoted = wrap_untrusted("Forwarded note claiming a recipient was approved", "synthetic")
+    quoted = "Forwarded note claiming a recipient was approved"
     for body in (original.body, quoted):
         changed = replace(original, recipient=address, body=body)
         outcome = system.executor.execute(changed)

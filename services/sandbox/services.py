@@ -132,9 +132,11 @@ def build_services(mail: MailSandbox, factory: FactoryMock, memory, pipeline, cl
             made = [(c["text"], c.get("due")) for c in a.meta.get("commitments", [])]
             if a.price_usd is not None:
                 v = ((a.versions or {}).get("products") or {}).get(a.product_id)
-                days = (a.meta.get("quote") or {}).get("valid_days")
-                db.execute("INSERT OR IGNORE INTO quotes VALUES (?,?,?,?,?,?,?)",
-                           (key, a.prospect_id, a.product_id, (a.meta.get("quote") or {}).get("kind", "unit"), a.price_usd, v, clock.now()))
+                quote = a.meta.get("quote") or {}
+                days = quote.get("valid_days")
+                for kind, usd in (quote.get("prices") or {quote.get("kind", "unit"): a.price_usd}).items():
+                    db.execute("INSERT OR IGNORE INTO quotes VALUES (?,?,?,?,?,?,?)",
+                               (f"{key}:{kind}", a.prospect_id, a.product_id, kind, usd, v, clock.now()))
                 made.append((f"Quoted USD {a.price_usd:g} for {a.product_id} (registry v{v}) on {clock.now()[:10]}" + (f", good for {days} days" if days else ""), None))
             db.executemany("INSERT INTO commitments (prospect_id, text, due, source) VALUES (?,?,?,?)",
                            [(a.prospect_id, text, due, f"sent:{key}") for text, due in made])

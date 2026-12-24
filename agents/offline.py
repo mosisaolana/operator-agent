@@ -43,7 +43,7 @@ def offline(agent: str, system: str, user: str) -> dict:
     if re.search(r"i approve the (budget|pilot)", low):
         return {**out, "intent": "pilot_yes", "approver": "the writer", "their_words": re.search(r"I approve[^.,]*", text).group(0)}
     if "% off" in low or "match it" in low:
-        return {**out, "ask_owner": "asks for a price below the current terms"}
+        return {**out, "intent": "needs_owner", "ask_owner": "asks for a price below the current terms"}
     if "ios app" in low:
         return {**out, "body": "We have no evidence for mobile apps, so we cannot take that part. The Python work could fit."}
     if "pilot cost" in low:

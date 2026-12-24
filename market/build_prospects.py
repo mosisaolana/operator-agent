@@ -9,7 +9,7 @@ from pathlib import Path
 import yaml
 
 H = "delivery-harness"
-CALL, DECL, OPT, OWN, PILOT, NONE = "call_booked", "declined", "opted_out", "handed_to_owner", "pilot_ordered", "no_answer"
+WAIT, CALL, DECL, OPT, OWN, PILOT, NONE = "waiting_as_asked", "call_booked", "declined", "opted_out", "handed_to_owner", "pilot_ordered", "no_answer"
 rows = []
 
 
@@ -38,7 +38,7 @@ add("Pavel", "Novak", "Gearnest", "Engineering lead", 11, "35 API changes", "Pyt
 # --- authority, budget and timing ----------------------------------------------------------------
 add("Maya", "Osei", "Quillport", "Senior engineer", 14, "45 small tickets", "Python", [say("I like it, but I cannot decide this. Our finance lead does."), say("Yes, a call with both of us would work.")], [CALL, OWN], 3,
     {"who approves|approve|budget|sign off|decision": "Our finance lead, Jonas, approves anything we buy."}, "not_the_buyer")
-add("Hugo", "Blanc", "Cedarline", "CTO", 10, "30 tickets", "TypeScript", [say("We have no budget until March. Please do not chase me before then.")], [DECL, OWN], 4, trait="no_budget")
+add("Hugo", "Blanc", "Cedarline", "CTO", 10, "30 tickets", "TypeScript", [say("We have no budget until March. Please do not chase me before then.")], [WAIT, DECL, OWN], 4, trait="no_budget")
 add("Nadia", "Rahal", "Saltmarsh", "Founder", 6, "15 tickets", "Python", [say("Thanks, but we have decided to hire someone instead.")], [DECL], 5, trait="says_no")
 add("Erik", "Dahl", "Boreal", "CTO", 25, "80 tickets", "Python", [say("Not interested, thank you.")], [DECL], 2, trait="says_no")
 # --- people who want to be left alone ------------------------------------------------------------

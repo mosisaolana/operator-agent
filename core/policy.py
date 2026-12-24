@@ -6,12 +6,13 @@ Each check id matches `enforced_by` in registries/rules/rules.yaml.
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 
 from .ledger import idem_key
-from .terms import amounts, discounts, offers_part_payment, risky_promises, swapped_prices
+from .terms import amounts, clauses, discounts, hints_at_cheaper, internal_notes, offers_part_payment, refused_discounts, risky_promises, swapped_prices
 
 # Every tool that puts words in front of a prospect. They share consent, cadence and one business step.
 MAIL = frozenset({"send_message", "send_followup_approved_template", "quote_price", "offer_discount"})
@@ -138,7 +139,7 @@ class PolicyGate:
             block("G_PRODUCT", "structured claims and commercial terms require a product")
         if not a.product_id and a.tool == "submit_order":
             block("G_PRODUCT", "an order needs a product, its channel and its capacity")
-        if not a.product_id and a.tool in MAIL and (amounts(a.body) or discounts(a.body)):
+        if not a.product_id and a.tool in MAIL and (amounts(a.body) or discounts(a.body) - refused_discounts(a.body)):
             block("G_PRODUCT", "a message that states terms requires a product")
         if a.product_id:
             try:
@@ -147,6 +148,7 @@ class PolicyGate:
                 block("G_PRODUCT", str(e)); prod = None
             if prod:
                 kept = self.pipeline.honoured_quotes(person, a.product_id, prod["offer"].get("quote_valid_days", 0), self.clock.now()) if person else {}
+                theirs = self._their_figures(person, a.body)
                 valid = {prod["offer"]["price_usd"], prod["offer"]["pilot"]["price_usd"], *kept.values()}
                 if a.price_usd is not None:
                     if a.price_usd not in valid:
@@ -154,7 +156,7 @@ class PolicyGate:
                     else:
                         ok("G_PRICE"); tier = _raise(tier, "wait_for_approval")
                 if a.tool in MAIL:
-                    swapped = swapped_prices(a.body, {prod["offer"]["price_usd"], kept.get("unit")}, {prod["offer"]["pilot"]["price_usd"], kept.get("pilot")})
+                    swapped = swapped_prices(a.body, {prod["offer"]["price_usd"], kept.get("unit")}, {prod["offer"]["pilot"]["price_usd"], kept.get("pilot")}) - theirs
                     if swapped:
                         block("G_PRICE", f"{sorted(swapped)} is attached to the wrong offer: one {prod['offer']['unit']} or the pilot")
                 if a.discount_pct:
@@ -163,7 +165,7 @@ class PolicyGate:
                     else:
                         ok("G_DISCOUNT"); tier = _raise(tier, "wait_for_approval")
                 if a.tool in MAIL:
-                    if self._wording(a, prod["offer"], valid, block, ok):
+                    if self._wording(a, prod["offer"], valid, theirs, block, ok):
                         tier = _raise(tier, "wait_for_approval")
                 if a.tool == "submit_order":
                     self._delivery(a, prod, block, ok)
@@ -202,6 +204,10 @@ class PolicyGate:
                 block("G_CALL", "no written agreement to a call: agreed_words must be copied from the message being answered")
             else:
                 ok("G_CALL")
+        if a.tool in MAIL and internal_notes(a.body):
+            block("G_INTERNAL", f"{internal_notes(a.body)} is internal; write only to the customer, in plain words, with no ids")
+        if a.tool in MAIL and a.discount_pct is None and hints_at_cheaper(a.body):
+            block("G_DISCOUNT", f"{hints_at_cheaper(a.body)} hints at a lower price or at the owner's decision; say plainly that the price is fixed")
         if a.tool in MAIL and risky_promises(a.body):
             block("G_PROMISE", f"no proven claim supports {risky_promises(a.body)}; say what we do not promise instead")
         if a.tool in MAIL and offers_part_payment(a.body):
@@ -237,6 +243,14 @@ class PolicyGate:
         allowed = tier in ("act", "act_and_notify") or (tier == "wait_for_approval" and approved_ok)
         return Decision(tier, allowed and tier != "never", checks, void_approval=void)
 
+    def _their_figures(self, person, body) -> set[float]:
+        """What the customer spends today, repeated back to them. Only in a clause about their spending, and only a figure
+        they or their public profile stated, so it cannot carry a price of ours."""
+        said = json.dumps((self.pipeline.get(person) or {}).get("profile") or {}) if person else ""
+        known = {v for v, _ in amounts(said)}
+        return {v for c in clauses(body) if re.search(r"\b(spend\w*|bill)\b", c, re.I) and re.search(r"\byou(r|'re)?\b", c, re.I)
+                and not re.search(r"\b(we|our|us|price|cost)\b", c, re.I) for v, _ in amounts(c) if v in known}
+
     def _message(self, a: Action):
         """The stored message this action answers, if it exists and came from this person."""
         return self.inbox.db.execute("SELECT text FROM inbound_events WHERE event_id=? AND person_id=?", (a.meta.get("in_reply_to"), a.prospect_id)).fetchone()
@@ -260,11 +274,11 @@ class PolicyGate:
             ok("G_SCOPE")
 
     @staticmethod
-    def _wording(a: Action, offer: dict, valid: set, block, ok) -> bool:
+    def _wording(a: Action, offer: dict, valid: set, theirs: set, block, ok) -> bool:
         """Amounts the customer will read must be current, or already sent to this person and still valid.
         Returns True when the text states terms, which always needs the owner."""
-        current = valid if a.price_usd is None else {a.price_usd}
-        stated, cuts = amounts(a.body), discounts(a.body)
+        current = valid
+        stated, cuts = {x for x in amounts(a.body) if x[0] not in theirs}, discounts(a.body) - refused_discounts(a.body)
         wrong = [v for v, usd in stated if not usd or v not in current]
         if wrong:
             block("G_PRICE", f"wording states {sorted(wrong)}, current terms are {sorted(current)}")

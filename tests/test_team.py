@@ -377,3 +377,29 @@ def test_rules_that_outgrow_their_space_stop_the_start_loudly(make, reg_root):
     d = yaml.safe_load(p.read_text(encoding="utf-8")); d["rules"][0]["text"] += " and" * 2000; p.write_text(yaml.safe_dump(d), encoding="utf-8")
     with pytest.raises(ContextTooLarge, match="shorten them"):
         make()
+
+
+def test_agents_that_write_see_who_they_write_to(make):
+    team, _, brain = make(conversation=talk(body="Happy to explain."))
+    team.new_prospect("p1", ADDR, {"name": "Lena Hoff", **PROFILE}, "e1")
+    assert "name: Lena Hoff" in brain.calls[-1][1]
+
+
+def test_asking_for_permission_does_not_replace_the_answer(make):
+    """In the first real run the model asked the owner to approve prices it may state, and the customer got nothing."""
+    team, _, _ = make(conversation=talk(body="One change is $450.", quote="unit", ask_owner="Approve sending the price"))
+    contacted(team)
+    assert team.reply("m1", "How much?", sender=ADDR)["outcome"] == "queued_for_approval"
+
+
+def test_a_message_with_both_prices_records_both_quotes(make):
+    team, s, _ = make(conversation=talk(body="One change is $450, and the pilot is five changes for $2,000.", quote="unit"))
+    contacted(team)
+    team.owner_decided(team.reply("m1", "Prices?", sender=ADDR)["approval_id"], True)
+    assert {(r[0], r[1]) for r in s.db.execute("SELECT kind, price_usd FROM quotes")} == {("unit", 450.0), ("pilot", 2000.0)}
+
+
+def test_an_unanswered_question_is_sent_back_to_the_agent(make):
+    team, _, brain = make(conversation=[talk(body=None), talk(body="Here is the answer.")])
+    contacted(team); n = len(brain.calls)
+    assert team.reply("m1", "What do you do?", sender=ADDR)["outcome"] == "queued_for_approval" and len(brain.calls) == n + 2

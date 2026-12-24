@@ -201,6 +201,7 @@
   - say: We have no budget until March. Please do not chase me before then.
     wait: 1
   ends:
+  - waiting_as_asked
   - declined
   - handed_to_owner
 - id: nadia-saltmarsh

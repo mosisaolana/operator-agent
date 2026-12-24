@@ -35,3 +35,33 @@ def test_unproven_promises_are_stopped(system, body):
                                   "Which customers of yours are waiting for these fixes?", "You get the change, a release decision and a status report."])
 def test_honest_answers_pass(system, body):
     assert verdict(system, body) == set()
+
+
+@pytest.mark.parametrize("body", ["We can knock a fifth off the price.", "Half price for you.", "I can match your other vendor's price.", "The first change is free.",
+                                  "Buy five and get one free.", "We can do something special on price.", "I am sure the owner will agree to a discount.", "I can give you a 20% discount.",
+                                  "We don't usually do this, but I can reduce the price.", "The owner would approve that.", "I can get you a better rate."])
+def test_rule_27_no_hint_of_anything_cheaper(system, body):
+    assert "G_DISCOUNT" in verdict(system, body)
+
+
+@pytest.mark.parametrize("body", ["We do not offer discounts.", "I cannot give 20% off. The price is $450 per change.", "We can't match that price. Our price is $450 per change.",
+                                  "Are you free on Thursday?", "Feel free to ask.", "I will ask the owner whether he would agree.", "There is no free trial.", "The owner will confirm a time."])
+def test_rule_27_refusing_is_fine(system, body):
+    assert verdict(system, body) == set()
+
+
+@pytest.mark.parametrize("body", ["Mosisa \u2014 the pipeline record came through empty, so I have no one to write to.", "Please send the prospect's name for your approval.",
+                                  "Orders are tracked with order_status (H4).", "Rule 8 says a new recipient goes to you.", "I will draft a first message."])
+def test_private_notes_never_reach_a_customer(system, body):
+    """The first two are from the first real model run, where two such notes were sent."""
+    assert "G_INTERNAL" in verdict(system, body)
+
+
+def test_both_real_prices_may_stand_in_one_message(system):
+    assert verdict(system, "One change is $450, and the pilot is five changes for $2,000.") == set()
+
+
+def test_the_customers_own_spending_may_be_repeated_but_not_used_as_our_price(system):
+    system.pipeline.upsert("p_amara", profile={"llm_spend": "USD 6,000 a month on LLM APIs"})
+    assert verdict(system, "You spend USD 6,000 a month on LLM APIs today.") == set()
+    assert "G_PRICE" in verdict(system, "Our price is USD 6,000.") and "G_PRICE" in verdict(system, "You spend USD 7,000 a month.")

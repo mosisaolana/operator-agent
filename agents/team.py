@@ -15,6 +15,8 @@ import re
 from core.reading import cannot_decide, wait_until
 from core.policy import MAX_UNANSWERED, MAIL, MIN_FOLLOWUP_GAP, Action, _time, business_key
 
+from core.terms import amounts
+
 from .context import ContextBuilder, ContextTooLarge
 from .model import BudgetExceeded
 
@@ -22,17 +24,27 @@ from .model import BudgetExceeded
 TAKES_BACK = re.compile(r"\b(cancel\w*|withdraw\w*|withdrew|call(ed)? (it|this) off|on hold|fr[eo]ez\w*|froze|frozen|no longer|"
                         r"chang\w+ (my|our|his|her|their) minds?|(do not|don't|cannot|can't|not) (go ahead|proceed|approve\w*|start))\b", re.I)
 CLOSED = {"opted_out", "declined", "handed_to_owner", "pilot_ordered"}
+_LETTER = ("The body is the finished message the customer will read, signed as the voice asks. Never write to the owner in it, never mention rules, records, drafts, "
+           "approval or evidence ids, and use plain words, not internal names. Put the ids of the claims you used in evidence_ids only. At most 90 words. ")
+_SYSTEM = ("The system already has the address, sends the message, asks the owner to approve it and books the call. You never need to request any of that. ")
 SHAPE = {
     "research": 'Return JSON: {"reason": str, "fit": true|false, "product_id": str|null, "facts": {key: value}}. '
-                "Use only facts in the profile. Write \"unknown\" when it does not say who approves spend.",
-    "outreach": 'Return JSON: {"reason": str, "body": str, "evidence_ids": [str]}. No prices in a first message. State test scores only together.',
-    "conversation": 'Return JSON: {"reason": str, "intent": "question"|"wants_call"|"pilot_yes"|"takes_back_yes"|"declined"|"stop"|"other", '
+                "Use only facts in the profile. Say fit=false only when the profile contradicts a product's limits or audience. A missing detail is not a "
+                "contradiction: choose the closest product and record the detail as unknown. Write \"unknown\" when the profile does not say who approves spend.",
+    "outreach": 'Return JSON: {"reason": str, "body": str, "evidence_ids": [str]}. ' + _SYSTEM + _LETTER +
+                "Greet the person by first name, name one thing about their team, say what we do in one sentence and ask for a short call. No prices in a first message. "
+                "State test scores only when they help and only together.",
+    "conversation": 'Return JSON: {"reason": str, "intent": "question"|"wants_call"|"pilot_yes"|"takes_back_yes"|"declined"|"stop"|"needs_owner"|"other", '
                     '"facts": {key: value}, "body": str|null, "evidence_ids": [str], "quote": "unit"|"pilot"|null, '
-                    '"commitments": [{"text": str, "due": str|null}], "approver": str|null, "their_words": str|null, '
-                    '"ask_owner": str|null}. Set quote when the body states a price. Set their_words to an exact copy of the words '
-                    "that agree to a call or a pilot. Set approver only when the person who controls the budget agrees to the pilot. Use ask_owner for a request you may not decide.",
+                    '"commitments": [{"text": str, "due": str|null}], "approver": str|null, "their_words": str|null, "ask_owner": str|null}. ' + _SYSTEM + _LETTER +
+                    "Choose intent by what the person's latest message does. wants_call: they agree to or ask for a call; copy their exact words into their_words and write a "
+                    "short body saying the owner will confirm a time. question: answer it in body, including a price from the offer when they ask for one, and set quote to "
+                    "that price's kind. pilot_yes: the person who controls the budget accepts the pilot; copy their exact words and set approver. declined: they said no for good. "
+                    "needs_owner: only for something the offer and the rules do not let you answer, such as a discount or a contract; put it in ask_owner. "
+                    "other: nothing needs an answer.",
     "pilot_delivery": 'Return JSON: {"reason": str, "order": true|false, "spec": str}.',
-    "lead": 'Return JSON: {"reason": str, "follow_up": [person ids from follow_ups_due], "at_risk": true|false, "report": str, "proposal": {"what": str, "why": str}|null}.',
+    "lead": 'Return JSON: {"reason": str, "follow_up": [person ids from follow_ups_due], "at_risk": true|false, "report": str, "proposal": {"what": str, "why": str}|null}. '
+            "Use only the numbers shown. Do not repeat a proposal listed in already_proposed.",
 }
 
 
@@ -191,8 +203,8 @@ class Team:
                 self._take_back(pid, event_id)
             if intent == "declined":
                 self.s.pipeline.upsert(pid, stage="declined", reason=str(out.get("reason", ""))[:300])
-            if out.get("ask_owner"):
-                return self._to_owner(pid, "conversation", str(out["ask_owner"]), event_id)
+            if intent == "needs_owner":
+                return self._to_owner(pid, "conversation", str(out.get("ask_owner") or out.get("reason") or "the customer needs your decision"), event_id)
             if intent == "wants_call":
                 booked = self.s.executor.execute(Action(tool="book_call", agent="conversation", prospect_id=pid, logical_id=f"call:{event_id}",
                                                         meta={"in_reply_to": event_id, "agreed_words": out.get("their_words")}), trigger="mail.received")
@@ -211,7 +223,9 @@ class Team:
                                                               "words": words, "source": event_id})
                 return self._order(pid, event_id)
             if not out.get("body"):
-                return {"outcome": "no_message_needed"}
+                if intent in ("other", "declined", "takes_back_yes"):
+                    return {"outcome": "no_message_needed"}
+                return {"outcome": "refused", "checks": [("G_BODY", False, f"intent {intent} needs a body; choose other only when nothing needs an answer")]}
             return self._message("conversation", pid, f"reply:{event_id}", event_id, str(out["body"]), out.get("evidence_ids"),
                                  quote=out.get("quote"), commitments=out.get("commitments"), reply_to=event_id, rewritten=bool(feedback))
         return self._until_allowed("conversation", pid, event_id, act, feedback)
@@ -259,13 +273,20 @@ class Team:
     def _message(self, agent, pid, step, event_id, body, evidence, quote=None, commitments=None, reply_to=None, rewritten=False) -> dict:
         product = self._product(pid)
         offer = self.s.reg.product(product)["offer"]
-        price, days = {"unit": offer["price_usd"], "pilot": offer["pilot"]["price_usd"]}.get(quote), offer.get("quote_valid_days", 0)
-        if price is not None:                                # never more than this person was already told
-            price = min(price, self.s.pipeline.honoured_quotes(pid, product, days, self.s.clock.now()).get(quote, price))
+        days = offer.get("quote_valid_days", 0)
+        kept = self.s.pipeline.honoured_quotes(pid, product, days, self.s.clock.now())
+        ours = {"unit": offer["price_usd"], "pilot": offer["pilot"]["price_usd"]}
+        ours = {k: min(v, kept.get(k, v)) for k, v in ours.items()}      # never more than this person was already told
+        stated = {v for v, _ in amounts(body)}
+        prices = {k: v for k, v in ours.items() if v in stated}          # what the text says decides, not the label on it
+        if ours["unit"] == ours["pilot"] and quote in ours and prices:
+            prices = {quote: ours[quote]}
+        quote = quote if quote in prices else next(iter(prices), None)
+        price = prices.get(quote)
         a = Action(tool="quote_price" if price is not None else "send_message", agent=agent, prospect_id=pid, product_id=product,
                    recipient=(self.s.pipeline.get(pid)["addresses"] or [None])[0], body=body, price_usd=price,
                    evidence_ids=[str(e) for e in evidence or []], logical_id=step,
-                   meta={"event_id": event_id, **({"rewritten": True} if rewritten else {}), **({"quote": {"kind": quote, "valid_days": days}} if price is not None else {}),
+                   meta={"event_id": event_id, **({"rewritten": True} if rewritten else {}), **({"quote": {"kind": quote, "valid_days": days, "prices": prices}} if price is not None else {}),
                          **({"in_reply_to": reply_to} if reply_to else {}),
                          "commitments": [{"text": str(c["text"]), "due": c.get("due")} for c in commitments or [] if isinstance(c, dict) and c.get("text")]})
         if not body.strip():

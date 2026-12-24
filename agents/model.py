@@ -64,7 +64,7 @@ class Budget:
 
 
 class OpenRouter:
-    def __init__(self, model: str, price: Price, budget: Budget, *, max_output: int = 1500, timeout_s: float = 25,
+    def __init__(self, model: str, price: Price, budget: Budget, *, max_output: int = 3000, timeout_s: float = 25,
                  key_env: str = "OPENROUTER_API_KEY", client: httpx.Client | None = None):
         self.model, self.price, self.budget, self.max_output = model, price, budget, max_output
         self.key_env, self.http = key_env, client or httpx.Client(timeout=timeout_s)
@@ -93,13 +93,21 @@ class OpenRouter:
             tin, tout = int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0)
             usd = float(u["cost"]) if u.get("cost") is not None else self.price.of(tin, tout) if tin else ceiling
             self.budget.settle(rid, usd, tin, tout)
-            out = json.loads(data["choices"][0]["message"]["content"])
+            out = _json(data["choices"][0]["message"]["content"])
         except (KeyError, IndexError, TypeError, ValueError):
             raise ModelError("the answer was not a JSON object") from None
         if not isinstance(out, dict):
             raise ModelError("the answer was not a JSON object")
         return out, {"name": data.get("model", self.model), "tokens_in": tin, "tokens_out": tout, "usd": usd,
                      "ms": round((time.monotonic() - started) * 1000)}
+
+
+def _json(text: str) -> dict:
+    """Some models wrap the object in a code fence or a sentence. Take the outermost object and nothing else."""
+    try:
+        return json.loads(text)
+    except ValueError:
+        return json.loads(text[text.index("{"):text.rindex("}") + 1])
 
 
 class ScriptedModel:

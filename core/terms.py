@@ -98,3 +98,41 @@ def risky_promises(text: str) -> list[str]:
     """Wording that promises something no product entry proves. Saying that we cannot promise it is fine."""
     clean = (text or "").replace("\u2019", "'")
     return [m.group(0) for s in re.split(r"(?<=[.!?])\s+|\n+", clean) for m in _PROMISE.finditer(s) if not _DENIAL.search(s)]
+
+
+_CHEAPER = re.compile(
+    r"\bhalf[- ](?:the )?price\b|\b(?:free|complimentary)\b(?! (?:to|of (?:bugs|errors)|text|form|slot|time|on (?:mon|tues|wednes|thurs|fri|satur|sun)))|\bno (?:charge|cost)\b|\bon the house\b"
+    r"|\bmatch (?:[\w']+ ){0,5}(?:price|rate|offer|quote)\b|\b(?:beat|undercut) (?:\w+ ){0,4}(?:price|rate|offer|quote)\b"
+    r"|\b(?:special|better|lower|reduced|cheaper|good|best) (?:price|rate|deal|offer|terms)\b|\b(?:special|flexible|flexibility) (?:\w+ ){0,2}(?:on|with) (?:the )?(?:price|pricing)\b"
+    r"|\bknock\b[^.!?]{0,20}\boff\b|\b(?:a )?(?:third|quarter|fifth|tenth) off\b|\bdiscount\w*\b|\b(?:lower|reduce|cut|drop) (?:the |our |your )?(?:price|cost|fee)\b", re.I)
+_OWNER_WILL = re.compile(r"\b(?:owner|boss|he|she|they|we)\b[^.!?]{0,25}\b(?:will|would|is (?:sure|likely|happy) to|can surely|should be able to)\b[^.!?]{0,12}\b(?:agree|approve|accept|say yes|allow|make an exception)\b", re.I)
+_NO_CHEAPER = re.compile(r"\b(?:no|not|cannot|can't|don't|won't|never|unable|isn't|without)\b", re.I)
+
+
+def hints_at_cheaper(text: str) -> list[str]:
+    """Any hint of a lower price, a free gift or the owner's agreement. A sentence that refuses it is fine."""
+    clean, found = (text or "").replace("\u2019", "'"), []
+    for s in re.split(r"(?<=[.!?])\s+|\n+", clean):
+        if not _NO_CHEAPER.search(s) or re.search(r"\bno (?:charge|cost)\b|\bbut\b", s, re.I):
+            part = re.split(r"\bbut\b", s, flags=re.I)[-1] if _NO_CHEAPER.search(s) else s
+            found += [m.group(0) for m in _CHEAPER.finditer(part)]
+        found += [m.group(0) for m in _OWNER_WILL.finditer(s) if not re.search(r"\b(?:whether|if|ask)\b", s, re.I)]
+    return found
+
+
+def refused_discounts(text: str) -> set[float]:
+    """Percentages mentioned only to turn them down."""
+    parts = re.split(r"(?<=[.!?])\s+|\n+", (text or "").replace("\u2019", "'"))
+    given = {d for s in parts if not _NO_CHEAPER.search(s) for d in discounts(s)}
+    return discounts(text) - given
+
+
+_INTERNAL = re.compile(
+    r"\b[HR]\d{1,2}\b|\b(?:submit_order|order_status|ask_owner|hand_to_owner|send_message|evidence_ids?|prospect_data|owner_rules|JSON)\b|\brule \d+\b"
+    r"|\b(?:pipeline|prospect) (?:record|entry|file)\b|\bproduct (?:entry|record|registry)\b|\bregistry\b|\bthe prospect\b|\b(?:first|this|the|a) draft\b|\bI(?:'ll| will| have|'ve)? draft(?:ed)?\b"
+    r"|\b(?:for|needs?|waits? for|awaiting) (?:your|owner|the owner's) approval\b|\bno (?:name|address|record)[^.!?]{0,40}\b(?:on file|to write to|came)\b", re.I)
+
+
+def internal_notes(text: str) -> list[str]:
+    """Wording that belongs between the agents and the owner. A customer must never read it."""
+    return sorted({m.group(0) for m in _INTERNAL.finditer((text or "").replace("\u2019", "'"))})

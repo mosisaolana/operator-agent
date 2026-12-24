@@ -97,3 +97,8 @@ def test_without_a_key_nothing_is_reserved(tmp_path, monkeypatch):
     with pytest.raises(ModelError):
         m.ask("a", "s", "u")
     assert calls == [] and b.spent() == 0
+
+
+def test_an_object_inside_a_code_fence_is_read(tmp_path):
+    m, _, _ = router(tmp_path, good('```json\n{"ok": 2}\n```', prompt_tokens=1, completion_tokens=1, cost=0.0))
+    assert m.ask("a", "s", "u")[0] == {"ok": 2}

@@ -87,7 +87,8 @@ class ContextBuilder:
 
     def _prospect_file(self, agent, pid, product, limit, extra):
         facts = self.s.memory.current("prospect", pid)
-        return self._fit([f"- {k}: {json.dumps(v['value'], ensure_ascii=False)} (source {v['source']}, {v['at'][:10]})" for k, v in facts.items()], limit)
+        known = [f"- {k}: {v}" for k, v in ((self.s.pipeline.get(pid) or {}).get("profile") or {}).items()]
+        return "\n".join(known + [""] * bool(known)) + self._fit([f"- {k}: {json.dumps(v['value'], ensure_ascii=False)} (source {v['source']}, {v['at'][:10]})" for k, v in facts.items()], limit - tokens("\n".join(known)))
 
     def _products_fit(self, agent, pid, product, limit, extra):
         return _y({i: {"delivers": p["delivers"], "limits": p["limits"]} for i, p in self.s.reg.products.items() if p["status"] == "live"})
@@ -124,7 +125,8 @@ class ContextBuilder:
         counts: dict = {}
         for r in self.s.pipeline.all():
             counts[r["stage"]] = counts.get(r["stage"], 0) + 1
-        return _y({"stages": counts, "calls_booked": counts.get("call_booked", 0),
+        past = [r[0] for r in self.s.db.execute("SELECT what FROM proposals ORDER BY at DESC LIMIT 5")]
+        return _y({"today": self.s.clock.now()[:10], "stages": counts, "already_proposed": past, "calls_booked": counts.get("call_booked", 0),
                    "waiting_for_owner": len(self.s.approvals.pending()), "follow_ups_due": extra.get("due", [])})
 
     def _goal(self, agent, pid, product, limit, extra):
