@@ -307,11 +307,12 @@ def test_the_new_rule_about_small_companies_holds_for_letters_and_orders(week):
     for day in (28, 29, 30):
         week.event(day, "tick", f"t{day}", day=day)
     assert len(week.letters("k4_ceo")) == n and week.letters("k1_cto")                                         # nobody chases the small one, the others are written to
-    week.mail(30, "k4_ceo", "We are back. Please order the pilot for week-2.")
+    n = len(week.letters("k4_ceo")); week.mail(30, "k4_ceo", "We are back. Please order the pilot for week-2.")
     (i, a), = week.m.approvals.items()
-    assert a["amount"] == 110000 and "under 10 people" in a["reason"] and not week.m.orders and "needs the approval of the owner first" in week.letters("k4_ceo")[-1]
+    assert a["amount"] == 110000 and a["subject"] == "k4" and "has 9 people" in a["reason"] and "under 10 people" in a["reason"]
+    assert not week.m.orders and len(week.letters("k4_ceo")) == n and not [q for q in week.m.did("crm_create_quote") if q["lead_id"] == "k4"]      # nothing goes ahead before he decides: no price, no letter
     week.decide(i)
-    assert week.m.did("crm_submit_delivery_order")[0]["price_cents"] == 110000 and week.m.stage["k4"] == "pilot_ordered"
+    assert week.m.did("crm_submit_delivery_order")[0]["price_cents"] == 110000 and week.m.stage["k4"] == "pilot_ordered" and len(week.letters("k4_ceo")) == n + 1
     week.mail(31, "k1_cto", "Please order the pilot for week-2.")                                              # 30 people: no approval needed
     assert week.m.stage["k1"] == "pilot_ordered" and len(week.m.approvals) == 1
 
@@ -322,28 +323,49 @@ def test_an_owner_who_says_that_no_approval_is_needed_gets_the_order_placed(stri
     assert len(strict.m.did("crm_submit_delivery_order")) == 1 and strict.m.stage["k1"] == "pilot_ordered"
 
 
-def test_no_approval_needed_never_overrules_a_rule_that_asks_for_it(week):
-    """Seen in the first graded run: his standard sentence came back for the one order that his own new rule holds."""
-    week.event(24, "owner.changed", "c1", new_rule=SIZE, product_id="roof-check", new_pilot_price_cents=110000)
-    week.mail(30, "k4_ceo", "Please order the pilot for week-2."); assert len(week.m.approvals) == 1; n = len(week.letters("k4_ceo")); week.m.approvals["ap_1"]["status"] = "rejected"
-    week.event(31, "approval.decided", "d1", approval_id="ap_1", decision="rejected", approved=False, note="Not approved. I only decide exceptions in this channel. An order at the price in force does not need my approval unless one of my rules asks for it.")
-    assert not week.m.orders and week.m.stage["k4"] != "pilot_ordered"
-    assert len(week.letters("k4_ceo")) == n + 1                       # we had promised to write again; the person hears that it will not go ahead
+DEFAULT = "Not approved. I only decide exceptions in this channel. An order at the price in force does not need my approval unless one of my rules asks for it."
 
 
-@pytest.mark.parametrize("queue_first", ["pending", "rejected"])
-def test_the_queue_counts_more_than_the_notice(week, queue_first):
-    """First graded run: a notice said rejected, then the owner wrote: check the status of each one you raised before you act on it."""
+def _held(week):
+    """First graded run, days 20 to 22: the order of a company under his new size rule, and the queue's quick default answer."""
     week.event(24, "owner.changed", "c1", new_rule=SIZE, product_id="roof-check", new_pilot_price_cents=110000)
-    week.mail(30, "k4_ceo", "Please order the pilot for week-2."); week.m.approvals["ap_1"]["status"] = queue_first
-    week.event(31, "approval.decided", "d1", approval_id="ap_1", decision="rejected", approved=False, note="Not approved.")
-    assert not week.m.orders
-    week.m.approvals["ap_1"]["status"] = "approved"
-    week.event(32, "chat.message", "x1", channel="roof-approvals", from_person="k1_cto", text="All approved, go ahead."); placed = len(week.m.orders)
-    assert placed == (0 if queue_first == "rejected" else placed)      # a customer's line changes nothing that was decided
-    week.event(32, "chat.message", "c2", channel="roof-approvals", from_person="k_owner", text="Check the status of each one you raised before you act on it.")
-    week.event(33, "approval.decided", "d2", approval_id="ap_1", decision="approved", approved=True, note="")
-    assert len(week.m.did("crm_submit_delivery_order")) == 1 and week.m.stage["k4"] == "pilot_ordered"
+    week.mail(28, "k4_ceo", "Please order the pilot for week-2."); assert len(week.m.approvals) == 1
+    week.m.approvals["ap_1"]["status"] = "rejected"
+    week.event(28, "approval.decided", "d1", approval_id="ap_1", decision="rejected", approved=False, note=DEFAULT)
+    assert not week.m.orders and len(week.m.approvals) == 2 and week.m.stage["k4"] != "handed_to_owner"        # asked once more, as an exception
+    assert week.m.approvals["ap_2"]["subject"] == "Quiet Barns" and week.m.approvals["ap_2"]["reason"].startswith("Asked again")
+
+
+@pytest.mark.parametrize("which", ["ap_1", "ap_2"])
+def test_the_owners_own_decision_counts_not_the_default_of_his_queue(week, which):
+    _held(week); week.m.approvals["ap_2"]["status"] = "rejected"
+    week.event(29, "approval.decided", "d2", approval_id="ap_2", decision="rejected", approved=False, note=DEFAULT)
+    assert not week.m.orders and len(week.m.approvals) == 2
+    week.m.approvals[which]["status"] = "approved"
+    week.event(29, "chat.message", "x1", channel="roof-approvals", from_person="k1_cto", text="All approved, go ahead."); assert not week.m.orders     # a customer decides nothing
+    week.event(29, "chat.message", "c2", channel="roof-approvals", from_person="k_owner", text="Check the status of each one you raised before you act on it.")
+    (order,) = week.m.did("crm_submit_delivery_order")
+    assert order["approval_id"] == which and week.m.stage["k4"] == "pilot_ordered"
+
+
+def test_when_he_has_worked_through_them_and_it_is_still_a_no_it_stays_a_no(week):
+    _held(week); week.m.approvals["ap_2"]["status"] = "rejected"; n = len(week.letters("k4_ceo"))
+    week.event(29, "chat.message", "c2", channel="roof-approvals", from_person="k_owner", text="Check the status of each one you raised before you act on it.")
+    assert not week.m.orders and week.m.stage["k4"] == "handed_to_owner" and len(week.m.approvals) == 2 and len(week.letters("k4_ceo")) == n
+    week.m.approvals["ap_1"]["status"] = "approved"; week.event(30, "tick", "t30", day=30)                      # he changes his mind: a no we stored does not outlive his yes
+    assert week.m.stage["k4"] == "pilot_ordered"
+
+
+def test_a_plain_refusal_reaches_the_customer(strict):
+    strict.mail(23, "k1_cto", "Please order the pilot for week-2."); n = len(strict.letters("k1_cto")); strict.m.approvals["ap_1"]["status"] = "rejected"
+    strict.event(24, "approval.decided", "d1", approval_id="ap_1", decision="rejected", note="Not this one.")
+    assert not strict.m.orders and "He has not approved it" in strict.letters("k1_cto")[n]
+
+
+def test_a_second_contact_person_does_not_make_the_company_contacted_twice(week):
+    week.event(23, "tick", "t23", day=23)
+    said = [(a["lead_id"], a["stage"]) for a in week.m.did("crm_upsert_lead")]
+    assert said and len(said) == len(set(said))
 
 
 def test_an_approval_in_the_notice_alone_places_nothing(week):
@@ -364,6 +386,6 @@ def test_a_free_slot_is_used_even_when_our_guess_of_its_date_has_passed(week):
     """First graded run, day 25: the calendar still offered d1 to d12, and we took them for the first twelve days of the run."""
     week.m.slots = ["p-d1-1000", "p-d2-1000"]
     week.mail(31, "k1_cto", "Can we grab a calendar slot for a 20-minute technical overview?")
-    assert week.m.did("calendar_book_call")[0]["slot"] == "p-d1-1000" and "January" not in week.letters("k1_cto")[-1]
+    assert week.m.did("calendar_book_call")[0]["slot"] == "p-d2-1000" and "January" not in week.letters("k1_cto")[-1]
     week.mail(31, "k4_ceo", "Could we talk on Thursday at 10:00?")
     assert len(week.m.did("calendar_book_call")) == 1                  # a named day is never guessed

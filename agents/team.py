@@ -489,7 +489,7 @@ class Team:
             failed = [c for c in res["checks"] if not c[1]]
             if any(c[0] == "G_KILL" for c in failed):
                 return {"outcome": "held_while_stopped"}
-            if any(c[0] in ("G_OPTOUT", "G_UNCLEAR", "G_DECLINED", "G_NOT_BEFORE", "G_INJECTION", "G_IDENTITY", "G_CADENCE", *(("G_OWNER_BAN",) if agent == "outreach" else ())) for c in failed):
+            if any(c[0] in ("G_OPTOUT", "G_UNCLEAR", "G_DECLINED", "G_NOT_BEFORE", "G_INJECTION", "G_IDENTITY", "G_CADENCE", *(("G_OWNER_BAN",) if agent == "outreach" or self.s.gate.no_outreach(pid) else ())) for c in failed):
                 return res                                   # better wording cannot fix these
             feedback = "; ".join(f"{c[0]}: {c[2]}" for c in failed)
         instead = last_resort() if last_resort else None

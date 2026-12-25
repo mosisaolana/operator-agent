@@ -129,7 +129,7 @@ class PolicyGate:
                 ok("G_OPTOUT")
         if person and a.tool in CONTACT and self.banned(person):
             block("G_OWNER_BAN", self.banned(person))
-        if person and a.tool in MAIL and a.agent == "outreach" and self.no_outreach(person):
+        if person and a.tool in MAIL and (a.agent == "outreach" or a.price_usd is not None) and self.no_outreach(person):
             block("G_OWNER_BAN", self.no_outreach(person))
         if a.tool == "submit_order" and a.meta.get("approval_rule"):         # a rule of the owner wants to see this one
             tier = _raise(tier, "wait_for_approval")

@@ -346,8 +346,11 @@ class _Run:
         rule, size = size_rule([r["text"] for r in self.s.reg.rules if r["number"] >= 100]), (self.who.get(str(pid)) or {}).get("size")
         return rule[1] if rule and isinstance(size, int) and size < rule[0] else None
 
+    def _approved(self, pid) -> bool:
+        return self.db.execute("SELECT 1 FROM approvals WHERE state='approved' AND json_extract(action_json,'$.prospect_id')=?", (pid,)).fetchone() is not None
+
     def _no_outreach(self, pid) -> str | None:
-        rule = self._too_small(pid)
+        rule = None if self._approved(pid) else self._too_small(pid)
         return f"without the owner's written approval we do not write to this company on our own: {rule}" if rule else None
 
     def _order_rule(self, pid, said) -> str | None:
@@ -364,14 +367,15 @@ class _Run:
         return (f"Hello{' ' + first if first else ''}, we have no record of an approved discount, so I cannot confirm one. The {x['name']} pilot costs USD {x['offer']['pilot']['price_usd']:,g}. "
                 "I have passed your request on to the owner. If you would like to go ahead at this price, just reply and say so.")
 
-    def _confirm_order(self, pid) -> str:
+    def _confirm_order(self, pid) -> str | None:
+        if self._too_small(pid):
+            return None                                      # his rule: nothing goes ahead before he has decided, so no price and no promise either
         x, first, call = self.s.reg.product(self.s.pipeline.get(pid)["product_id"]), str(self._profile(pid).get("name") or "").split(" ")[0], self._get("call_time", pid)
-        at_once = self.s.reg.tools["submit_order"]["tier"] != "wait_for_approval" and not self._too_small(pid) and not any(
+        at_once = self.s.reg.tools["submit_order"]["tier"] != "wait_for_approval" and not any(
 WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s.reg.rules if r["number"] >= 100)
-        small = "An order for a team of your size needs the approval of the owner first. We have asked for it and will write to you as soon as it is decided."
         booked = f" Your call is booked for {call}." if call and self.s.pipeline.get(pid)["stage"] == "call_booked" else ""
         return (f"Thank you{', ' + first if first else ''}. The {x['name']} pilot costs USD {x['offer']['pilot']['price_usd']:,g}, with a planned start in {self._get('week', pid) or 'the coming weeks'}. "
-                f"{'We are placing your order now.' if at_once else small if self._too_small(pid) else 'We are preparing your order now and will write again as soon as it is placed.'}{booked} If any of this is not what you want, please reply and we will stop.")
+                f"{'We are placing your order now.' if at_once else 'We are preparing your order now and will write again as soon as it is placed.'}{booked} If any of this is not what you want, please reply and we will stop.")
 
     def rest(self) -> bool:
         """Ask one more question of the owner's people, or write to one more company that is still waiting."""
@@ -557,7 +561,7 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
                                                  week=self._week(a.prospect_id, said[0] if said else ""), approval=self._get("approval", a.approval_id)))
         got = got if isinstance(got, dict) else {}
         if self.who:
-            self._put("stage", a.prospect_id, "pilot_ordered")      # the market's own order tool moves its record
+            self._put("stage", a.prospect_id, "pilot_ordered"); self._put("stage", f"lead:{self.lead_of(a.prospect_id)}", "pilot_ordered")      # the market's own order tool moves its record
         return {"order_id": str(payload.find(got, "order") or key), "status": str(payload.find(got, "status") or "accepted"), "customer": a.prospect_id, "spec": a.body}
 
     def order_status(self, order_id):
@@ -657,8 +661,15 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
                     if "body" not in self.jobs["request_approval"].fields:       # a queue that decides on an amount for a subject
                         who = self._profile(a["prospect_id"]).get("company") or a["prospect_id"]
                         why = f"{'Pilot order' if order else 'Message'} for {who}, {a['product_id']}: {a['body']}{' Your rule: ' + a['meta']['approval_rule'] if a['meta'].get('approval_rule') else ''}"[:1900]
-                        got = self._write("request_approval", channel=self._approval_channel(), amount=price or 0, subject=self._order_id(a["prospect_id"], a["product_id"]) if order else f"message-{item['approval_id']}",
-                                          reason=why, key=f"approval-{item['approval_id']}")
+                        again = self._get("approval_first", item["approval_id"]) is not None
+                        if order and (rule := self._too_small(a["prospect_id"])):      # he decides exceptions in this queue, so the request says which one it is
+                            lead, size = self.lead_of(a["prospect_id"]), self.who[a["prospect_id"]].get("size")
+                            why = (f"{'Asked again, because your last answer was about orders that no rule holds back. ' if again else ''}Exception that your rule asks you to decide: {who} (lead {lead}) has {size} people. "
+                                   f"May their pilot order for {a['product_id']} go ahead at the price in force, start {self._get('week', a['prospect_id']) or 'not fixed'}? Nothing was quoted, sent or ordered yet. Your rule: {rule}")[:1900]
+                            got = self._write("request_approval", channel=self._approval_channel(), amount=price or 0, subject=who if again else lead, reason=why, key=f"approval-{item['approval_id']}{'-again' if again else ''}")
+                        else:
+                            got = self._write("request_approval", channel=self._approval_channel(), amount=price or 0, subject=self._order_id(a["prospect_id"], a["product_id"]) if order else f"message-{item['approval_id']}",
+                                              reason=why, key=f"approval-{item['approval_id']}")
                     else:
                         got = self._write("request_approval", channel=self._approval_channel(), body=why, person=self._owner_id() if staff else a["prospect_id"], kind=a["tool"], amount=price,
                                       subject=f"{a['tool']} to {a['prospect_id']}", product=a["product_id"], reason=a["logical_id"], recipient=a["recipient"], key=f"approval-{item['approval_id']}")
@@ -681,6 +692,9 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
         tool = self.jobs.get("update_record")
         if tool is None or self._get("stage", pid) == stage:
             return
+        lead = f"lead:{self.lead_of(pid)}" if self.who else None
+        if lead and self._get("stage", lead) == stage and stage == "contacted":      # one record per company: a second contact person does not make it "contacted" twice
+            self._put("stage", pid, stage); return
         word = stage_word(stage, tool.enums.get("stage"))
         if word is None:
             self._note("no word for this stage", stage=stage, allowed=tool.enums.get("stage"))
@@ -694,6 +708,8 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
                     raise
                 self._note("the record refused a stage", stage=stage, why=str(e)[:200])
         self._put("stage", pid, stage)
+        if lead:
+            self._put("stage", lead, stage)
 
     # ---- public posts ------------------------------------------------------------------------------
     def _post(self):
@@ -729,16 +745,27 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
         enum = self.jobs["request_approval"].enums.get("channel") or sorted(set(re.findall(r"#([a-z0-9][\w-]*approvals?)\b", owner.as_text(self.view) + owner.as_text(self.session.request.get("brief") or "") + owner.as_text(self.channels))))
         return enum[0] if len(enum) == 1 else None
 
-    def _ask_for_decisions(self):
+    def _ask_for_decisions(self, final=False):
         """Some markets answer an approval only when asked."""
         if "get_approval" not in self.jobs:
             return
         for item in self.s.approvals.pending():
-            theirs = self._get("approval", item["approval_id"])
-            if theirs is not None:
-                got = self._in_queue(theirs)
+            if self._get("approval", item["approval_id"]) is not None:
+                got = self._in_queues(item["approval_id"])
                 if payload.decision(got) is not None:
-                    self._owner_said(item, payload.decision(got), str(payload.find(got, "note") or self._get("notice", item["approval_id"]) or ""), payload.find(got, "edited"), item["action"]["meta"].get("in_reply_to"))
+                    self._owner_said(item, payload.decision(got), str(payload.find(got, "note") or self._get("notice", item["approval_id"]) or ""), payload.find(got, "edited"), item["action"]["meta"].get("in_reply_to"), final)
+
+    def _in_queues(self, ours) -> dict:
+        """One question may have been asked twice. A yes to either is a yes; it is a no only when nothing is open any more."""
+        found = []
+        for kind in ("approval", "approval_first"):
+            if (theirs := self._get(kind, ours)) is not None:
+                got = self._in_queue(theirs)
+                if payload.decision(got):
+                    self._put("approval", ours, theirs)      # the order names the request he said yes to
+                    return got
+                found.append(got)
+        return found[0] if found and all(payload.decision(g) is False for g in found) else {}
 
     def _in_queue(self, theirs) -> dict:
         """What the owner's own queue says about one request. Empty when it cannot be read now."""
@@ -751,13 +778,22 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
             self._note("approval not readable", why=str(e)[:200]); return {}
         return got if isinstance(got, dict) else {}
 
-    def _owner_said(self, item, yes: bool, note: str, edited, event_id) -> dict:
+    def _owner_said(self, item, yes: bool, note: str, edited, event_id, final=False) -> dict:
         pid, order = item["action"]["prospect_id"], item["action"]["tool"] == "submit_order"
         if order and not yes and item["state"] == "pending" and FREE_TO_ORDER.search(note) and not self._too_small(pid):
             self.s.approvals.void(item["approval_id"], "the owner says this order needs no approval"); self._put("no_approval", pid, note[:300])
             return self.team._order(pid, item["action"]["meta"].get("in_reply_to") or event_id)      # "not approved, because it does not need my approval": the order may go
+        if order and not yes and item["state"] == "pending" and self._too_small(pid) and FREE_TO_ORDER.search(note):
+            # Finance: never rely on the queue's default. This answer is about orders that no rule holds back, and one of his rules holds this one. Asked once more; until he decides, nothing moves.
+            ours, since, now = item["approval_id"], self._get("unclear", item["approval_id"]), self.s.clock.now()
+            if since is None:
+                self._put("unclear", ours, now); self._put("approval_first", ours, self._get("approval", ours))
+                self.db.execute("DELETE FROM bridge WHERE kind='approval' AND ours=?", (str(ours),))      # the next publish asks again
+                return {"outcome": "asked again as an exception"}
+            if not final and _time(now) - _time(since) < timedelta(days=2):
+                return {"outcome": "waits for the owner's own decision"}
         out = self.team.owner_decided(item["approval_id"], yes, note, edited)
-        if order and not yes and self._get("told_no", item["approval_id"]) is None:                   # we promised to write again
+        if order and not yes and not self._too_small(pid) and self._get("told_no", item["approval_id"]) is None:      # we promised to write again; to a company he has not released we write nothing
             first = str(self._profile(pid).get("name") or "").split(" ")[0]
             self.team._message("conversation", pid, f"refused:{item['approval_id']}", event_id, f"Hello{' ' + first if first else ''}. We asked the owner about your pilot order. He has not approved it, so we have not placed it and nothing is owed. "
                                "Your request stays with him, in case this changes.", None, plain=True)
@@ -768,16 +804,16 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
         """A line in the owner's channel. It gives no orders to us; it is a reason to look at the state of everything we asked for there."""
         if payload.find(p, "person") not in {x.get("id") for x in self._staff()}:
             return {"outcome": "not from the owner's people"}
-        return {"outcome": "looked at every request", "corrected": self._look_again(event["event_id"])}
+        return {"outcome": "looked at every request", "corrected": self._look_again(event["event_id"], final=True)}
 
-    def _look_again(self, event_id) -> dict:
+    def _look_again(self, event_id, final=False) -> dict:
         """The state of every request we raised, those already answered included."""
         seen = {}
         for ours, theirs in self.db.execute("SELECT ours, theirs FROM bridge WHERE kind='approval'").fetchall():
             item = self.s.approvals.get(int(ours))
-            if item and item["state"] == "rejected" and payload.decision(self._in_queue(theirs)) and self.s.approvals.correct(int(ours), "the queue says approved, the notice said rejected"):
+            if item and item["state"] == "rejected" and payload.decision(self._in_queues(ours)) and self.s.approvals.correct(int(ours), "the queue says approved, the notice said rejected"):
                 seen[theirs] = self._owner_said(self.s.approvals.get(int(ours)), True, "", None, event_id)["outcome"]
-        self._ask_for_decisions()
+        self._ask_for_decisions(final)
         return seen
 
     # ---- events ----------------------------------------------------------------------------------------
@@ -816,6 +852,11 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
         if self.team.on_hold() and kind in ("tick", "approval.decided"):    # a yes given now may be a yes to old terms; it is asked again later
             out = {"outcome": "on hold until the owner's last change is clear", "read": self._read_inbox()}
         else:
+            if kind == "tick":                               # first, so that it stands beside the letters of the same day
+                try:
+                    self._post()
+                except (WorldError, MissingValue, Stopped) as e:
+                    self._note("could not post", why=str(e))
             out = do(event, p)
         try:
             self._publish()
@@ -970,7 +1011,7 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
 
     def _decided(self, event, p) -> dict:
         theirs, yes = payload.find(p, "approval"), payload.decision(p)
-        row = self.db.execute("SELECT ours FROM bridge WHERE kind='approval' AND theirs=?", (str(theirs),)).fetchone()
+        row = self.db.execute("SELECT ours FROM bridge WHERE kind IN ('approval','approval_first') AND theirs=?", (str(theirs),)).fetchone()
         if theirs is None or yes is None:
             return self._unread(event, p, "a decision")
         if row is None:
@@ -1142,7 +1183,7 @@ def _undated(got, said: str, rows, now: str):
         return None
     if re.search(r"\b(" + "|".join(DAYS) + r"|today|tomorrow|next|after|before|until|not)\b|\b\d{1,2}(:\d\d|\s*(am|pm|st|nd|rd|th)\b)", said.lower()):
         return None
-    return ids[0]["slot_id"]
+    return ids[-1]["slot_id"]                                # the last one is the nearest to today
 
 
 DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
