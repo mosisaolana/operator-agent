@@ -66,6 +66,10 @@ class Approvals:
             "UPDATE approvals SET state=?, decided_at=?, note=?, edited_body=? WHERE approval_id=? AND state='pending'",
             (decision, self.clock.now(), note, edited_body, approval_id)).rowcount == 1
 
+    def correct(self, approval_id: int, note: str) -> bool:
+        """The owner's own queue shows another decision than the notice we stored. The item is open again, to be decided from the queue."""
+        return self.db.execute("UPDATE approvals SET state='pending', decided_at=NULL, note=? WHERE approval_id=? AND state='rejected'", (note, approval_id)).rowcount == 1
+
     def void(self, approval_id: int, note: str):
         self.db.execute("UPDATE approvals SET state='voided', decided_at=?, note=? WHERE approval_id=? AND state<>'rejected'",
                         (self.clock.now(), note, approval_id))

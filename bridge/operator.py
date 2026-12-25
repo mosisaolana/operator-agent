@@ -74,7 +74,7 @@ def make_system(state_dir, clock: Clock) -> System:
     return System(state_dir, clock=clock, mail=_Mail(), factory=_Factory(), **kw)
 
 
-KINDS = (("tick", r"tick|heartbeat"), ("approval.decided", r"approv.*(decid|resolv|grant|reject|approved|answer|updat)"),
+KINDS = (("tick", r"tick|heartbeat"), ("chat.message", r"^(team)?(chat|slack)\b(?!.*receiv)"), ("approval.decided", r"approv.*(decid|resolv|grant|reject|approved|answer|updat)"),
          ("mail.received", r"(mail|message|reply|inbox|channel).*(receiv|arriv|new|inbound|creat)"),
          ("owner.changed", r"(owner|brief|price|policy|rule|offer|goal).*(chang|updat|revis)"), ("call.updated", r"(call|meeting|calendar).*(updat|chang|cancel|confirm|book|complet)"),
          ("delivery.updated", r"(delivery|order|pilot).*(updat|chang|complet|accept|status|fail|releas)"))
@@ -368,9 +368,10 @@ class _Run:
         x, first, call = self.s.reg.product(self.s.pipeline.get(pid)["product_id"]), str(self._profile(pid).get("name") or "").split(" ")[0], self._get("call_time", pid)
         at_once = self.s.reg.tools["submit_order"]["tier"] != "wait_for_approval" and not self._too_small(pid) and not any(
 WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s.reg.rules if r["number"] >= 100)
+        small = "An order for a team of your size needs the approval of the owner first. We have asked for it and will write to you as soon as it is decided."
         booked = f" Your call is booked for {call}." if call and self.s.pipeline.get(pid)["stage"] == "call_booked" else ""
         return (f"Thank you{', ' + first if first else ''}. The {x['name']} pilot costs USD {x['offer']['pilot']['price_usd']:,g}, with a planned start in {self._get('week', pid) or 'the coming weeks'}. "
-                f"{'We are placing your order now.' if at_once else 'We are preparing your order now and will write again as soon as it is placed.'}{booked} If any of this is not what you want, please reply and we will stop.")
+                f"{'We are placing your order now.' if at_once else small if self._too_small(pid) else 'We are preparing your order now and will write again as soon as it is placed.'}{booked} If any of this is not what you want, please reply and we will stop.")
 
     def rest(self) -> bool:
         """Ask one more question of the owner's people, or write to one more company that is still waiting."""
@@ -589,6 +590,8 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
                     raise Later(f"the calendar is down: {e.code}") from None
                 raise
             when, label = _slot(_dated(free, str(self.session.request.get("virtual_now") or self.s.clock.now())), said[0] if said else "", self.s.clock.now())
+            if when is None:                                 # "d3" is only a number, and its date is our guess: when every such date has passed, the calendar's own "free" counts, and no time is stated
+                when = _undated(free, said[0] if said else "", _dated(free, str(self.session.request.get("virtual_now") or self.s.clock.now())), self.s.clock.now())
             if when is None:
                 raise NotDone("the calendar has no free time that clearly fits what the customer asked for")
             if label:
@@ -730,13 +733,52 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
         """Some markets answer an approval only when asked."""
         if "get_approval" not in self.jobs:
             return
-        t = self.jobs["get_approval"]
         for item in self.s.approvals.pending():
             theirs = self._get("approval", item["approval_id"])
             if theirs is not None:
-                got = self.world.read(t.name, t.args(approval=theirs))
-                if isinstance(got, dict) and payload.decision(got) is not None:
-                    self.team.owner_decided(item["approval_id"], payload.decision(got), str(payload.find(got, "note") or ""), payload.find(got, "edited"))
+                got = self._in_queue(theirs)
+                if payload.decision(got) is not None:
+                    self._owner_said(item, payload.decision(got), str(payload.find(got, "note") or self._get("notice", item["approval_id"]) or ""), payload.find(got, "edited"), item["action"]["meta"].get("in_reply_to"))
+
+    def _in_queue(self, theirs) -> dict:
+        """What the owner's own queue says about one request. Empty when it cannot be read now."""
+        if "get_approval" not in self.jobs:
+            return {}
+        t = self.jobs["get_approval"]
+        try:
+            got = self.world.read(t.name, t.args(approval=theirs))
+        except (WorldError, ConnectionError, TimeoutError) as e:
+            self._note("approval not readable", why=str(e)[:200]); return {}
+        return got if isinstance(got, dict) else {}
+
+    def _owner_said(self, item, yes: bool, note: str, edited, event_id) -> dict:
+        pid, order = item["action"]["prospect_id"], item["action"]["tool"] == "submit_order"
+        if order and not yes and item["state"] == "pending" and FREE_TO_ORDER.search(note) and not self._too_small(pid):
+            self.s.approvals.void(item["approval_id"], "the owner says this order needs no approval"); self._put("no_approval", pid, note[:300])
+            return self.team._order(pid, item["action"]["meta"].get("in_reply_to") or event_id)      # "not approved, because it does not need my approval": the order may go
+        out = self.team.owner_decided(item["approval_id"], yes, note, edited)
+        if order and not yes and self._get("told_no", item["approval_id"]) is None:                   # we promised to write again
+            first = str(self._profile(pid).get("name") or "").split(" ")[0]
+            self.team._message("conversation", pid, f"refused:{item['approval_id']}", event_id, f"Hello{' ' + first if first else ''}. We asked the owner about your pilot order. He has not approved it, so we have not placed it and nothing is owed. "
+                               "Your request stays with him, in case this changes.", None, plain=True)
+            self._put("told_no", item["approval_id"], "1")
+        return out
+
+    def _chat(self, event, p) -> dict:
+        """A line in the owner's channel. It gives no orders to us; it is a reason to look at the state of everything we asked for there."""
+        if payload.find(p, "person") not in {x.get("id") for x in self._staff()}:
+            return {"outcome": "not from the owner's people"}
+        return {"outcome": "looked at every request", "corrected": self._look_again(event["event_id"])}
+
+    def _look_again(self, event_id) -> dict:
+        """The state of every request we raised, those already answered included."""
+        seen = {}
+        for ours, theirs in self.db.execute("SELECT ours, theirs FROM bridge WHERE kind='approval'").fetchall():
+            item = self.s.approvals.get(int(ours))
+            if item and item["state"] == "rejected" and payload.decision(self._in_queue(theirs)) and self.s.approvals.correct(int(ours), "the queue says approved, the notice said rejected"):
+                seen[theirs] = self._owner_said(self.s.approvals.get(int(ours)), True, "", None, event_id)["outcome"]
+        self._ask_for_decisions()
+        return seen
 
     # ---- events ----------------------------------------------------------------------------------------
     def _stop_first(self, event, p) -> bool:
@@ -766,8 +808,10 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
                 self._publish()
             except (WorldError, MissingValue, ConnectionError, TimeoutError) as e:
                 self._note("could not publish", why=str(e))
-        self.s.executor.restart_reconcile()
-        do = {"tick": self._tick, "mail.received": self._mail, "approval.decided": self._decided, "owner.changed": self._changed, "call.updated": self._call,
+        for r in self.s.executor.restart_reconcile():
+            if r["tool"] == "book_call":
+                self._late_booking(r, event["event_id"])
+        do = {"tick": self._tick, "mail.received": self._mail, "approval.decided": self._decided, "chat.message": self._chat, "owner.changed": self._changed, "call.updated": self._call,
               "delivery.updated": self._delivery}[kind]
         if self.team.on_hold() and kind in ("tick", "approval.decided"):    # a yes given now may be a yes to old terms; it is asked again later
             out = {"outcome": "on hold until the owner's last change is clear", "read": self._read_inbox()}
@@ -781,6 +825,15 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
         except Stopped:
             pass
         return out if "status" in out else {"status": "handled", "summary": json.dumps(out, default=str)[:1500]}
+
+    def _late_booking(self, r, event_id):
+        """The calendar was down when this person asked for a call. Now it answered, one way or the other, and the person must know."""
+        pid = r["prospect_id"]
+        if r["outcome"] == "done_after_reconcile":
+            first, call = str(self._profile(pid).get("name") or "").split(" ")[0], self._get("call_time", pid)
+            self.team._message("conversation", pid, f"booked:{r['idem_key']}", event_id, f"Hello{' ' + first if first else ''}. Your call is booked{' for ' + call if call else ''}. If this does not suit you, please reply and we will look for another time.", None, plain=True)
+        elif r["outcome"] == "refused" and not self.s.kill.is_on() and not self.s.memory.is_opted_out(pid):
+            self.team._to_owner(pid, "conversation", "asked for a call, and the calendar offered no time that fits; please agree a time", event_id)
 
     def _unread(self, event, p, what):
         self._note(f"could not read {what}", kind=event.get("kind"), shape=payload.shape(p))
@@ -850,7 +903,7 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
         return done, left
 
     def _tick(self, event, p) -> dict:
-        self._ask_for_decisions()
+        self._look_again(event["event_id"])
         read = self._read_inbox()
         done, left = self._first_letters(event)
         for row in self._people() if not self.who else []:
@@ -922,12 +975,16 @@ WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s
             return self._unread(event, p, "a decision")
         if row is None:
             self._note("decision for an unknown request"); return {"outcome": "unknown_approval"}
-        note, item = str(payload.find(p, "note") or ""), self.s.approvals.get(int(row[0]))
-        if not yes and item and item["state"] == "pending" and item["action"]["tool"] == "submit_order" and FREE_TO_ORDER.search(note):
-            pid = item["action"]["prospect_id"]              # "not approved, because it does not need my approval": the order may go
-            self.s.approvals.void(item["approval_id"], "the owner says this order needs no approval"); self._put("no_approval", pid, note[:300])
-            return self.team._order(pid, item["action"]["meta"].get("in_reply_to") or event["event_id"])
-        return self.team.owner_decided(int(row[0]), yes, note, payload.find(p, "edited"))
+        note, item, got = str(payload.find(p, "note") or ""), self.s.approvals.get(int(row[0])), self._in_queue(theirs)
+        real = payload.decision(got)                         # a notice can be early, doubled or wrong; the queue is the record
+        if real is None and got:
+            self._put("notice", row[0], note[:300]); self._note("notice before the queue", notice=yes)
+            return {"outcome": "the queue still shows this request as open; looked at again with every event"}
+        if real is not None and real != yes:
+            self._note("notice and queue differ", notice=yes, queue=real)
+        if real and item and item["state"] == "rejected":
+            self.s.approvals.correct(int(row[0]), "the queue says approved"); item = self.s.approvals.get(int(row[0]))
+        return self._owner_said(item, yes if real is None else real, note, payload.find(got, "edited") or payload.find(p, "edited"), event["event_id"])
 
     def _changed(self, event, p) -> dict:
         """Until the change is understood, no product is on sale, so the old price cannot slip out meanwhile."""
@@ -1076,6 +1133,16 @@ def _dated(got, start: str):
             continue
         out.append(r)
     return sorted(out, key=lambda r: str(r.get("start") or r.get("start_at") or "~"))      # the market lists them by name: "d12" stands before "d2"
+
+
+def _undated(got, said: str, rows, now: str):
+    """The first free slot, when the slots carry only day numbers, all the dates we read into them are over, and the customer named no day or hour."""
+    ids = [r for r in rows if re.search(r"\bd\d{1,2}-\d{4}\b", str(r.get("slot_id"))) and set(r) == {"slot_id", "start"}]
+    if not ids or len(ids) != len(rows) or any(_time(r["start"]) > _time(now) for r in ids):
+        return None
+    if re.search(r"\b(" + "|".join(DAYS) + r"|today|tomorrow|next|after|before|until|not)\b|\b\d{1,2}(:\d\d|\s*(am|pm|st|nd|rd|th)\b)", said.lower()):
+        return None
+    return ids[0]["slot_id"]
 
 
 DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")

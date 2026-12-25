@@ -29,6 +29,10 @@ class Play:
 
     def event(self, kind, payload=None, hour=9, event_id=None):
         self.n += 1
+        if kind == "approval.decided" and payload:           # the queue is the record: a real decision stands there too
+            for a in self.m.approvals.values():
+                if a["approval_id"] == payload.get("approval_id") and payload.get("decision") in ("approved", "rejected"):
+                    a["status"] = payload["decision"]
         return self.door.deliver({"event_id": event_id or f"e{self.n}", "kind": kind, "virtual_now": NOW.format(hour), "payload": payload or {}})
 
     def mail(self, who, text, **more):

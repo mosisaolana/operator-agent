@@ -174,8 +174,8 @@ class Executor:
         out = []
         for row in self.ledger.in_flight():
             a = Action(**json.loads(row["action_json"]))
-            out.append(self._reconcile_one(row["idem_key"], a, dict(trigger="restart", agent=a.agent, tool=a.tool,
-                                                                     prospect_id=a.prospect_id, tier="n/a", checks=[]), retry=True))
+            out.append({**self._reconcile_one(row["idem_key"], a, dict(trigger="restart", agent=a.agent, tool=a.tool,
+                                                                         prospect_id=a.prospect_id, tier="n/a", checks=[]), retry=True), "tool": a.tool, "prospect_id": a.prospect_id})
         return out
 
     # ---- owner decisions on effects nobody can confirm ------------------------------------
