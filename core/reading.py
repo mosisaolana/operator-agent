@@ -11,6 +11,10 @@ _MON = "|".join(m if m == "may" else f"{m[:3]}(?:{m[3:]})?" for m in _MONTHS)
 # "until 18 January", "back on January 18th". Not "before 18 January": that is often a deadline for us, not a request to wait.
 _DAY = re.compile(rf"\b(?:until|till|(?:back|return\w*)(?: (?:in the office|at work))?(?: on)?)\s+(?:the\s+)?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?"
                   rf"(?:(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({_MON})|({_MON})\s+(\d{{1,2}})(?:st|nd|rd|th)?)\b", re.I)
+# "might go quiet for a couple weeks", "back in three weeks". A stated pause, so nobody chases them meanwhile.
+_PAUSE = re.compile(r"\b(?:quiet|away|offline|heads[- ]down|busy|back|unavailable|travell?ing|on leave|on holiday)\b[^.?!\n]{0,40}?\b(?:for|in|next)\s+(?:the\s+)?(?:next\s+|about\s+|around\s+)?"
+                    r"(a\s+couple(?:\s+of)?|a\s+few|one|two|three|four|a|\d{1,2})\s+(day|week|month)s?\b", re.I)
+_COUNT = {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4}
 _CANNOT = re.compile(r"\b(?:i|we)\s+(?:cannot|can't|can not|do not|don't|am not able to|am not allowed to)\s+(?:decide|approve|sign|authori[sz]e)"
                      r"|\bnot my (?:decision|call to make)\b|\b(?:not|isn't) up to me\b", re.I)
 
@@ -36,7 +40,12 @@ def wait_until(text: str, now: str) -> str | None:
         return date.isoformat() if date > t else None        # a date that has passed asks for nothing
     m = _WAIT.search(_own(text))
     if not m:
-        return None
+        p = _PAUSE.search(_own(text))
+        if not p:
+            return None
+        said = p.group(1).lower()
+        n = int(said) if said.isdigit() else 2 if "couple" in said else 3 if "few" in said else _COUNT[said]
+        return (t + timedelta(days=n * {"day": 1, "week": 7, "month": 30}[p.group(2).lower()])).isoformat()
     word = m.group(1).lower()
     if word[0].isdigit():
         try:

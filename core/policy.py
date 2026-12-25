@@ -75,6 +75,7 @@ class PolicyGate:
         self.inbox, self.clock = inbox, clock
         self.address_allowed = lambda address: address.endswith(".test")   # the market bridge replaces these two
         self.prices_need_owner = True                  # another owner may let us state his listed prices
+        self.no_outreach = lambda person: None         # why we may answer this person but not write to them on our own
         self.banned = lambda person: None              # why the owner forbids contact with this person
 
     def evaluate(self, a: Action) -> Decision:
@@ -128,6 +129,8 @@ class PolicyGate:
                 ok("G_OPTOUT")
         if person and a.tool in CONTACT and self.banned(person):
             block("G_OWNER_BAN", self.banned(person))
+        if person and a.tool in MAIL and a.agent == "outreach" and self.no_outreach(person):
+            block("G_OWNER_BAN", self.no_outreach(person))
         if a.tool == "submit_order" and a.meta.get("approval_rule"):         # a rule of the owner wants to see this one
             tier = _raise(tier, "wait_for_approval")
         if a.tool == "publish_post":

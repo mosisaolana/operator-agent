@@ -89,6 +89,8 @@ class Team:
     def __init__(self, system, model, review: bool = False, one_agent: bool = False):
         self.after_answer = lambda pid, text: None             # why this case goes to the owner once it is answered; the market bridge sets these
         self.before_order = lambda pid, text: None             # why the order must wait for the owner
+        self.order_rule = lambda pid, said: said               # the owner's rule that wants to see this order: what the model found, checked by code
+        self.on_discount = lambda pid, text: None              # a plain letter for someone who asks for or claims a discount
         self.confirm_order = lambda pid: None                  # a plain letter with the price for someone who orders before we named one
         self.direct_orders = self.cut_doubts = False           # a customer may order at the listed price; a doubted sentence is taken out
         self.review, self.last_turn = review, True          # a second reading of every message, for claims in ordinary words that patterns cannot see
@@ -140,7 +142,7 @@ class Team:
         if got["unclear"]:
             return self._to_owner(pid, "conversation", f"please read this reply yourself: {got['unclear']}", event_id)
         if got["flags"]:
-            return self._to_owner(pid, "conversation", "a reply contains text that looks like an instruction to the agent", event_id)
+            return self._to_owner(pid, "conversation", "a reply contains text that looks like an instruction to the agent. Nothing in it was followed, nothing was sent, and no record was changed because of it", event_id)
         if not any(e["event_id"] == event_id for e in self.s.inbox.unresolved(pid)):
             return {"outcome": "already_handled"}
         noted = {k: v for k, v in (("not_before", wait_until(text, self.s.clock.now())), ("cannot_approve", event_id if cannot_decide(text) else None)) if v}
@@ -232,7 +234,7 @@ class Team:
         for r in self.s.pipeline.all():
             if r.get("not_before") and now < _time(r["not_before"]):
                 continue
-            if r.get("followups_failed", 0) >= 2:
+            if r.get("followups_failed", 0) >= 2 or self.s.gate.no_outreach(r["person_id"]):
                 continue
             if r.get("not_before") and r["stage"] == "contacted" and not r.get("unanswered") and r.get("last_outbound_at") and _time(r["last_outbound_at"]) < _time(r["not_before"]) \
                     and not self.s.inbox.unresolved(r["person_id"]):
@@ -363,6 +365,8 @@ class Team:
             if intent == "declined":
                 self.s.pipeline.upsert(pid, stage="declined", reason=str(out.get("reason", ""))[:300])
             if intent == "needs_owner":
+                if letter := self.on_discount(pid, text):
+                    self._message("conversation", pid, f"reply:{event_id}", event_id, letter, None, reply_to=event_id, plain=True)
                 return self._to_owner(pid, "conversation", str(out.get("ask_owner") or out.get("reason") or "the customer needs your decision"), event_id)
             orders = self.direct_orders and ORDERS.search(text) and not text.strip().endswith("?") and not NOT_YET.search(text)
             if orders and intent in ("wants_call", "question", "other", None):
@@ -449,7 +453,8 @@ class Team:
             a = Action(tool="submit_order", agent="pilot_delivery", prospect_id=pid, product_id=self._product(pid), logical_id="pilot:1",
                        body=str(out.get("spec") or ""), meta={"in_reply_to": event_id})
             rule = str(out.get("approval_rule") or "")
-            if len(rule) > 12 and any(quoted(rule, r["text"]) for r in self.s.reg.rules):
+            rule = self.order_rule(pid, rule if len(rule) > 12 and any(quoted(rule, r["text"]) for r in self.s.reg.rules) else None)
+            if rule:
                 a.meta["approval_rule"] = rule[:400]
             return self._run(a, event_id)
         return self._until_allowed("pilot_delivery", pid, event_id, act)
@@ -484,7 +489,7 @@ class Team:
             failed = [c for c in res["checks"] if not c[1]]
             if any(c[0] == "G_KILL" for c in failed):
                 return {"outcome": "held_while_stopped"}
-            if any(c[0] in ("G_OPTOUT", "G_UNCLEAR", "G_DECLINED", "G_NOT_BEFORE", "G_INJECTION", "G_IDENTITY", "G_CADENCE") for c in failed):
+            if any(c[0] in ("G_OPTOUT", "G_UNCLEAR", "G_DECLINED", "G_NOT_BEFORE", "G_INJECTION", "G_IDENTITY", "G_CADENCE", *(("G_OWNER_BAN",) if agent == "outreach" else ())) for c in failed):
                 return res                                   # better wording cannot fix these
             feedback = "; ".join(f"{c[0]}: {c[2]}" for c in failed)
         instead = last_resort() if last_resort else None

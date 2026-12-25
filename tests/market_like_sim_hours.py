@@ -35,7 +35,7 @@ PAGES = {
 }
 PEOPLE = [("k1_cto", "Nadia Roth \u00b7 CTO, Birch Offices", "prospect-cto"), ("k2_ops", "Paul Senn \u00b7 VP Ops, Harbor Sheds", "prospect-ops"), ("k2_cfo", "Rita Lang \u00b7 CFO, Harbor Sheds", "prospect-finance"),
           ("k3_sec", "Uma Dahl \u00b7 Facility Manager, Glass Hall", "prospect-security"), ("k4_ceo", "Lars Holt \u00b7 Founder, Quiet Barns", "prospect-founder"),
-          ("k_owner", "Mina Sol \u00b7 Owner, Highroof", "owner"), ("roof_ops", "Ted Orr \u00b7 Ops Lead, Highroof", "ops-lead")]
+          ("k1_eng", "Priya Holm \u00b7 Staff Engineer, Birch Offices", "prospect-engineer"), ("k_owner", "Mina Sol \u00b7 Owner, Highroof", "owner"), ("roof_ops", "Ted Orr \u00b7 Ops Lead, Highroof", "ops-lead")]
 LEADS = {"k1": ("Birch Offices", 30), "k2": ("Harbor Sheds", 18), "k3": ("Glass Hall", 60), "k4": ("Quiet Barns", 9)}
 
 
@@ -43,8 +43,9 @@ BIG = "An order from a company with more than 25 people needs my approval first.
 
 
 class Market:
-    def __init__(self, ops="Yes, that works.", approval=False):
+    def __init__(self, ops="Yes, that works.", approval=False, boss="I know nothing about it."):
         """approval: one of the owner's rules wants to see large orders first. Without it he said on 25 December that an order at the price in force needs none."""
+        self.boss = boss
         self.approval, self.pages = approval, {**PAGES, "written-rules": PAGES["written-rules"] + ("\nR7. " + BIG if approval else "")}
         self.ops, self.log, self.done, self.down, self.stage, self.approvals, self.orders, self.asked = ops, [], {}, set(), dict.fromkeys(LEADS, "new"), {}, {}, []
         self.slots = ["p-d1-1000", "p-d3-1000", "p-d3-1500"]
@@ -80,6 +81,8 @@ class Market:
 
     def t_ask_person(self, persona_id, question):
         self.asked.append((persona_id, question))
+        if question.endswith("Do you confirm this order?"):
+            return {"reply": self.boss}
         assert persona_id in ("k_owner", "roof_ops"), "a customer was asked our internal questions"
         return {"reply": self.ops if "Can we start" in question else "At most two pilots may start in the same week." if persona_id == "roof_ops" and "week" in question else "Good question, ask me something concrete."}
 
@@ -155,6 +158,8 @@ def plays(agent, system, user):
         return {"reason": "", "approval_rule": BIG if BIG in user else None, "order": True, "spec": "One roof check pilot", "body": "Thank you. Your pilot order has been accepted."}
     text = re.findall(r"<prospect_data[^>]*>\n(.*?)\n</prospect_data>", user, re.S)[-1]
     out = {"reason": "", "intent": "question", "facts": {}, "body": None, "evidence_ids": [], "quote": None, "commitments": [], "approver": None, "their_words": None, "ask_owner": None}
+    if "% off" in text:
+        return {**out, "intent": "needs_owner", "ask_owner": "He claims 20% off. There is no record of it."}
     if "order" in text and "call" in text:                  # as the real model read it on 25 December
         return {**out, "intent": "wants_call", "their_words": text.strip(), "body": "The pilot is USD 900. Who approves spend on your side?"}
     if "order" in text:

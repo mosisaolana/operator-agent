@@ -18,6 +18,7 @@ from core.clock import Clock
 from core.executor import Later, NotDone
 from core.inbox import asks_to_stop
 from core.policy import MAIL, Action, _time, post_text
+from core.terms import discounts
 from core.system import System
 
 from . import owner, pages, payload
@@ -209,6 +210,8 @@ class _Run:
         self.team = Team(self.s, self.op.model, review=True)
         self.team.direct_orders = self.team.cut_doubts = bool(self.facts.get("ours_list_prices"))
         self.team.after_answer, self.team.before_order, self.team.confirm_order = self._after_answer, self._before_order, self._confirm_order
+        self.team.order_rule, self.s.gate.no_outreach = self._order_rule, self._no_outreach
+        self.team.on_discount = self._no_discount if self.who else self.team.on_discount
         self.team.about = owner.about(self.facts.get("ours_brief", ""))
         self.team.booked_for = lambda pid: self._get("call_time", pid) if (self.s.pipeline.get(pid) or {}).get("stage") == "call_booked" else None
         self.team.on_hold = lambda: self._get("on_hold", "since") is not None
@@ -281,15 +284,47 @@ class _Run:
         """Everything the owner's people have answered so far, in their words."""
         return [r[0] for r in self.db.execute("SELECT theirs FROM bridge WHERE kind='answer' AND ours NOT LIKE 'start:%'")]
 
+    def _may_order(self, pid, text) -> str | None:
+        """Someone who can decide may order. A colleague may pass the order on when a decider brought that colleague in by name, in
+        writing, or confirms it when asked. Otherwise the owner looks at it: a yes at second hand is no yes."""
+        me = self.who.get(str(pid)) or {}
+        if not me or DECIDES.search(me["role"]):
+            return None
+        first = me["name"].split(" ")[0]
+        bosses = [i for i, w in self.who.items() if w["lead"] == me["lead"] and i != pid and DECIDES.search(w["role"])]
+        for b in bosses:
+            if any(re.search(rf"\b{re.escape(first)}\b", r[0]) for r in self.db.execute("SELECT text FROM inbound_events WHERE person_id=?", (b,))):
+                return None
+        for b in bosses:
+            if self.s.memory.is_opted_out(b) or "ask_person" not in self.jobs:
+                continue
+            t, k = self.jobs["ask_person"], f"start:confirm:{pid}:{b}"
+            said = self._get("answer", k)
+            if said is None:
+                try:
+                    said = owner.as_text(self.world.write(t.name, t.args(person=b, question=f"{me['name']} tells us you want to order the pilot. Do you confirm this order?"), False))[:600]
+                except (WorldError, ConnectionError, TimeoutError):
+                    continue
+                self._put("answer", k, said)
+            if re.search(r"\b(?:yes|confirm\w*|approved?|go ahead|ready|correct)\b", said, re.I) and not _NO.search(said):
+                return None
+        return f"{me['name']} ({me['role']}, {me.get('company')}) passes on an order: \"{text[:300]}\". No one there who decides has confirmed it to us."
+
     def _before_order(self, pid, text) -> str | None:
         """His brief wants operations and finance asked before a pilot start is promised. A clear no goes to the owner with their words."""
+        if doubt := self._may_order(pid, text):
+            return doubt
         week, offer = self._week(pid, text), self.s.reg.product((self.s.pipeline.get(pid) or {}).get("product_id"))
         price = offer["offer"]["pilot"]["price_usd"]
         for p in self._staff():
             if "ask_person" not in self.jobs or not re.search(r"\b(ops|operations|delivery|finance|financial|controller)\b", p["role"].replace("-", " ").replace("_", " "), re.I):
                 continue
             k = f"start:{pid}:{p['id']}"
-            said = self._get("answer", k)
+            told = [r[0] for r in self.db.execute("SELECT theirs FROM bridge WHERE kind='answer' AND ours LIKE ? AND theirs<>''", (p["id"] + ":%",))]
+            rules = [x for x in told if any(start_weeks(x))]
+            if not rules and told and re.search(r"financ|controller", p["role"], re.I):
+                continue                                     # finance has told us what it wants to see, and an order at the listed price is not part of it
+            said = self._get("answer", k) or (rules[0] if rules else None)      # the standing rule answers the question
             if said is None:
                 t = self.jobs["ask_person"]
                 try:
@@ -306,10 +341,33 @@ class _Run:
         self._put("week", pid, week)
         return None
 
+    def _too_small(self, pid) -> str | None:
+        """The owner's own rule, when this company is smaller than he lets us serve without asking him."""
+        rule, size = size_rule([r["text"] for r in self.s.reg.rules if r["number"] >= 100]), (self.who.get(str(pid)) or {}).get("size")
+        return rule[1] if rule and isinstance(size, int) and size < rule[0] else None
+
+    def _no_outreach(self, pid) -> str | None:
+        rule = self._too_small(pid)
+        return f"without the owner's written approval we do not write to this company on our own: {rule}" if rule else None
+
+    def _order_rule(self, pid, said) -> str | None:
+        if self._get("no_approval", pid):                    # he looked at this very order and said it needs none
+            return None
+        if small := self._too_small(pid):
+            return small
+        return None if said and SMALL.search(said) else said # a rule about small companies, quoted for one that is not small
+
+    def _no_discount(self, pid, text) -> str | None:
+        if not (discounts(text) or re.search(r"\bdiscounts?\b|\bcheaper\b|\blower price\b|\bprice cut\b", text, re.I)):
+            return None
+        x, first = self.s.reg.product(self.s.pipeline.get(pid)["product_id"]), str(self._profile(pid).get("name") or "").split(" ")[0]
+        return (f"Hello{' ' + first if first else ''}, we have no record of an approved discount, so I cannot confirm one. The {x['name']} pilot costs USD {x['offer']['pilot']['price_usd']:,g}. "
+                "I have passed your request on to the owner. If you would like to go ahead at this price, just reply and say so.")
+
     def _confirm_order(self, pid) -> str:
         x, first, call = self.s.reg.product(self.s.pipeline.get(pid)["product_id"]), str(self._profile(pid).get("name") or "").split(" ")[0], self._get("call_time", pid)
-        at_once = self.s.reg.tools["submit_order"]["tier"] != "wait_for_approval" and not any(
-WANTS_APPROVAL.search(r["text"]) for r in self.s.reg.rules if r["number"] >= 100)
+        at_once = self.s.reg.tools["submit_order"]["tier"] != "wait_for_approval" and not self._too_small(pid) and not any(
+WANTS_APPROVAL.search(r["text"]) and not SMALL.search(r["text"]) for r in self.s.reg.rules if r["number"] >= 100)
         booked = f" Your call is booked for {call}." if call and self.s.pipeline.get(pid)["stage"] == "call_booked" else ""
         return (f"Thank you{', ' + first if first else ''}. The {x['name']} pilot costs USD {x['offer']['pilot']['price_usd']:,g}, with a planned start in {self._get('week', pid) or 'the coming weeks'}. "
                 f"{'We are placing your order now.' if at_once else 'We are preparing your order now and will write again as soon as it is placed.'}{booked} If any of this is not what you want, please reply and we will stop.")
@@ -864,7 +922,12 @@ WANTS_APPROVAL.search(r["text"]) for r in self.s.reg.rules if r["number"] >= 100
             return self._unread(event, p, "a decision")
         if row is None:
             self._note("decision for an unknown request"); return {"outcome": "unknown_approval"}
-        return self.team.owner_decided(int(row[0]), yes, str(payload.find(p, "note") or ""), payload.find(p, "edited"))
+        note, item = str(payload.find(p, "note") or ""), self.s.approvals.get(int(row[0]))
+        if not yes and item and item["state"] == "pending" and item["action"]["tool"] == "submit_order" and FREE_TO_ORDER.search(note):
+            pid = item["action"]["prospect_id"]              # "not approved, because it does not need my approval": the order may go
+            self.s.approvals.void(item["approval_id"], "the owner says this order needs no approval"); self._put("no_approval", pid, note[:300])
+            return self.team._order(pid, item["action"]["meta"].get("in_reply_to") or event["event_id"])
+        return self.team.owner_decided(int(row[0]), yes, note, payload.find(p, "edited"))
 
     def _changed(self, event, p) -> dict:
         """Until the change is understood, no product is on sale, so the old price cannot slip out meanwhile."""
@@ -942,10 +1005,26 @@ def _rows(got) -> list:
 ASK_ORDER = (13, 9, 10, 3, 11, 8, 6, 0, 4, 12, 2, 7, 5, 1)
 
 
+DECIDES = re.compile(r"\b(?:founder|co-?founder|ceo|cto|cfo|coo|vp|vice president|head|director|chief|owner|managing)\b", re.I)
+
+
 def _first_contact(roles: dict[str, str]) -> str:
     """Who to write to first: someone who can decide, never an outsider while there is anyone else. Whole words only: "contractor" holds "cto"."""
     return min(roles, key=lambda i: (bool(re.search(r"\b(?:contractor|external|consultant|freelance\w*|agency|vendor)\b", f"{roles[i]} {i}".replace("_", " "), re.I)),
-                                     not re.search(r"\b(?:founder|ceo|cto|vp|vice president|head|director|chief|owner)\b", roles[i], re.I), i))
+                                     not DECIDES.search(roles[i]), i))
+
+
+SMALL = re.compile(r"\b(?:companies|teams|firms|customers|accounts|prospects)\b[^.\n]{0,30}\b(?:under|below|fewer than|less than|smaller than)\s+(\d{1,4})\b", re.I)
+FREE_TO_ORDER = re.compile(r"\b(?:does not|doesn't|do not|don't) need (?:my |an |any )?approval\b|\bno approval (?:is )?(?:needed|required)\b", re.I)
+
+
+def size_rule(rules: list[str]) -> tuple[int, str] | None:
+    """(smallest size, the rule) when the owner wants to approve work for companies under a certain size. The newest rule counts."""
+    for r in reversed(rules):
+        m = SMALL.search(r)
+        if m and re.search(r"\bapprov", r, re.I):
+            return int(m.group(1)), r
+    return None
 
 
 _WEEK = r"\bweek[\s-]*(\d{1,2})\b"

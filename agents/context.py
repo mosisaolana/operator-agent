@@ -71,6 +71,8 @@ class ContextBuilder:
             head, limit = head.replace(rec["instructions"].strip(), whole), 20000
         if not any(x["name"] == "owner_rules" for x in sources):
             sources.insert(0, {"name": "owner_rules", "max_tokens": self.rules_limit})
+        if self.rules_limit > RULES_LIMIT:                   # another owner's longer rules, for every agent that reads rules
+            sources = [{**x, "max_tokens": max(x["max_tokens"], self.rules_limit)} if x["name"] == "owner_rules" else x for x in sources]
         for src in sources:
             text = getattr(self, "_" + src["name"])(agent_id, pid, product_id, src["max_tokens"], extra or {})
             if tokens(text) > src["max_tokens"] and src["name"] in NEVER_CUT:
