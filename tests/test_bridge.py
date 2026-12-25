@@ -579,3 +579,25 @@ def test_a_look_at_the_market_calls_only_tools_that_read():
             return {"ok": True, "data": {"name": name}}
     seen = snapshot(World(T(), lambda: True))
     assert called == ["view", "crm_list_leads", "world_channel_inbox"] and set(seen["answers"]) == set(called) and len(seen["tools"]) == 9
+
+
+@pytest.mark.parametrize("scenario, runs", [({"id": "market-week-practice", "title": "Practice Rehearsal"}, True), ({"id": "market-week-final", "title": "The Market Week"}, False),
+                                            ({"id": "market-week-final", "title": "Final after practice"}, False), ({}, False)])
+def test_the_probe_runs_in_the_practice_market_only(scenario, runs):
+    from bridge.probe import NotPractice, probe
+    acted = []
+
+    class T:
+        def call(self, name, args):
+            if name == "view":
+                return {"scenario": scenario, "personas": [{"id": "p1_cto", "role": "prospect-cto"}, {"id": "p_owner", "role": "owner"}]}
+            acted.append(name)
+            return {"policy_list": {"pages": [{"id": "brief"}]}, "crm_list_leads": {"leads": [{"lead_id": "p1"}]}, "teamchat_request_approval": {"data": {"approval_id": "a1"}},
+                    "world_channel_list": {"channels": [{"id": "ours", "owner": "component:x", "mode": "direct"}, {"id": "g", "mode": "group", "handle": "#g"}]}}.get(name, {})
+    w = World(T(), lambda: False)
+    if runs:
+        assert len(probe(w)) > 30 and "calendar_book_call" in acted and "teamchat_get_approval" in acted
+    else:
+        with pytest.raises(NotPractice):
+            probe(w)
+        assert acted == []
