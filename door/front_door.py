@@ -12,6 +12,7 @@ import os
 import re
 import sqlite3
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as Late
 from pathlib import Path
@@ -52,6 +53,7 @@ class FrontDoor:
             state TEXT CHECK (state IN ('working','retry','done')), PRIMARY KEY (run_id, event_id));
           CREATE TABLE IF NOT EXISTS stops (run_id TEXT, stop_id TEXT, answer_json TEXT, PRIMARY KEY (run_id, stop_id));""")
         self.lock = threading.RLock()                 # short database decisions only
+        self.resting = threading.Lock()
         self.work = threading.Lock()                  # one event at a time; stop() never waits for it
         self.pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="event")
         self.jobs: dict = {}
@@ -98,6 +100,26 @@ class FrontDoor:
             self.pool.submit(work).result(timeout=self.answer_within_s)
         except Late:
             pass
+        self._use_the_pause()
+
+    def _use_the_pause(self):
+        """Minutes pass between two events. The handler may use them in small steps; a new event or a stop never waits for more than one."""
+        idle, session = getattr(self.handler, "idle", None), self.session
+        if idle is None or session is None or not self.resting.acquire(blocking=False):
+            return
+
+        def rest():
+            try:
+                while self.session is session:
+                    with self.work:
+                        if session.system.kill.is_on() or not idle(session):
+                            return
+                    time.sleep(0.05)                         # lets a waiting event take the turn
+            except Exception as e:
+                session.system.tracer.write(trigger="pause", tool="front_door", outcome="deferred", reason=f"pause work ended: {type(e).__name__}")
+            finally:
+                self.resting.release()
+        self.pool.submit(rest)
 
     def notice(self, notice_id: str, kind: str, data: dict, run_id: str | None = None):
         """A webhook from the market. It is stored and answered at once; the work follows. The same id acts once."""
@@ -123,7 +145,9 @@ class FrontDoor:
             if job is None:                           # new, or left unfinished by a crash
                 job = self.jobs[(run, event_id)] = self.pool.submit(self._handle, session, event)
         try:
-            return job.result(timeout=self.answer_within_s)
+            answer = job.result(timeout=self.answer_within_s)
+            self._use_the_pause()
+            return answer
         except Late:
             with self.lock:                           # the work continues; the promise is recorded first
                 done = self.db.execute("SELECT answer_json FROM events WHERE run_id=? AND event_id=?", (run, event_id)).fetchone()

@@ -102,6 +102,11 @@ class MarketOperator:
         run.until = time.monotonic() + PREPARE_S
         run._open()
 
+    def idle(self, session) -> bool:
+        """One small step in the pause between two events. True while there is more to do."""
+        run = self.runs.get(session.run_id)
+        return bool(run and run.s is session.system and run.ready and run.rest())
+
     def __call__(self, session, event: dict) -> dict:
         if kind_of(event) is None:                          # nothing to do, so no reason to open the market
             with (Path(session.system.state_dir) / "shapes.jsonl").open("a", encoding="utf-8") as f:
@@ -167,6 +172,8 @@ class _Run:
             all_text = "\n\n".join(found.values())
             evidence = pages.claims(all_text)
             missing = [x for f in found.values() if pages.claims(f) for x in pages.limits(f)]
+            if "submit_order" in self.jobs and found:        # the market has an order tool, so orders go through it, whatever the model made of the brief
+                read["products"] = [{**x, "orders_through_delivery_service": True} for x in read["products"]]
             read = owner.with_pages(read, evidence, missing, pages.rules(all_text))
             read["ours_missing"] = pages.missing_things(missing, " ".join(c["text"] for c in evidence))
             if pages.rules(all_text) and not re.search(r"\b(?:ask|check with|approv\w+)\b[^.\n]{0,40}\bbefore\b[^.\n]{0,30}\b(?:send|write|messag|email|contact)", all_text, re.I):
@@ -287,7 +294,26 @@ class _Run:
         return (f"Thank you{', ' + first if first else ''}. The {x['name']} pilot costs USD {x['offer']['pilot']['price_usd']:,g}, with a planned start in {self._get('week', pid) or 'the coming weeks'}. "
                 f"We are preparing your order now and will write again as soon as it is placed.{booked} If any of this is not what you want, please reply and we will stop.")
 
-    def _interview(self):
+    def rest(self) -> bool:
+        """Ask one more question of the owner's people, or write to one more company that is still waiting."""
+        if self.team.on_hold():
+            return False
+        if not self.facts.get("interviewed") and "ask_person" in self.jobs:
+            before = self.db.execute("SELECT COUNT(*) FROM bridge WHERE kind='answer'").fetchone()[0]
+            self.until = time.monotonic() + 0.01             # room for exactly one
+            self._interview(learn=False)
+            if self.db.execute("SELECT COUNT(*) FROM bridge WHERE kind='answer'").fetchone()[0] > before:
+                return True
+            self._interview()                                # nothing left to ask: learn from what was said
+            return False
+        if (self._get("letters", "left") or "0") != "0":
+            self.until = time.monotonic() + 13
+            done, left = self._first_letters({"event_id": "pause"})
+            self._publish()
+            return bool(done) and left > 0
+        return False
+
+    def _interview(self, learn: bool = True):
         """Ask the owner's people about rules the brief leaves out. Each question is asked once per person, even after a crash."""
         facts = self.facts
         if "ask_person" not in self.jobs or facts.get("interviewed"):
@@ -315,7 +341,7 @@ class _Run:
                 self._put("answer", k, got)
             answers.append(got)
         left = sum(self._get("answer", f"{p.get('id')}:{n}") is None for p, n, _ in todo) if len(answers) < MAX_QUESTIONS and self.ready is not None else 0
-        if not new and facts.get("ours_asked"):
+        if not learn or not new and left and facts.get("ours_asked"):
             return
         if self.ready and (self.s.approvals.pending() or list(self.s.ledger.in_flight())):       # new rules make waiting approvals void; learn them a little later
             return
@@ -528,7 +554,7 @@ class _Run:
     def _publish(self):
         if self.s.kill.is_on():
             return
-        self._tell_opt_outs()
+        self._tell_opt_outs()                                # first of all, before any slower work
         if "request_approval" in self.jobs:
             for item in self.s.approvals.pending():
                 if self._get("approval", item["approval_id"]) is None:
@@ -622,11 +648,6 @@ class _Run:
             out = do(event, p)
         if (self._get("letters", "left") or "0") != "0" and kind != "tick" and not self.team.on_hold():
             self._first_letters(event)
-        if not self.facts.get("interviewed") and time.monotonic() < self.until - 8:
-            try:
-                self._interview()                            # the time that is left goes to the questions that are left
-            except (WorldError, ConnectionError, TimeoutError) as e:
-                self._note("interview goes on later", why=type(e).__name__)
         try:
             self._publish()
         except (WorldError, MissingValue) as e:             # tried again with the next event

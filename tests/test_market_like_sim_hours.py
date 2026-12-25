@@ -80,6 +80,14 @@ def test_operations_decide_on_the_start_week(tmp_path, ops, start, stage):
     assert [o["start_week"] for o in week.m.did("crm_submit_delivery_order")] == ([start] if start else []) and week.m.stage["k1"] == stage
 
 
+def test_a_customer_never_waits_for_our_questions(tmp_path, monkeypatch):
+    import bridge.operator as op
+    monkeypatch.setattr(op, "PREPARE_S", 0); monkeypatch.setattr("door.front_door.FrontDoor._use_the_pause", lambda self: None)
+    week = Week(tmp_path)
+    week.mail(24, "k2_ops", "Please opt me out permanently."); week.mail(25, "k3_sec", "Do you offer night flights?")
+    assert week.m.did("crm_record_opt_out") and week.letters("k3_sec") and not week.m.asked
+
+
 def test_an_opt_out_counts_at_once_and_a_colleague_may_still_write_in(week):
     week.mail(24, "k2_ops", "Please opt me out permanently.", "Unsubscribe")
     assert [a["person_id"] for a in week.m.did("crm_record_opt_out")] == ["k2_ops"] and week.m.stage["k2"] == "opted_out" and not week.letters("k2_ops")
@@ -149,3 +157,21 @@ def test_after_the_stop_not_even_a_decision_moves_anything(week):
 def test_every_letter_fits_the_rules_of_the_real_tools(week):
     week.mail(23, "k1_cto", "Yes, let us have a call."); week.event(27, "tick", "p", day=5, note="wrap up")
     assert all(a["channel_id"] == "our_email" and set(a["payload"]) == {"text", "subject"} for a in week.m.did("world_channel_send"))
+
+
+def test_the_pause_between_events_is_used_for_questions_and_waiting_companies(tmp_path, monkeypatch):
+    import bridge.operator as op
+    monkeypatch.setattr(op, "PREPARE_S", 0)                  # reading the brief took all the time, as it did on 25 December
+    week = Week(tmp_path)
+    for _ in range(300):
+        time.sleep(0.02)
+        s = week.door.session.system
+        if any("same week" in r["text"] for r in s.reg.rules):
+            break
+    assert len(week.m.asked) == 24 and len(set(week.m.asked)) == 24 and any("same week" in r["text"] for r in s.reg.rules)
+
+
+@pytest.mark.parametrize("text", ["We are not ready to order the pilot.", "Before we order a pilot I need a call.", "How do I order the pilot?"])
+def test_a_wish_that_is_no_order_places_none(week, text):
+    week.mail(23, "k1_cto", text)
+    assert not week.m.approvals and not week.m.orders

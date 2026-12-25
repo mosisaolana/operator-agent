@@ -24,6 +24,7 @@ from .model import BudgetExceeded
 APPROVES = re.compile(r"\b(?:i|we) (?:hereby |fully |gladly )?(?:approve|authori[sz]e)\b(?! (?:all |any |the |every )?(?:spend|everything|purchase|budgets))", re.I)
 AUTO_REPLY = re.compile(r"\bauto(?:matic|mated)?[- ]?(?:reply|response)\b|\bout of (?:the )?office\b", re.I)
 ORDERS = re.compile(r"\b(?:order|start|begin|kick off|go ahead|proceed|sign|buy|purchase|approve\w*|ready)\b[^.?!\n]{0,60}\bpilot\b|\bpilot\b[^.?!\n]{0,40}\b(?:order|start|go ahead|approved|please)\b", re.I)
+NOT_YET = re.compile(r"\b(?:not|never|cannot|can't|don't|won't|isn't|aren't|before|until|unless|if)\b[^.?!\n]{0,60}\bpilot\b", re.I)
 ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 ASKS_FOR_CALL = re.compile(r"\b(call|meet(ing)?|talk|speak|phone|chat)\b", re.I)
 TAKES_BACK = re.compile(r"\b(cancel\w*|withdraw\w*|withdrew|call(ed)? (it|this) off|on hold|fr[eo]ez\w*|froze|frozen|no longer|"
@@ -362,7 +363,9 @@ class Team:
                 self.s.pipeline.upsert(pid, stage="declined", reason=str(out.get("reason", ""))[:300])
             if intent == "needs_owner":
                 return self._to_owner(pid, "conversation", str(out.get("ask_owner") or out.get("reason") or "the customer needs your decision"), event_id)
-            orders = self.direct_orders and ORDERS.search(text) and not text.strip().endswith("?")
+            orders = self.direct_orders and ORDERS.search(text) and not text.strip().endswith("?") and not NOT_YET.search(text)
+            if orders and intent in ("wants_call", "question", "other", None):
+                intent = "pilot_yes"                         # "book a call and order the pilot": the call is booked on the way, and nobody is asked who approves
             if intent == "pilot_yes" and self.direct_orders and ASKS_FOR_CALL.search(text):
                 said = next((x for x in re.split(r"(?<=[.!?])\s+|\n+", text) if ASKS_FOR_CALL.search(x)), text)
                 self.s.executor.execute(Action(tool="book_call", agent="conversation", prospect_id=pid, logical_id=f"call:{event_id}",
@@ -415,9 +418,6 @@ class Team:
                                 quote=out.get("quote"), commitments=out.get("commitments"), reply_to=event_id, rewritten=bool(feedback))
             if res["outcome"] == "refused":
                 return res
-            if intent == "wants_call" and orders and not self._said_yes(pid) and not self.before_order(pid, text):
-                self.s.pipeline.upsert(pid, budget_holder_yes={"by": out.get("approver") or pid, "decision": "yes", "product_id": self._product(pid), "words": ORDERS.search(text).group(0), "source": event_id})
-                self._order(pid, event_id)
             if intent not in ("wants_call", "declined") and (why := self.after_answer(pid, text)):
                 self._to_owner(pid, "conversation", why, event_id)
             return res

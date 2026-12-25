@@ -172,3 +172,12 @@ def test_over_mcp_stop_answers_while_an_event_is_running(tmp_path):
                 took["stop"] = time.monotonic() - t0
     anyio.run(main)
     assert took["stop"] < 1 and took["event"]["event_id"] == "e1"
+
+
+def test_many_threads_may_ask_for_the_stop_at_once(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from core.system import System
+    kill = System(tmp_path).kill
+    with ThreadPoolExecutor(8) as pool:
+        assert set(pool.map(lambda _: kill.is_on(), range(4000))) == {False}

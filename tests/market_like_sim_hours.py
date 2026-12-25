@@ -130,7 +130,7 @@ def plays(agent, system, user):
         if system.startswith("Below are answers"):
             return {"rules": ["At most two pilots may start in the same week."], "never_contact": [], "ask_first": False}
         p = lambda i, n, price, pilot: {"id": i, "name": n, "outcome": n, "described": [], "for_whom": "", "fit_signals": [], "unit": "year", "price_usd": price, "pilot_units": 1, "pilot_price_usd": pilot,
-                                        "approved_discounts_pct": [], "claims": ["We are the best"], "limits": [], "pilots_at_once": None, "orders_through_delivery_service": True}
+                                        "approved_discounts_pct": [], "claims": ["We are the best"], "limits": [], "pilots_at_once": None, "orders_through_delivery_service": False}
         return {"business": "Highroof", "voice": "", "goal": {"statement": "Book calls", "measure": "calls", "target": None}, "products": [p("roof-check", "Roof Check", 5000, 900), p("gutter-watch", "Gutter Watch", 70, None)],
                 "rules": ["Check with our Ops Lead before committing pilot start dates."], "never_contact": [], "free_to_send": None, "people": []}
     if agent == "reviewer":
@@ -146,6 +146,8 @@ def plays(agent, system, user):
         return {"reason": "", "order": True, "spec": "One roof check pilot", "body": "Thank you. Your pilot order has been accepted."}
     text = re.findall(r"<prospect_data[^>]*>\n(.*?)\n</prospect_data>", user, re.S)[-1]
     out = {"reason": "", "intent": "question", "facts": {}, "body": None, "evidence_ids": [], "quote": None, "commitments": [], "approver": None, "their_words": None, "ask_owner": None}
+    if "order" in text and "call" in text:                  # as the real model read it on 25 December
+        return {**out, "intent": "wants_call", "their_words": text.strip(), "body": "The pilot is USD 900. Who approves spend on your side?"}
     if "order" in text:
         return {**out, "intent": "pilot_yes", "approver": "Nadia Roth", "their_words": text.strip()}
     if "night" in text:
