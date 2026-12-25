@@ -45,14 +45,18 @@ class ContextBuilder:
                 seen.setdefault(src["name"], src)
         return "You do the work of all these roles.\n" + "\n".join(f"{r['role']}: {r['goal']}. {r['instructions'].strip()}" for r in roles), list(seen.values())
 
+    @property
+    def rules_limit(self) -> int:
+        return getattr(self.s, "rules_limit", RULES_LIMIT)           # another owner may have more rules than ours
+
     def check_rules_fit(self):
         """Run at start and after every registry change. Rules are never cut, so if they outgrow their space every
         agent would hand all its work to the owner. That has to be one clear error, not thirty quiet hand-overs."""
         for agent_id in self.s.reg.agents:
             for product in self.s.reg.products:
                 n = tokens(self._owner_rules(agent_id, None, product, 0, {}))
-                if n > RULES_LIMIT:
-                    raise ContextTooLarge(f"owner rules for {agent_id} need {n} of {RULES_LIMIT} tokens: shorten them or raise the limit")
+                if n > self.rules_limit:
+                    raise ContextTooLarge(f"owner rules for {agent_id} need {n} of {self.rules_limit} tokens: shorten them or raise the limit")
 
     def build(self, agent_id: str, pid: str | None, product_id: str | None, extra: dict | None = None) -> tuple[str, str, dict]:
         """(system prompt, user prompt, measured sizes)."""
@@ -66,7 +70,7 @@ class ContextBuilder:
             whole, sources = self._everything(pid, product_id)
             head, limit = head.replace(rec["instructions"].strip(), whole), 20000
         if not any(x["name"] == "owner_rules" for x in sources):
-            sources.insert(0, {"name": "owner_rules", "max_tokens": RULES_LIMIT})
+            sources.insert(0, {"name": "owner_rules", "max_tokens": self.rules_limit})
         for src in sources:
             text = getattr(self, "_" + src["name"])(agent_id, pid, product_id, src["max_tokens"], extra or {})
             if tokens(text) > src["max_tokens"] and src["name"] in NEVER_CUT:

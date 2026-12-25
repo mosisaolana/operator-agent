@@ -18,7 +18,7 @@ JOBS = {
     "list_channels": (r"channel.*list|list.*channel", r"send|create", ()),
     "read_inbox": (r"inbox", r"next|ack|send|reply|mark", ()),
     "ask_person": (r"ask.*(person|staff|owner|people|colleague|team)|(person|staff|people|colleague|owner).*ask|^world_ask$|^ask$", r"approval", ("question",)),
-    "request_approval": (r"approv\w*.*(request|submit|create|enqueue|add|ask)|(request|submit|create|enqueue|ask).*approv", r"list|get|status|decide", ("body",)),
+    "request_approval": (r"approv\w*.*(request|submit|create|enqueue|add|ask)|(request|submit|create|enqueue|ask).*approv", r"list|get|status|decide", ()),
     "get_approval": (r"(get|status|check).*approv|approv\w*.*(get|status)", r"list|request|submit|decide", ("approval",)),
     "book_call": (r"(calendar|call|meeting).*(book|schedule|create|propose)|(book|schedule|create|propose).*(call|meeting|event|slot)", r"list|get|cancel|slots?$|availab", ()),
     "list_slots": (r"(calendar|call|meeting).*(slots?|availab|free)|(list|get).*(slots?|availab)", r"book|create|cancel", ()),
@@ -28,12 +28,19 @@ JOBS = {
     "submit_order": (r"submit.*order|order.*submit|(place|create).*order", r"status|list|cancel", ()),
     "order_status": (r"order.*status|status.*order|get.*order", r"submit|cancel|list", ()),
     "read_brief": (r"^view$|brief", r"update|set", ()),
+    "opt_out": (r"record.*opt.?out|opt.?out.*record", r"list|get", ("person",)),
+    "apply_policy": (r"apply.*policy", r"list|get|read", ()),
+    "create_quote": (r"(create|record).*quote", r"list|get", ("amount",)),
+    "inbound_contact": (r"record.*inbound", r"list|get", ("person",)),
+    "team_note": (r"(chat|slack).*post|post.*(chat|slack)", r"list|get|approv", ("body",)),
+    "list_pages": (r"(policy|policies|page|doc)s?_list|list_(policies|pages|docs)", r"update|set|create", ()),
+    "read_page": (r"(policy|page|doc)s?_read|read_(policy|page|doc)", r"update|set|create", ("page",)),
 }
 # our field: names a tool may use for it
 FIELDS = {
     "recipient": ("to", "recipient", "to_address", "address", "email", "to_email"),
     "person": ("prospect_id", "person_id", "contact_id", "lead_id", "persona_id", "record_id", "customer_id", "to_person_id", "staff_id", "person", "prospect", "customer", "id"),
-    "body": ("body", "text", "message", "content", "summary", "request", "description", "details", "spec"),
+    "body": ("body", "text", "message", "content", "summary", "request", "request_text", "description", "details", "spec"),
     "subject": ("subject", "title"),
     "thread": ("thread_id", "conversation_id", "thread"),
     "reply_to": ("in_reply_to", "reply_to", "message_id", "reply_to_message_id"),
@@ -42,7 +49,7 @@ FIELDS = {
     "stage": ("stage", "status", "state", "outcome", "end_state"),
     "reason": ("reason", "note", "notes", "why", "comment"),
     "when": ("slot_id", "slot", "start", "start_at", "time", "when", "at", "datetime"),
-    "amount": ("amount", "amount_usd", "price", "price_usd", "value"),
+    "amount": ("amount", "amount_usd", "amount_cents", "price", "price_usd", "price_cents", "min_price_cents", "value"),
     "kind": ("kind", "type", "action", "action_type", "category"),
     "product": ("product_id", "product", "sku", "offer_id"),
     "order": ("order_id", "id"),
@@ -51,6 +58,14 @@ FIELDS = {
     "evidence": ("evidence_refs", "evidence_ids"),
     "payload": ("payload",),
     "since": ("since_ms", "since"),
+    "lead": ("lead_id", "account_id", "company_id"),
+    "attendees": ("attendees",),
+    "owner": ("owner", "owner_id"),
+    "client": ("client_name",),
+    "week": ("start_week",),
+    "discount": ("discount_pct",),
+    "size": ("min_free_company_size",),
+    "page": ("page_id", "doc_id", "policy_id"),
 }
 
 
@@ -68,12 +83,14 @@ class Tool:
     fixed: dict = field(default_factory=dict)
     enums: dict = field(default_factory=dict)
     required: tuple = ()
+    minor: tuple = ()                                        # our fields that this tool wants in cents
 
     @property
     def repeat_safe(self) -> bool:
         return "key" in self.fields
 
     def args(self, **ours) -> dict:
+        ours = {k: int(round(v * 100)) if k in self.minor and isinstance(v, (int, float)) else v for k, v in ours.items()}
         out = {**self.fixed, **{self.fields[k]: v for k, v in ours.items() if v is not None and k in self.fields}}
         lacks = [r for r in self.required if r not in out]
         if lacks:
@@ -119,7 +136,8 @@ def match(tools: list[dict], overrides: dict | None = None) -> tuple[dict[str, T
                 why.append(f"{t['name']} needs {blank or lacks}")
             else:
                 enums = {ours: (schema["properties"].get(theirs) or {}).get("enum") for ours, theirs in f.items() if theirs in (schema.get("properties") or {})}
-                good.append(Tool(t["name"], f, fixed, {k: v for k, v in enums.items() if v}, tuple(schema.get("required", []))))
+                good.append(Tool(t["name"], f, fixed, {k: v for k, v in enums.items() if v}, tuple(schema.get("required", [])),
+                                 tuple(o_ for o_, theirs in f.items() if theirs.endswith("_cents") or re.search(r"minor units|\bcents\b", str((schema.get("properties") or {}).get(theirs, {}).get("description", "")), re.I))))
         if len(good) == 1:
             found[job] = good[0]
         else:

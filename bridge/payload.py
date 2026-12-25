@@ -9,7 +9,9 @@ from .world import WorldError, unwrap
 NAMES = {
     "text": ("text", "body", "body_text", "content", "message", "plain", "snippet"),
     "sender": ("from", "from_address", "sender", "from_email", "sender_email", "email", "address"),
-    "person": ("prospect_id", "person_id", "contact_id", "lead_id", "from_person_id", "sender_id", "persona_id", "customer_id"),
+    "person": ("from_person", "from_person_id", "prospect_id", "person_id", "contact_id", "sender_id", "persona_id", "customer_id", "lead_id"),
+    "lead": ("lead_id", "account_id", "company_id"),
+    "subject": ("subject", "title"),
     "message_id": ("message_id", "mail_id", "content_id", "id"),
     "thread": ("thread_id", "conversation_id", "thread"),
     "approval": ("approval_id", "request_id", "approval_request_id", "id"),

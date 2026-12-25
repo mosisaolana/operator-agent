@@ -174,7 +174,7 @@ def test_a_restart_in_the_middle_repeats_nothing(play):
     play.open()
     play.mail("ana@tidewater.test", "What does it cost?")
     play.event("tick")
-    assert len(play.m.sent) == 3 and len(play.m.asked) == 20 and len(play.s.reg.products) == 1
+    assert len(play.m.sent) == 3 and len(play.m.asked) == 24 and len(play.s.reg.products) == 1
 
 
 def test_the_token_is_nowhere_but_in_its_secret_file(play):

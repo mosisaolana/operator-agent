@@ -79,7 +79,32 @@ class FrontDoor:
             answer = {"accepted": True, "message": "session open"}
             self.db.execute("INSERT INTO runs VALUES (?,?,?,(SELECT COALESCE(MAX(seq),0)+1 FROM runs))",
                             (run_id, json.dumps(public), json.dumps(answer)))
-            return answer
+        self._prepare()
+        return answer
+
+    def _prepare(self):
+        """Read the market before the first customer writes. The next event is sent as soon as this answers, so the time is used."""
+        prepare, session = getattr(self.handler, "prepare", None), self.session
+        if prepare is None or session is None:
+            return
+
+        def work():
+            with self.work:
+                try:
+                    prepare(session)
+                except Exception as e:                       # the first event tries again
+                    session.system.tracer.write(trigger="start_session", tool="front_door", outcome="deferred", reason=f"could not prepare: {type(e).__name__}")
+        try:
+            self.pool.submit(work).result(timeout=self.answer_within_s)
+        except Late:
+            pass
+
+    def notice(self, notice_id: str, kind: str, data: dict, run_id: str | None = None):
+        """A webhook from the market. It is stored and answered at once; the work follows. The same id acts once."""
+        with self.lock:
+            if self.session is None or run_id not in (None, self.session.run_id) or not kind:
+                return
+        self.pool.submit(self.deliver, {"event_id": f"notice:{notice_id}", "kind": kind, "payload": data})
 
     def deliver(self, event: dict) -> dict:
         event_id = str(event["event_id"])

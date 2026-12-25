@@ -33,6 +33,10 @@ def answer(door: FrontDoor, item: dict) -> tuple[dict | None, dict | None]:
         args = args["arguments"]
     calls = {"describe": lambda: door.describe(), "status": lambda: door.status(), "start_session": lambda: door.start_session(args),
              "deliver": lambda: door.deliver(args), "stop": lambda: door.stop(args)}
+    if item.get("kind") == "webhook":                       # the owner's decisions arrive this way, not through deliver
+        body = item.get("body") if isinstance(item.get("body"), dict) else {}
+        door.notice(str(item.get("webhook_id") or item["message_id"]), str(body.get("type") or item.get("type") or ""), body.get("data") if isinstance(body.get("data"), dict) else {}, item.get("run_id"))
+        return {}, None
     if item.get("kind") not in ("call", "health") or tool not in calls:
         return None, {"code": "unknown_tool", "message": f"kind {item.get('kind')!r}, tool {tool!r} is not part of operator@1.0.0"}
     try:

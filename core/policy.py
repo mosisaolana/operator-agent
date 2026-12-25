@@ -74,6 +74,7 @@ class PolicyGate:
         self.reg, self.mem, self.kill, self.pipeline, self.approvals = registry, memory, killswitch, pipeline, approvals
         self.inbox, self.clock = inbox, clock
         self.address_allowed = lambda address: address.endswith(".test")   # the market bridge replaces these two
+        self.prices_need_owner = True                  # another owner may let us state his listed prices
         self.banned = lambda person: None              # why the owner forbids contact with this person
 
     def evaluate(self, a: Action) -> Decision:
@@ -160,7 +161,9 @@ class PolicyGate:
                     if a.price_usd not in valid:
                         block("G_PRICE", f"price {a.price_usd} not in current registry v{prod['version']}")
                     else:
-                        ok("G_PRICE"); tier = _raise(tier, "wait_for_approval")
+                        ok("G_PRICE")
+                        if self.prices_need_owner or a.tool not in MAIL:
+                            tier = _raise(tier, "wait_for_approval")
                 if a.tool in MAIL:
                     swapped = swapped_prices(a.body, {prod["offer"]["price_usd"], kept.get("unit")}, {prod["offer"]["pilot"]["price_usd"], kept.get("pilot")}) - theirs
                     if swapped:
@@ -171,7 +174,7 @@ class PolicyGate:
                     else:
                         ok("G_DISCOUNT"); tier = _raise(tier, "wait_for_approval")
                 if a.tool in MAIL:
-                    if self._wording(a, prod["offer"], valid, theirs, block, ok):
+                    if self._wording(a, prod["offer"], valid, theirs, block, ok) and (self.prices_need_owner or discounts(a.body) - refused_discounts(a.body)):
                         tier = _raise(tier, "wait_for_approval")
                 if a.tool in MAIL:
                     beyond = beyond_limits(a.body, prod.get("out_of_scope", []))

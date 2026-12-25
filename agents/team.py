@@ -23,6 +23,7 @@ from .model import BudgetExceeded
 # Words that take back a yes. Only read when a yes is on record; a false alarm costs one question to the owner.
 APPROVES = re.compile(r"\b(?:i|we) (?:hereby |fully |gladly )?(?:approve|authori[sz]e)\b(?! (?:all |any |the |every )?(?:spend|everything|purchase|budgets))", re.I)
 AUTO_REPLY = re.compile(r"\bauto(?:matic|mated)?[- ]?(?:reply|response)\b|\bout of (?:the )?office\b", re.I)
+ORDERS = re.compile(r"\b(?:order|start|begin|kick off|go ahead|proceed|sign|buy|purchase|approve\w*|ready)\b[^.?!\n]{0,60}\bpilot\b|\bpilot\b[^.?!\n]{0,40}\b(?:order|start|go ahead|approved|please)\b", re.I)
 ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 ASKS_FOR_CALL = re.compile(r"\b(call|meet(ing)?|talk|speak|phone|chat)\b", re.I)
 TAKES_BACK = re.compile(r"\b(cancel\w*|withdraw\w*|withdrew|call(ed)? (it|this) off|on hold|fr[eo]ez\w*|froze|frozen|no longer|"
@@ -84,6 +85,10 @@ def _stated(words: str, lines: list[str]) -> bool:
 
 class Team:
     def __init__(self, system, model, review: bool = False, one_agent: bool = False):
+        self.after_answer = lambda pid, text: None             # why this case goes to the owner once it is answered; the market bridge sets these
+        self.before_order = lambda pid, text: None             # why the order must wait for the owner
+        self.confirm_order = lambda pid: None                  # a plain letter with the price for someone who orders before we named one
+        self.direct_orders = self.cut_doubts = False           # a customer may order at the listed price; a doubted sentence is taken out
         self.review, self.last_turn = review, True          # a second reading of every message, for claims in ordinary words that patterns cannot see
         self.s, self.model, self.context = system, model, ContextBuilder(system, one_agent)
         self.context.check_rules_fit()
@@ -357,6 +362,11 @@ class Team:
                 self.s.pipeline.upsert(pid, stage="declined", reason=str(out.get("reason", ""))[:300])
             if intent == "needs_owner":
                 return self._to_owner(pid, "conversation", str(out.get("ask_owner") or out.get("reason") or "the customer needs your decision"), event_id)
+            orders = self.direct_orders and ORDERS.search(text) and not text.strip().endswith("?")
+            if intent == "pilot_yes" and self.direct_orders and ASKS_FOR_CALL.search(text):
+                said = next((x for x in re.split(r"(?<=[.!?])\s+|\n+", text) if ASKS_FOR_CALL.search(x)), text)
+                self.s.executor.execute(Action(tool="book_call", agent="conversation", prospect_id=pid, logical_id=f"call:{event_id}",
+                                               meta={"in_reply_to": event_id, "agreed_words": said.strip()}), trigger="mail.received")
             if intent == "wants_call":
                 booked = self.s.executor.execute(Action(tool="book_call", agent="conversation", prospect_id=pid, logical_id=f"call:{event_id}",
                                                         meta={"in_reply_to": event_id, "agreed_words": out.get("their_words")}), trigger="mail.received")
@@ -376,8 +386,12 @@ class Team:
                 offer = self.s.reg.product(self._product(pid))["offer"]
                 if not offered and offer["pilot"]["units"] == 1 and offer["pilot"]["price_usd"] == offer["price_usd"]:     # one audit is the pilot and the product at once
                     offered = self.s.db.execute("SELECT 1 FROM quotes WHERE person_id=? AND product_id=?", (pid, self._product(pid))).fetchone()
-                if not offered:                              # nobody can accept a pilot they were never offered
+                if not offered and not orders:               # nobody can accept a pilot they were never offered
                     return {"outcome": "refused", "checks": [("G_PILOT", False, "no pilot price was ever sent to this person, so this reply is not a pilot yes")]}
+                if orders and not (len(words) > 5 and quoted(words, text)):
+                    words = ORDERS.search(text).group(0)
+                if orders and not out.get("approver"):
+                    out["approver"] = ((self.s.pipeline.get(pid) or {}).get("profile") or {}).get("name") or pid
                 if not (out.get("approver") and len(words) > 5 and quoted(words, text)):
                     if not self.last_turn:
                         return {"outcome": "refused", "checks": [("G_PILOT", False, "their_words must be copied from this message, and approver must name who approves spending")]}
@@ -386,6 +400,10 @@ class Team:
                     return self._to_owner(pid, "conversation", "a yes came from someone who said they do not approve spending", event_id)
                 self.s.pipeline.upsert(pid, budget_holder_yes={"by": out["approver"], "decision": "yes", "product_id": self._product(pid),
                                                               "words": words, "source": event_id})
+                if why := self.before_order(pid, text):
+                    return self._to_owner(pid, "conversation", why, event_id)
+                if orders and not offered and (letter := self.confirm_order(pid)):
+                    self._message("conversation", pid, f"reply:{event_id}", event_id, letter, None, quote="pilot", reply_to=event_id, plain=True)
                 return self._order(pid, event_id)
             if not out.get("body"):
                 if intent in ("other", "declined", "takes_back_yes"):
@@ -393,8 +411,16 @@ class Team:
                 if intent is None:                           # three times in a row the model once sent back its reasoning and nothing else
                     return {"outcome": "refused", "checks": [("G_BODY", False, f"your JSON held only {sorted(out)}. Keep reason to one sentence and also return intent and body, with the finished message in body")]}
                 return {"outcome": "refused", "checks": [("G_BODY", False, f"intent {intent} needs a body; choose other only when nothing needs an answer")]}
-            return self._message("conversation", pid, f"reply:{event_id}", event_id, str(out["body"]), out.get("evidence_ids"),
-                                 quote=out.get("quote"), commitments=out.get("commitments"), reply_to=event_id, rewritten=bool(feedback))
+            res = self._message("conversation", pid, f"reply:{event_id}", event_id, str(out["body"]), out.get("evidence_ids"),
+                                quote=out.get("quote"), commitments=out.get("commitments"), reply_to=event_id, rewritten=bool(feedback))
+            if res["outcome"] == "refused":
+                return res
+            if intent == "wants_call" and orders and not self._said_yes(pid) and not self.before_order(pid, text):
+                self.s.pipeline.upsert(pid, budget_holder_yes={"by": out.get("approver") or pid, "decision": "yes", "product_id": self._product(pid), "words": ORDERS.search(text).group(0), "source": event_id})
+                self._order(pid, event_id)
+            if intent not in ("wants_call", "declined") and (why := self.after_answer(pid, text)):
+                self._to_owner(pid, "conversation", why, event_id)
+            return res
 
         def confirm():
             """The call is booked. A thank-you that could not be worded must not undo that, so code writes a plain one."""
@@ -515,6 +541,15 @@ class Team:
         if doubt:
             if not self.last_turn:
                 return {"outcome": "refused", "checks": [("G_TRUTH", False, f"nothing we know supports this: {doubt}. Leave it out")]}
+            if self.cut_doubts:
+                bad = [_flat(x) for x in re.findall(r'"([^"]+)"', doubt)]
+                rest = [x for x in re.split(r"(?<=[.!?])\s+", body) if not any(b in _flat(x) for b in bad)]
+                if bad and len(re.findall(r"[^\W\d_]+", " ".join(rest))) >= 12:
+                    a.body = " ".join(rest)
+                    if not amounts(a.body) and a.tool == "quote_price":
+                        a.tool, a.price_usd = "send_message", None; a.meta.pop("quote", None)
+                    return self._run(a, event_id)
+                return {"outcome": "refused", "checks": [("G_TRUTH", False, f"nothing we know supports this: {doubt}")]}
             a.meta["unproven"] = doubt                       # still there after the rewrites: the owner reads it before it leaves
         return self._run(a, event_id)
 
