@@ -563,3 +563,19 @@ def test_a_brief_without_a_trial_offers_none(tmp_path):
 def test_a_real_second_product_stays_one(tmp_path):
     p = Play(tmp_path, model=_talks(_two_products("plant delivery"))); p.start(); p.event("tick")
     assert len(p.s.reg.products) == 2
+
+
+def test_a_look_at_the_market_calls_only_tools_that_read():
+    from bridge.look import snapshot
+    called = []
+
+    class T:
+        def list_tools(self):
+            return [{"name": n, "input_schema": {"required": r}} for n, r in (("view", []), ("crm_list_leads", []), ("calendar_list_slots", ["owner"]), ("world_channel_send", []), ("teamchat_request_approval", []),
+                                                                             ("crm_upsert_lead", []), ("end_run", []), ("wait", []), ("world_channel_inbox", []))]
+
+        def call(self, name, args):
+            called.append(name)
+            return {"ok": True, "data": {"name": name}}
+    seen = snapshot(World(T(), lambda: True))
+    assert called == ["view", "crm_list_leads", "world_channel_inbox"] and set(seen["answers"]) == set(called) and len(seen["tools"]) == 9
