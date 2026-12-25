@@ -58,7 +58,7 @@ def test_an_order_at_the_listed_price_is_placed_at_once(week):
     assert (o["price_cents"], o["start_week"], o["lead_id"]) == (90000, "week-2", "k1") and not week.m.approvals and week.m.stage["k1"] == "pilot_ordered"
     assert week.letters("k1_cto") == ["Thank you, Nadia. The Roof Check pilot costs USD 900, with a planned start in week-2. We are placing your order now. Your call is booked for Wednesday 23 December at 10:00 UTC. "
                                       "If any of this is not what you want, please reply and we will stop."]
-    assert [a["stage"] for a in week.m.did("crm_upsert_lead")] == ["contacted", "call_booked", "pilot_ordered"]
+    assert [a["stage"] for a in week.m.did("crm_upsert_lead")] == ["contacted", "call_booked"]
 
 
 def test_one_post_every_few_days_with_nothing_but_proven_claims(week):
@@ -212,3 +212,18 @@ def test_the_pause_between_events_is_used_for_questions_and_waiting_companies(tm
 def test_a_wish_that_is_no_order_places_none(week, text):
     week.mail(23, "k1_cto", text)
     assert not week.m.approvals and not week.m.orders
+
+
+def test_the_customer_hears_only_real_news_about_a_pilot(week):
+    week.mail(23, "k1_cto", "Please order the pilot for week-2.")
+    order = week.m.did("crm_submit_delivery_order")[0]["order_id"]
+    for n, stage in enumerate(("accepted", "building", "live", "live")):
+        week.event(24, "delivery.updated", f"d{n}", order_id=order, stage=stage, lead_id="k1", start_week="week-2")
+    assert week.letters("k1_cto")[1:] == ["Hello Nadia, your Roof Check pilot is now live. If you have a question about it, just reply here."]
+    assert week.m.stage["k1"] == "pilot_ordered"
+
+
+def test_bad_news_about_a_pilot_goes_to_the_owner_first(week):
+    week.mail(23, "k1_cto", "Please order the pilot for week-2.")
+    week.event(24, "delivery.updated", "d", order_id=week.m.did("crm_submit_delivery_order")[0]["order_id"], stage="failed", lead_id="k1")
+    assert len(week.letters("k1_cto")) == 1 and "failed" in week.m.did("crm_upsert_lead")[-1]["reason"]

@@ -29,6 +29,8 @@ OWNER = re.compile(r"\b(owner|founder|ceo|managing director|principal)\b", re.I)
 PREPARE_S, WORK_S = 48, 38                                  # seconds; an answer is due within 60
 POST_EVERY = timedelta(days=3)
 WANTS_APPROVAL = re.compile(r"\b(?:orders?|pilots?)\b[^.]*\b(?:needs?|requires?|waits? for|only with|without)\b[^.]*\b(?:approv|sign.?off)|\b(?:approv|sign.?off)\w*[^.]*\b(?:needed|required)\b[^.]*\b(?:orders?|pilots?)\b", re.I)
+NEWS = re.compile(r"\b(?:live|released|delivered|completed?|done|shipped|failed|cancell?ed|rejected|blocked|delayed)\b", re.I)
+BAD_NEWS = re.compile(r"\b(?:failed|cancell?ed|rejected|blocked|delayed)\b", re.I)
 RANK = ("opted_out", "declined", "new", "contacted", "handed_to_owner", "call_booked", "pilot_ordered")
 MAX_QUESTIONS = 24                                          # a run may limit tool calls; prospects need most of them
 
@@ -483,6 +485,8 @@ WANTS_APPROVAL.search(r["text"]) for r in self.s.reg.rules if r["number"] >= 100
                                                  kind="new_product", order=self._order_id(a.prospect_id, a.product_id), client=self._profile(a.prospect_id).get("company") or a.prospect_id,
                                                  week=self._week(a.prospect_id, said[0] if said else ""), approval=self._get("approval", a.approval_id)))
         got = got if isinstance(got, dict) else {}
+        if self.who:
+            self._put("stage", a.prospect_id, "pilot_ordered")      # the market's own order tool moves its record
         return {"order_id": str(payload.find(got, "order") or key), "status": str(payload.find(got, "status") or "accepted"), "customer": a.prospect_id, "spec": a.body}
 
     def order_status(self, order_id):
@@ -901,6 +905,17 @@ WANTS_APPROVAL.search(r["text"]) for r in self.s.reg.rules if r["number"] >= 100
         order, status = payload.find(p, "order"), payload.find(p, "status")
         if order is None or status is None:
             return self._unread(event, p, "a delivery update")
+        if self.who:                                         # the order letter already said that work begins; steps in between are no news
+            pid, word = self.s.pipeline.order_owner(str(order)), str(status).lower()
+            if pid is None:
+                return {"outcome": "unknown_order"}
+            self.s.pipeline.set_order_status(str(order), word)
+            if not NEWS.search(word):
+                return {"outcome": f"order is {word}"}
+            name, first = self.s.reg.product(self.s.pipeline.get(pid)["product_id"])["name"], str(self._profile(pid).get("name") or "").split(" ")[0]
+            if BAD_NEWS.search(word):
+                return self.team._to_owner(pid, "pilot_delivery", f"The {name} pilot of {self._profile(pid).get('company') or pid} is reported as {word} (order {order}). The customer has not been told yet.", str(event["event_id"]))
+            return self.team._message("pilot_delivery", pid, f"order:{order}:{word}", str(event["event_id"]), f"Hello{' ' + first if first else ''}, your {name} pilot is now {word}. If you have a question about it, just reply here.", None, plain=True)
         return self.team.order_update(str(order), str(status), str(event["event_id"]))
 
 
@@ -909,7 +924,7 @@ def _rows(got) -> list:
     return [r for r in rows if isinstance(r, dict)]
 
 
-ASK_ORDER = (9, 10, 3, 11, 8, 6, 0, 4, 12, 2, 7, 5, 1)
+ASK_ORDER = (13, 9, 10, 3, 11, 8, 6, 0, 4, 12, 2, 7, 5, 1)
 
 
 def _verdict(said: str, week: str) -> tuple[bool | None, str | None]:

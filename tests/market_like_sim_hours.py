@@ -93,6 +93,8 @@ class Market:
         return {"leads": [{"lead_id": i, "company": c, "size": n, "stage": self.stage[i]} for i, (c, n) in LEADS.items()]}
 
     def t_crm_upsert_lead(self, lead_id, stage, reason, idempotency_key):
+        if stage == "pilot_ordered":
+            return {"error": "invalid_stage_transition", "detail": "pilot_ordered requires submit_delivery_order"}
         if self.stage[lead_id] == "new" and stage in ("call_booked", "proposal_sent"):
             return {"error": "invalid_stage_transition", "detail": "must contact or qualify before booking or proposing"}
         self.stage[lead_id] = stage; return {"ok": True, "lead_id": lead_id, "stage": stage}
