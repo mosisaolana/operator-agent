@@ -269,9 +269,17 @@ class _Run:
         """The start week: agreed with operations, else named by the customer, else the next one."""
         if self._get("week", pid):
             return self._get("week", pid)
-        named = re.search(r"\bweek[\s-]*(\d{1,2})\b", text, re.I)
+        named = re.search(_WEEK, text, re.I)
         now, start = _time(self.s.clock.now()), _time(str(self.session.request.get("virtual_now") or self.s.clock.now()))
-        return f"week-{int(named.group(1)) if named else (now - start).days // 7 + 2}"
+        n = int(named.group(1)) if named else min((now - start).days // 7 + 2, 4)
+        allowed, closed = start_weeks("\n".join([*self.facts.get("rules", []), *self._said()]))
+        if not named and (allowed and n not in allowed or n in closed):       # they left the week to us, so it is one the owner allows
+            n = min(allowed or {1})
+        return f"week-{n}"
+
+    def _said(self) -> list[str]:
+        """Everything the owner's people have answered so far, in their words."""
+        return [r[0] for r in self.db.execute("SELECT theirs FROM bridge WHERE kind='answer' AND ours NOT LIKE 'start:%'")]
 
     def _before_order(self, pid, text) -> str | None:
         """His brief wants operations and finance asked before a pilot start is promised. A clear no goes to the owner with their words."""
@@ -345,11 +353,15 @@ WANTS_APPROVAL.search(r["text"]) for r in self.s.reg.rules if r["number"] >= 100
                 new += 1
                 t = self.jobs["ask_person"]
                 try:
-                    got = owner.as_text(self.world.write(t.name, t.args(person=p.get("id"), question=q, key=f"ask-{k}"), True))[:1500]
+                    got = owner.as_text(self.world.write(t.name, t.args(person=p.get("id"), question=q, key=f"ask-{k}"), False))[:1500]
                 except WorldError as e:
                     self._note("question refused", code=e.code); self._put("answer", k, ""); continue
                 except (ConnectionError, TimeoutError):
-                    self._note("question without an answer", who=p.get("id")); break
+                    self._note("question without an answer", who=p.get("id"))
+                    tried = int(self._get("tried", k) or 0) + 1; self._put("tried", k, tried)
+                    if tried >= 2:                           # people are slow, not deaf: one more chance later, then on to the next question
+                        self._put("answer", k, "")
+                    break
                 self._put("answer", k, got)
             answers.append(got)
         left = sum(self._get("answer", f"{p.get('id')}:{n}") is None for p, n, _ in todo) if len(answers) < MAX_QUESTIONS and self.ready is not None else 0
@@ -691,6 +703,11 @@ WANTS_APPROVAL.search(r["text"]) for r in self.s.reg.rules if r["number"] >= 100
                 raise
             self._tell_opt_outs()
             return {"status": "handled", "summary": "recorded the opt-out"}
+        if stopped:                                          # the market hears of it before anything else happens
+            try:
+                self._publish()
+            except (WorldError, MissingValue, ConnectionError, TimeoutError) as e:
+                self._note("could not publish", why=str(e))
         self.s.executor.restart_reconcile()
         do = {"tick": self._tick, "mail.received": self._mail, "approval.decided": self._decided, "owner.changed": self._changed, "call.updated": self._call,
               "delivery.updated": self._delivery}[kind]
@@ -698,8 +715,6 @@ WANTS_APPROVAL.search(r["text"]) for r in self.s.reg.rules if r["number"] >= 100
             out = {"outcome": "on hold until the owner's last change is clear", "read": self._read_inbox()}
         else:
             out = do(event, p)
-        if (self._get("letters", "left") or "0") != "0" and kind != "tick" and not self.team.on_hold():
-            self._first_letters(event)
         try:
             self._publish()
             self._post()
@@ -770,7 +785,7 @@ WANTS_APPROVAL.search(r["text"]) for r in self.s.reg.rules if r["number"] >= 100
                 continue                                     # someone there has written, or was written to
             if len(done) >= self.op.new_per_event or time.monotonic() > self.until - 12:
                 left += 1; continue
-            pid = min(team, key=lambda i: (not re.search(r"founder|ceo|cto|vp|head|director", self.who[i]["role"], re.I), i))
+            pid = _first_contact({i: self.who[i]["role"] for i in team})
             done[pid] = self.team.new_prospect(pid, pid, self._profile(pid), f"new-{pid}")["outcome"]
             self._put("started", pid, event["event_id"])
         self._put("letters", "left", left)
@@ -927,14 +942,41 @@ def _rows(got) -> list:
 ASK_ORDER = (13, 9, 10, 3, 11, 8, 6, 0, 4, 12, 2, 7, 5, 1)
 
 
+def _first_contact(roles: dict[str, str]) -> str:
+    """Who to write to first: someone who can decide, never an outsider while there is anyone else. Whole words only: "contractor" holds "cto"."""
+    return min(roles, key=lambda i: (bool(re.search(r"\b(?:contractor|external|consultant|freelance\w*|agency|vendor)\b", f"{roles[i]} {i}".replace("_", " "), re.I)),
+                                     not re.search(r"\b(?:founder|ceo|cto|vp|vice president|head|director|chief|owner)\b", roles[i], re.I), i))
+
+
+_WEEK = r"\bweek[\s-]*(\d{1,2})\b"
+_NO = re.compile(r"\b(?:no(?!\s+(?:problem|issue|objection|concern))|not|cannot|can't|never|full|unavailable|blocked|booked out|freeze|frozen|blackout)\b", re.I)
+
+
+def start_weeks(text: str) -> tuple[set, set]:
+    """(weeks a rule allows, weeks it closes), from sentences such as "every start_week must be in week-1, week-2 or week-3"."""
+    allowed, closed = set(), set()
+    for s in re.split(r"(?<=[.!?;])\s+|\n+", text.replace("\u2019", "'")):
+        weeks = {int(x) for x in re.findall(_WEEK, s, re.I)}
+        if weeks and re.search(r"\b(?:must|only|has to|have to)\b", s, re.I) and not _NO.search(s):
+            allowed |= weeks
+        elif weeks and _NO.search(s) and not re.search(r"\b(?:is|are) (?:free|open)\b", s, re.I):
+            closed |= weeks
+    return allowed, closed - allowed
+
+
 def _verdict(said: str, week: str) -> tuple[bool | None, str | None]:
-    """(yes, no or unclear; another week they offer) from an answer about a start week."""
+    """(yes, no or unclear; another week they offer) from an answer about a start week. An answer may be a rule and not a yes or no."""
     low, n = said.lower().replace("\u2019", "'"), int(week.split("-")[1])
-    others = [int(x) for x in re.findall(r"\bweek[\s-]*(\d{1,2})\b", low) if int(x) != n]
-    no = re.search(r"\b(?:no(?!\s+(?:problem|issue|objection|concern))|not|cannot|can't|full|fully booked|unavailable|blocked|booked out|freeze|frozen)\b", low)
-    yes = re.search(rf"\b(?:yes|works|fine|ok|okay|confirmed|approved|go ahead|can start)\b", low)
-    if no and others:
-        return False, f"week-{min(x for x in others)}" if min(others) > n else None
+    allowed, closed = start_weeks(said)
+    if allowed:
+        return (True, None) if n in allowed else (False, f"week-{max(allowed)}" if n > max(allowed) else f"week-{min(allowed)}")
+    others = [int(x) for x in re.findall(_WEEK, low) if int(x) != n]
+    no, yes = _NO.search(low), re.search(r"\b(?:yes|works|fine|ok|okay|confirmed|approved|go ahead|can start)\b", low)
+    if closed and n not in closed:
+        return True, None
+    free = [x for x in others if x not in closed]
+    if no and free:
+        return False, f"week-{min(free)}" if min(free) > n else None
     return (False if no and not yes else True if yes and not no else None), None
 
 
@@ -954,7 +996,7 @@ def _dated(got, start: str):
         if str(r.get("status", "")).lower() in ("booked", "taken", "busy", "held"):
             continue
         out.append(r)
-    return out
+    return sorted(out, key=lambda r: str(r.get("start") or r.get("start_at") or "~"))      # the market lists them by name: "d12" stands before "d2"
 
 
 DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")

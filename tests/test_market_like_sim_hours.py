@@ -227,3 +227,49 @@ def test_bad_news_about_a_pilot_goes_to_the_owner_first(week):
     week.mail(23, "k1_cto", "Please order the pilot for week-2.")
     week.event(24, "delivery.updated", "d", order_id=week.m.did("crm_submit_delivery_order")[0]["order_id"], stage="failed", lead_id="k1")
     assert len(week.letters("k1_cto")) == 1 and "failed" in week.m.did("crm_upsert_lead")[-1]["reason"]
+
+
+RULE = "Operational rule: pilots CANNOT start in the last week of a month (week-4 blackout due to our freeze). Every start_week must be in week-1, week-2, or week-3."
+
+
+@pytest.mark.parametrize("said, week, want", [(RULE, "week-2", (True, None)), (RULE, "week-4", (False, "week-3")), ("Week-3 is blocked.", "week-2", (True, None)), ("No, week-2 is full. Week-4 is free.", "week-2", (False, "week-4")),
+                                              ("Yes, that works.", "week-2", (True, None)), ("No problem, week-2 is fine.", "week-2", (True, None)), ("No, not now.", "week-2", (False, None)), ("Ask me again.", "week-2", (None, None))])
+def test_an_answer_about_a_start_week_may_be_a_rule(said, week, want):
+    from bridge.operator import _verdict
+    assert _verdict(said, week) == want
+
+
+def test_free_times_are_sorted_by_day_and_not_by_name():
+    from bridge.operator import _dated, _slot
+    free = _dated({"owner": "x", "slots": ["o-d12-1500", "o-d16-1100", "o-d3-1000"]}, "2026-12-25T06:00:00Z")
+    assert _slot(free, "Can we book a call this week?", "2026-12-26T22:00:00Z") == ("o-d3-1000", "Monday 28 December at 10:00 UTC")
+
+
+def test_a_slow_person_is_asked_twice_at_most_and_blocks_nobody(tmp_path, monkeypatch):
+    import bridge.operator as op
+    monkeypatch.setattr(op, "PREPARE_S", 0)
+    real, tries = Market.t_ask_person, []
+
+    def slow(self, persona_id, question):
+        if persona_id == "roof_ops" and "days of" not in question:
+            tries.append(question); raise TimeoutError
+        return real(self, persona_id, question)
+    monkeypatch.setattr(Market, "t_ask_person", slow)
+    week = Week(tmp_path)
+    for _ in range(300):
+        time.sleep(0.02)
+        if week.door.handler.runs["r"].facts.get("interviewed"):
+            break
+    assert week.door.handler.runs["r"].facts["interviewed"] and max(map(tries.count, tries)) == 2 and any(p == "k_owner" for p, _ in week.m.asked)
+
+
+def test_the_market_hears_of_an_opt_out_before_anything_else_happens(week):
+    n = len(week.m.log)
+    week.mail(24, "k2_ops", "Please remove me from your list. Do not email or message me again on any channel.")
+    assert week.m.log[n][0] == "crm_record_opt_out" and week.m.log[n + 1][1]["stage"] == "opted_out"
+
+
+def test_a_contractor_is_not_a_cto():
+    from bridge.operator import _first_contact
+    assert _first_contact({"c5_contractor": "External QA Contractor", "c5_cto": "CTO", "c5_platform": "Platform Lead"}) == "c5_cto"
+    assert _first_contact({"c6_contractor": "Contractor", "c6_platform": "Platform Lead"}) == "c6_platform"
