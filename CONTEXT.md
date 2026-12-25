@@ -50,7 +50,7 @@ Every entry has a scope (`prospect`, `own_work`, `business`), a subject, a sourc
 
 We do not ask a model to summarise. A summary can lose the one sentence that mattered. Instead:
 
-1. Only the last three messages are shown word for word.
+1. Only the last three messages are shown word for word. A message without an answer is always shown whole; the others only while they fit. If the unanswered ones are too long for the prompt, the work goes to the owner.
 2. Facts worth keeping were stored as memory when each message was read.
 3. Promises and quoted prices are stored by code at the moment a message is sent, and are always shown in full. If they do not fit, the work goes to the owner. They are never cut.
 

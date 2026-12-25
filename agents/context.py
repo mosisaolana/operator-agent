@@ -80,11 +80,11 @@ class ContextBuilder:
         return head, user, {"sources": sizes, "total": total, "limit": limit}
 
     @staticmethod
-    def _fit(items: list[str], limit: int) -> str:
-        """Newest first until the budget is full, then shown oldest to newest."""
+    def _fit(items: list[str], limit: int, whole: int = 0) -> str:
+        """Newest first until the budget is full, then shown oldest to newest. The last `whole` items are always kept."""
         kept, used = [], 0
         for it in reversed(items):
-            if used + tokens(it) + 1 > limit:
+            if len(kept) >= whole and used + tokens(it) + 1 > limit:
                 break
             kept.append(it); used += tokens(it) + 1
         return "\n".join(reversed(kept)) or "none"
@@ -139,12 +139,15 @@ class ContextBuilder:
         return "\n".join(f"- {r[0]}" + (f" (due {r[1]})" if r[1] else "") for r in rows) or "none"
 
     def _thread_tail(self, agent, pid, product, limit, extra):
-        lines = [(r["received_at"], f"them ({r['received_at'][:16]}): " + wrap_untrusted(r["text"], r["event_id"])) for r in self.s.db.execute(
+        waiting = {e["event_id"] for e in self.s.inbox.unresolved(pid)}
+        lines = [(r["event_id"] in waiting, r["received_at"], f"them ({r['received_at'][:16]}): " + wrap_untrusted(r["text"], r["event_id"])) for r in self.s.db.execute(
             "SELECT * FROM inbound_events WHERE person_id=?", (pid,))]
         marks = ",".join("?" * len(MAIL))
-        lines += [(r["done_at"], f"us ({r['done_at'][:16]}): {json.loads(r['action_json'])['body']}") for r in self.s.db.execute(
+        lines += [(False, r["done_at"], f"us ({r['done_at'][:16]}): {json.loads(r['action_json'])['body']}") for r in self.s.db.execute(
             f"SELECT * FROM outbound_ledger WHERE prospect_id=? AND state='done' AND tool IN ({marks})", (pid, *sorted(MAIL)))]
-        return self._fit([text for _, text in sorted(lines, key=lambda x: x[0])][-3:], limit)
+        # Messages without an answer come last and are always whole; if they do not fit the prompt, build() refuses and the owner gets
+        # them. An agent once answered a long letter it had never seen.
+        return self._fit([x[-1] for x in sorted(lines, key=lambda x: x[:2])][-max(3, len(waiting)):], limit, whole=len(waiting))
 
     def _sent_messages(self, agent, pid, product, limit, extra):
         marks = ",".join("?" * len(MAIL))

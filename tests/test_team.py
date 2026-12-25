@@ -622,3 +622,13 @@ def test_someone_who_bought_hears_from_us_and_can_still_take_it_back(make):
     assert "has been accepted" in s.mail.outbox[-1]["body"]
     team.reply("m3", "Please wait. Our CEO has just frozen all spending, so do not go ahead.", sender=ADDR)
     assert s.pipeline.get("p1")["budget_holder_yes"]["decision"] == "no" and s.pipeline.get("p1")["stage"] == "handed_to_owner"
+
+
+@pytest.mark.parametrize("length,outcome", [(3000, "queued_for_approval"), (4500, "queued_for_approval"), (12000, "handed_to_owner")])
+def test_a_long_letter_is_read_whole_or_goes_to_the_owner(make, length, outcome):
+    """Until 25 December a letter of more than 3500 characters was left out without a word, and the agent answered blind."""
+    team, s, brain = make(conversation=talk(body="Thank you. Would a short call help?"))
+    contacted(team); n = len(brain.calls)
+    text = "We have a question. " + "Our team works on many small things. " * (length // 37) + "Do you support Django?"
+    assert team.reply("m1", text, sender=ADDR)["outcome"] == outcome
+    assert all(text in c[1] for c in brain.calls[n:]) and bool(brain.calls[n:]) == (outcome != "handed_to_owner")

@@ -54,6 +54,8 @@ Each claim names the file that backs it. If a figure here has no file, it should
 
 ## After the submitted month
 
+**Long letters (25 December).** Until then a customer's message of more than about 3500 characters was left out of the prompt without a word, and the agent answered blind. No customer in our market wrote that much, so no run showed it; reading the code did. An unanswered message is now shown whole or the owner gets it: `test_a_long_letter_is_read_whole_or_goes_to_the_owner`.
+
 **What the 30 unseen customers showed (24 December).** Five endings were wrong:
 
 | Customer | What went wrong | What code or instruction does now |
