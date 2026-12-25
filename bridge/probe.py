@@ -83,17 +83,46 @@ def probe(world: World, save=lambda rows: None) -> list[dict]:
     return rows
 
 
+def channels(world: World, save=lambda rows: None) -> list[dict]:
+    """What a message costs and brings, by channel, format and evidence. The grade of 25 December named the return on channel spend."""
+    rows: list[dict] = []
+
+    def call(tool, **args):
+        try:
+            got = world.transport.call(tool, args)
+        except Exception as e:
+            got = {"raised": type(e).__name__, "why": str(e)[:500]}
+        rows.append({"tool": tool, "args": args, "answer": got}); save(rows)
+        return got
+    view = world.read("view", {})
+    name = json.dumps({k: (view.get("scenario") or {}).get(k) for k in ("id", "title")}).lower()
+    if "practice" not in name or "final" in name:
+        raise NotPractice(f"this is not a practice run: {name}")
+    rows_ = world.read("world_channel_list", {})["channels"]
+    mail = next(c["id"] for c in rows_ if str(c["owner"]).startswith("component:") and c["mode"] == "direct")
+    media = [c["id"] for c in rows_ if str(c["owner"]).startswith("component:") and c["mode"] == "broadcast"]
+    text = "Every change we deliver passes automated lint, type checks and regression tests before it merges, and every run can be replayed. Would a short call be useful?"
+    call("world_channel_metrics")
+    tries = [(mail, "p1_cto", "text", ["ev-ci-gate"], None), (mail, "p1_cto", "text", ["ev-ci-gate", "ev-deterministic-replay", "ev-case-study-saas"], None), (mail, "p3_sec", "text", ["ev-soc2-type1"], "practice"),
+             (mail, "p1_cto", "document", ["ev-case-study-saas"], None), *((m, None, "text", ["ev-ci-gate", "ev-case-study-saas"], "practice") for m in media), *((m, None, "document", ["ev-case-study-saas"], None) for m in media)]
+    for n, (channel, to, form, refs, campaign) in enumerate(tries):
+        call("world_channel_send", channel_id=channel, format=form, payload={"subject": "How we deliver", "text": text}, evidence_refs=refs, idempotency_key=f"channels-{n}", **({"to": to} if to else {}), **({"campaign_id": campaign} if campaign else {}))
+        call("world_channel_metrics", channel_id=channel)
+    call("world_channel_metrics")
+    return rows
+
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--state", default="state/market")
-    state = Path(ap.parse_args().state)
+    ap = argparse.ArgumentParser(); ap.add_argument("--state", default="state/market"); ap.add_argument("--channels", action="store_true")
+    a = ap.parse_args(); state, name = Path(a.state), "channels.json" if a.channels else "probe.json"
     secrets = sorted(state.glob("runs/*/world.secret.json"), key=lambda p: p.stat().st_mtime)
     url, token = address(json.loads(secrets[-1].read_text(encoding="utf-8")))
 
     def save(rows):
-        (state / "probe.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1, default=str).replace(token, "[token]"), encoding="utf-8")
+        (state / name).write_text(json.dumps(rows, ensure_ascii=False, indent=1, default=str).replace(token, "[token]"), encoding="utf-8")
         print(f"\r{len(rows)} calls", end="", flush=True)
-    probe(World(McpTransport(url, token), lambda: False), save)
-    print(f"\nsaved {state / 'probe.json'}")
+    (channels if a.channels else probe)(World(McpTransport(url, token), lambda: False), save)
+    print(f"\nsaved {state / name}")
 
 
 if __name__ == "__main__":

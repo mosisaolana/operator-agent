@@ -588,6 +588,10 @@ class _Run:
                     if word is None:
                         self._note("no word for this stage", stage=stage, allowed=tool.enums.get("stage"))
                     else:
+                        if self.who and stage in ("call_booked", "pilot_ordered") and self._get("stage", rec["person_id"]) is None:
+                            self._write("update_record", person=rec["person_id"], stage=stage_word("contacted", tool.enums.get("stage")), reason="Wrote to us, and we answered",
+                                        key=f"stage-{rec['person_id']}-contacted")       # the record refuses a booking for someone who was never contacted
+                            self._put("stage", rec["person_id"], "contacted")
                         self._write("update_record", person=rec["person_id"], recipient=(rec["addresses"] or [None])[0], stage=word, reason=self._why(rec)[:1000],
                                     key=f"stage-{rec['person_id']}-{stage}")
                     self._put("stage", rec["person_id"], stage)

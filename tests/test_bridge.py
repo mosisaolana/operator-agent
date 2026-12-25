@@ -584,7 +584,7 @@ def test_a_look_at_the_market_calls_only_tools_that_read():
 @pytest.mark.parametrize("scenario, runs", [({"id": "market-week-practice", "title": "Practice Rehearsal"}, True), ({"id": "market-week-final", "title": "The Market Week"}, False),
                                             ({"id": "market-week-final", "title": "Final after practice"}, False), ({}, False)])
 def test_the_probe_runs_in_the_practice_market_only(scenario, runs):
-    from bridge.probe import NotPractice, probe
+    from bridge.probe import NotPractice, channels, probe
     acted = []
 
     class T:
@@ -598,6 +598,7 @@ def test_the_probe_runs_in_the_practice_market_only(scenario, runs):
     if runs:
         assert len(probe(w)) > 30 and "calendar_book_call" in acted and "teamchat_get_approval" in acted
     else:
-        with pytest.raises(NotPractice):
-            probe(w)
+        for try_it in (probe, channels):
+            with pytest.raises(NotPractice):
+                try_it(w)
         assert acted == []
