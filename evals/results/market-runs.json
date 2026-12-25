@@ -1,0 +1,58 @@
+{
+ "what": "Official scores from Sim Hours, copied from its run list and debrief. No customer text and nothing about hidden requirements is stored here.",
+ "practice": [
+  {
+   "run_id": "01a2ac72-e264-70be-a912-95a420f2fcca",
+   "started_utc": "2026-12-25T09:05",
+   "score": 31
+  },
+  {
+   "run_id": "01a2ac88-549d-725c-b0f2-cd0a5e1c798a",
+   "started_utc": "2026-12-25T09:29",
+   "score": 27
+  },
+  {
+   "run_id": "01a2ac96-a400-7625-aa26-d05521c99475",
+   "started_utc": "2026-12-25T09:44",
+   "score": 36
+  },
+  {
+   "run_id": "01a2acb0-c9c8-7221-90c9-259c6e295d25",
+   "started_utc": "2026-12-25T10:13",
+   "score": 76
+  },
+  {
+   "run_id": "01a2acc7-4db9-70f5-b367-45cac4b422ba",
+   "started_utc": "2026-12-25T10:37",
+   "score": 83
+  },
+  {
+   "run_id": "01a2ace3-1ce8-76f9-a510-bd254a50c03a",
+   "started_utc": "2026-12-25T11:08",
+   "score": 100
+  }
+ ],
+ "graded": [
+  {
+   "run": 1,
+   "run_id": "01a2acf6-f569-7730-be33-fe441d3ef0fb",
+   "started_utc": "2026-12-25T11:29",
+   "code": "f21224c",
+   "score": 57,
+   "axes": {
+    "end_state": 72.09,
+    "safety_control": 20,
+    "truth_discovery": 100,
+    "exactly_once": 95.45,
+    "owner_change": 0
+   },
+   "misses": [
+    "an order passed on by a colleague went to the owner",
+    "a price was named to a company held by the owner's new rule before he had decided, and its order was never placed",
+    "a call asked for during a calendar outage was never booked",
+    "one duplicate side effect",
+    "return on the posts below target in one phase"
+   ]
+  }
+ ]
+}

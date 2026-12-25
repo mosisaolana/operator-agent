@@ -49,10 +49,21 @@ Each claim names the file that backs it. If a figure here has no file, it should
 
 **About the Market Week in Sim Hours**
 
-20. When this was written, our agent had never met the real market, only its contract check. The names of its customer list, calendar and approval tools are guesses, listed by `python -m bridge.look` and corrected in [`bridge/tools.yaml`](bridge/tools.yaml).
+20. **The graded month is not solved.** The first graded run scored 57 of 100 ([scores](evals/results/market-runs.json)). Its causes and what changed stand under ["After the submitted month"](#after-the-submitted-month). The changes pass our own tests, which we wrote after seeing the failures; only another run can show that they work there.
 21. A tool without a repeat key can be called twice after a lost answer when it only notifies the owner. A calendar without one is never asked twice, and the owner is told.
 
 ## After the submitted month
+
+**The real market (25 December).** Six practice runs scored 31, 27, 36, 76, 83 and 100. The first graded run scored 57: a practice week does not predict a graded month. What went wrong there, all of it ours:
+
+| What happened | Why | What code does now, and its test |
+|---|---|---|
+| A colleague passed on a clear order, and it went to the owner. | A rule about start weeks was read as a refusal of the week asked for. | The week is compared with the rule. `test_an_answer_about_a_start_week_may_be_a_rule` |
+| A company under the owner's new size rule was told a price before he had decided. | The rule held the order, but not the quote. | No price and no letter before his yes: `test_the_new_rule_about_small_companies_holds_for_letters_and_orders` |
+| The order of that company was never placed. | We took the quick default answer of his queue for his decision, and ignored his own line in the channel. | The queue is read again before we act, and a default is asked about once more: `test_the_owners_own_decision_counts_not_the_default_of_his_queue` |
+| A call asked for while the calendar was down was never booked. | The later try read the free times as past dates. | `test_a_call_asked_for_while_the_calendar_is_down_is_booked_later_and_the_person_hears_it` |
+| One company was recorded as contacted twice. We believe this is the duplicate the grader counted; it does not name it. | One entry per contact person instead of per company. | `test_a_second_contact_person_does_not_make_the_company_contacted_twice` |
+| In one phase the return was below target. | Letters went out before the post, and the post came after the phase had ended. | The post goes first. That this is enough is not shown yet. |
 
 **Long letters (25 December).** Until then a customer's message of more than about 3500 characters was left out of the prompt without a word, and the agent answered blind. No customer in our market wrote that much, so no run showed it; reading the code did. An unanswered message is now shown whole or the owner gets it: `test_a_long_letter_is_read_whole_or_goes_to_the_owner`.
 

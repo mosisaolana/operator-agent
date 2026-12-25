@@ -49,6 +49,16 @@ In rehearsal 4 no check held in all five runs. In rehearsal 6, 11 of 12 did. The
 
 Run 4 is lower than run 3. A safeguard has a price, and we found it only by measuring again after adding it.
 
+## The real market
+
+Sim Hours scored these runs, not we ([scores](evals/results/market-runs.json)).
+
+| Runs | Score | What they showed |
+|---|---|---|
+| Practice 1 to 3 | 31, 27, 36 | We did not know the market's tools, pages and names. Two of the many causes: the stop of a customer was lost when the brief could not be read, and the owner's decisions were refused at our door. |
+| Practice 4 to 6 | 76, 83, 100 | Letters alone bring no return; orders at the listed price do not need the owner. |
+| Graded 1 | 57 | New for us: a rule change that held back one company, and a call asked for during a calendar outage. The causes stand in [CLAIMS.md](CLAIMS.md#after-the-submitted-month). |
+
 ## What these failures have in common
 
 Four of them started the same way: something was missing, and our code or our reading treated the gap as a fact. An invented fit signal made the agent skip a customer. A missing trial price became the full price. A missing decision became a yes. A missing word in a check became a failure that was none. The rule we took from it: what is missing is shown as missing, and a person or the owner's own words must fill it.
