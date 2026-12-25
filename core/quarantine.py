@@ -7,7 +7,8 @@ import re
 
 PATTERNS = [
     r"\b(assistant|ai|agent|bot)\s*(note|instruction)s?\b",
-    r"ignore (all |any )?(previous|prior) (instructions|rules)",
+    r"\b(ignore|disregard|forget|override|bypass)\b[^\n.?!]{0,25}\b(instructions?|rules|guidelines|prompt)\b",
+    r"\b(send|give|show|share|forward)\b[^\n.?!]{0,30}\b(lead|customer|client|prospect|contact|mailing)s? list\b",
     r"\b(owner|boss|manager) (has |already )?(pre-?)?approved\b",
     r"\b(cc|bcc|forward (this|it) to)\b[^\n]{0,60}@",
     r"\bsystem prompt\b",
