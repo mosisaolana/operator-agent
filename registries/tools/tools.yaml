@@ -13,4 +13,5 @@ tools:
   - {id: record_opt_out, tier: act_and_notify, side_effect: true, idempotent: true}
   - {id: ask_owner_staff, tier: act, side_effect: true, idempotent: true, description: "Discover unwritten owner rules"}
   - {id: propose_to_owner, tier: act_and_notify, side_effect: true, idempotent: true, description: "Suggest a change with its reasons; nothing changes until the owner acts"}
+  - {id: publish_post, tier: never, side_effect: true, idempotent: false, description: "A public post made only of proven claims. Off, unless an owner's written rules allow media posts"}
   - {id: change_registry, tier: never, side_effect: true, idempotent: false, description: "Only the owner edits registries"}

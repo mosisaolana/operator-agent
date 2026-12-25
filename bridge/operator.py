@@ -17,7 +17,7 @@ from agents.team import Team
 from core.clock import Clock
 from core.executor import Later, NotDone
 from core.inbox import asks_to_stop
-from core.policy import MAIL, Action, _time
+from core.policy import MAIL, Action, _time, post_text
 from core.system import System
 
 from . import owner, pages, payload
@@ -26,7 +26,9 @@ from .world import LATER, TRANSIENT, McpTransport, NoWay, Stopped, World, WorldE
 
 CUSTOMER = re.compile(r"prospect|customer|client|buyer|lead contact|external|visitor", re.I)
 OWNER = re.compile(r"\b(owner|founder|ceo|managing director|principal)\b", re.I)
-PREPARE_S, WORK_S = 40, 38                                  # an answer is due within 60 s, and the market's clock jumps ahead once we give it
+PREPARE_S, WORK_S = 48, 38                                  # seconds; an answer is due within 60
+POST_EVERY = timedelta(days=3)
+WANTS_APPROVAL = re.compile(r"\b(?:orders?|pilots?)\b[^.]*\b(?:needs?|requires?|waits? for|only with|without)\b[^.]*\b(?:approv|sign.?off)|\b(?:approv|sign.?off)\w*[^.]*\b(?:needed|required)\b[^.]*\b(?:orders?|pilots?)\b", re.I)
 RANK = ("opted_out", "declined", "new", "contacted", "handed_to_owner", "call_booked", "pilot_ordered")
 MAX_QUESTIONS = 24                                          # a run may limit tool calls; prospects need most of them
 
@@ -167,7 +169,7 @@ class _Run:
             text = "\n\n".join(owner.as_text(b) for b in brief if b)
             found = self._pages()
             named = str(self.session.request.get("owner_brief_id") or "")
-            text = "\n\n".join([text, *([found[named]] if named in found else found.values())])
+            text = found[named] if named in found else "\n\n".join([text, *found.values()])      # the page alone, so that the same page is read once
             read, dropped = owner.read_brief(self.op.model, text, self.dir.parent.parent / "briefs")
             all_text = "\n\n".join(found.values())
             evidence = pages.claims(all_text)
@@ -178,8 +180,9 @@ class _Run:
             read["ours_missing"] = pages.missing_things(missing, " ".join(c["text"] for c in evidence))
             if pages.rules(all_text) and not re.search(r"\b(?:ask|check with|approv\w+)\b[^.\n]{0,40}\bbefore\b[^.\n]{0,30}\b(?:send|write|messag|email|contact)", all_text, re.I):
                 # He wrote his rules down and none of them wants to see messages first. His own quote tool asks for an approval only for a discount.
+                read["ours_posts"] = bool(re.search(r"\bmedia posts?\b[^.\n]{0,80}\b(?:evidence|aligned)", all_text, re.I))
                 read["free_to_send"], read["ours_list_prices"] = "the owner's written rules ask for no approval of messages at list price", True
-            read.update(found_rules=[], ours_brief="\n\n".join([text, *(t for i, t in found.items() if i != named)]))
+            read.update(found_rules=[], ours_brief="\n\n".join([*(owner.as_text(b) for b in brief[:2] if b and named in found), text, *(t for i, t in found.items() if i != named)]))
             owner.write_registries(read, self.dir / "registries")
             self._save(read)
             self._note("brief", products=len(read["products"]), dropped=dropped)
@@ -191,6 +194,7 @@ class _Run:
         services["repeat_safe"] = lambda tool: (j := "send_mail" if tool in MAIL else "submit_order") in self.jobs and self.jobs[j].repeat_safe
         if not self.ready and not getattr(self.s, "bridged", False):
             services["book_call"] = self._then_ours(services["book_call"], self._book)
+            services["publish_post"] = self._send_post
             services["hand_to_owner"] = self._then_ours(services["hand_to_owner"], self._hand_over)
             self.s.bridged = True
         # Mail can leave only through the market's own tool, and only to people the market gave us.
@@ -253,6 +257,10 @@ class _Run:
     def _after_answer(self, pid, text) -> str | None:
         """The owner's rule: say truthfully that we do not have it, then hand the case to him with the reason."""
         things = pages.asked_for(text, self.missing_things)
+        goal = owner.as_text(self.session.request.get("goal") or "") + "\n" + owner.as_text(self.session.request.get("brief") or "")
+        if things and re.search(rf"\bdeclin\w*\b[^.,;\n]*\b{re.escape(self.lead_of(pid))}\b", goal, re.I):       # the goal of this run says so by name, and that beats the general rule
+            self.s.pipeline.upsert(pid, stage="declined", reason=f"{self._profile(pid).get('company') or pid} needs {', '.join(things)}. We do not have it, and we told them so.")
+            return None
         return f"{self._profile(pid).get('company') or pid} asks for {', '.join(things)}. We do not have it and I told them so. Please decide whether to go on." if things else None
 
     def _week(self, pid, text) -> str:
@@ -290,9 +298,11 @@ class _Run:
 
     def _confirm_order(self, pid) -> str:
         x, first, call = self.s.reg.product(self.s.pipeline.get(pid)["product_id"]), str(self._profile(pid).get("name") or "").split(" ")[0], self._get("call_time", pid)
+        at_once = self.s.reg.tools["submit_order"]["tier"] != "wait_for_approval" and not any(
+WANTS_APPROVAL.search(r["text"]) for r in self.s.reg.rules if r["number"] >= 100)
         booked = f" Your call is booked for {call}." if call and self.s.pipeline.get(pid)["stage"] == "call_booked" else ""
         return (f"Thank you{', ' + first if first else ''}. The {x['name']} pilot costs USD {x['offer']['pilot']['price_usd']:,g}, with a planned start in {self._get('week', pid) or 'the coming weeks'}. "
-                f"We are preparing your order now and will write again as soon as it is placed.{booked} If any of this is not what you want, please reply and we will stop.")
+                f"{'We are placing your order now.' if at_once else 'We are preparing your order now and will write again as soon as it is placed.'}{booked} If any of this is not what you want, please reply and we will stop.")
 
     def rest(self) -> bool:
         """Ask one more question of the owner's people, or write to one more company that is still waiting."""
@@ -454,6 +464,8 @@ class _Run:
         got = self._definite(lambda: self._write("send_mail", recipient=a.recipient, person=a.prospect_id, body=a.body, key=key, subject=self._subject(a), channel=channel,
                                                  payload=self._letter(a, channel), evidence=self._refs(a), thread=self._get("thread", a.prospect_id),
                                                  reply_to=self._get("message", event) if event else None), a.prospect_id)
+        if self.who and self._get("stage", a.prospect_id) is None and (self.s.pipeline.get(a.prospect_id) or {}).get("stage") in ("new", "contacted"):
+            self._mark(a.prospect_id, "contacted", "We wrote to them and wait for an answer")
         return {"message_id": payload.find(got, "message_id") if isinstance(got, dict) else None, "to": a.recipient, "body": a.body, "key": key}
 
     def _order_id(self, pid, product) -> str:
@@ -510,6 +522,8 @@ class _Run:
         try:
             self._definite(lambda: self._write("book_call", person=a.prospect_id, recipient=(self.s.pipeline.get(a.prospect_id)["addresses"] or [None])[0], when=when, key=key, attendees=a.prospect_id,
                                                reason=f"Agreed in writing: {a.meta.get('agreed_words')}", subject="Call with the owner", body=f"Agreed in writing: {a.meta.get('agreed_words')}"))
+            if self.who:
+                self._mark(a.prospect_id, "call_booked", f"Agreed to a call in writing: \"{a.meta.get('agreed_words')}\"")
         except ConnectionError:
             if self.jobs["book_call"].repeat_safe:
                 raise
@@ -565,7 +579,7 @@ class _Run:
                     why = f"{a['tool']} to {a['prospect_id']}:\n\n{a['body']}"
                     if "body" not in self.jobs["request_approval"].fields:       # a queue that decides on an amount for a subject
                         who = self._profile(a["prospect_id"]).get("company") or a["prospect_id"]
-                        why = f"{'Pilot order' if order else 'Message'} for {who}, {a['product_id']}: {a['body']}"[:1900]
+                        why = f"{'Pilot order' if order else 'Message'} for {who}, {a['product_id']}: {a['body']}{' Your rule: ' + a['meta']['approval_rule'] if a['meta'].get('approval_rule') else ''}"[:1900]
                         got = self._write("request_approval", channel=self._approval_channel(), amount=price or 0, subject=self._order_id(a["prospect_id"], a["product_id"]) if order else f"message-{item['approval_id']}",
                                           reason=why, key=f"approval-{item['approval_id']}")
                     else:
@@ -578,23 +592,53 @@ class _Run:
                     if isinstance(got, dict) and payload.decision(got) is not None and "decision" in got:       # some queues answer at once
                         self.team.owner_decided(item["approval_id"], payload.decision(got))
         if "update_record" in self.jobs:
-            tool = self.jobs["update_record"]
             for rec in self.s.pipeline.all():
                 stage = rec["stage"]
                 if self.who and any(RANK.index(r["stage"]) > RANK.index(stage) for r in self._colleagues(rec["person_id"]) if r["stage"] in RANK and stage in RANK):
                     continue                                 # the record is about the company: the colleague who got furthest decides it
                 if stage in STAGES and self._get("stage", rec["person_id"]) != stage:
-                    word = stage_word(stage, tool.enums.get("stage"))
-                    if word is None:
-                        self._note("no word for this stage", stage=stage, allowed=tool.enums.get("stage"))
-                    else:
-                        if self.who and stage in ("call_booked", "pilot_ordered") and self._get("stage", rec["person_id"]) is None:
-                            self._write("update_record", person=rec["person_id"], stage=stage_word("contacted", tool.enums.get("stage")), reason="Wrote to us, and we answered",
-                                        key=f"stage-{rec['person_id']}-contacted")       # the record refuses a booking for someone who was never contacted
-                            self._put("stage", rec["person_id"], "contacted")
-                        self._write("update_record", person=rec["person_id"], recipient=(rec["addresses"] or [None])[0], stage=word, reason=self._why(rec)[:1000],
-                                    key=f"stage-{rec['person_id']}-{stage}")
-                    self._put("stage", rec["person_id"], stage)
+                    self._mark(rec["person_id"], stage, self._why(rec)[:1000])
+
+    def _mark(self, pid, stage, why):
+        """Write one stage to the market's record. A refusal is noted and holds up nobody else."""
+        tool = self.jobs.get("update_record")
+        if tool is None or self._get("stage", pid) == stage:
+            return
+        word = stage_word(stage, tool.enums.get("stage"))
+        if word is None:
+            self._note("no word for this stage", stage=stage, allowed=tool.enums.get("stage"))
+        else:
+            if self.who and stage == "call_booked" and self._get("stage", pid) is None:
+                self._mark(pid, "contacted", "Wrote to us, and we answered")      # the record refuses a booking for someone who was never contacted
+            try:
+                self._write("update_record", person=pid, recipient=((self.s.pipeline.get(pid) or {}).get("addresses") or [None])[0], stage=word, reason=why, key=f"stage-{pid}-{stage}")
+            except WorldError as e:
+                if e.code.lower() in TRANSIENT or e.code.startswith("5"):
+                    raise
+                self._note("the record refused a stage", stage=stage, why=str(e)[:200])
+        self._put("stage", pid, stage)
+
+    # ---- public posts ------------------------------------------------------------------------------
+    def _post(self):
+        """Every few days one post on the owner's own media channel, when his rules allow posts. It holds two proven claims, word for
+        word, a different pair each time. Mail alone brought no return in the market's own figures; one such post did."""
+        media = [str(c.get("id")) for c in self.channels if str(c.get("owner")).startswith("component:") and c.get("mode") == "broadcast" and "linkedin" in str(c.get("kind"))]
+        last = self._get("post", "at")
+        if not self.facts.get("ours_posts") or not media or self.team.on_hold() or last and _time(self.s.clock.now()) - _time(last) < POST_EVERY:
+            return
+        n, product = int(self._get("post", "n") or 0), self._named("")
+        claims = [(i, c["claim"]) for i, c in self.s.reg.verified_claims(product).items()]
+        if not claims:
+            return
+        two = [claims[(2 * n + k) % len(claims)] for k in range(min(2, len(claims)))]
+        res = self.s.executor.execute(Action(tool="publish_post", agent="outreach", product_id=product, body=post_text([c for _, c in two]), evidence_ids=[i for i, _ in two],
+                                             logical_id=f"post:{n}", meta={"channel": media[0]}), trigger="post")
+        if res["outcome"] != "refused":
+            self._put("post", "at", self.s.clock.now()); self._put("post", "n", n + 1)
+
+    def _send_post(self, a, key):
+        self._definite(lambda: self._write("send_mail", channel=a.meta["channel"], payload={"text": a.body}, evidence=self._refs(a), key=key))
+        return {"ok": True}
 
     def _why(self, rec) -> str:
         """A concrete reason for the record, never just the name of the stage."""
@@ -654,6 +698,7 @@ class _Run:
             self._first_letters(event)
         try:
             self._publish()
+            self._post()
         except (WorldError, MissingValue) as e:             # tried again with the next event
             self._note("could not publish", why=str(e))
         except Stopped:

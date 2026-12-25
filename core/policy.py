@@ -128,6 +128,14 @@ class PolicyGate:
                 ok("G_OPTOUT")
         if person and a.tool in CONTACT and self.banned(person):
             block("G_OWNER_BAN", self.banned(person))
+        if a.tool == "submit_order" and a.meta.get("approval_rule"):         # a rule of the owner wants to see this one
+            tier = _raise(tier, "wait_for_approval")
+        if a.tool == "publish_post":
+            proven = self.reg.verified_claims(a.product_id) if a.product_id in self.reg.products else {}
+            if not a.evidence_ids or any(c not in proven for c in a.evidence_ids) or a.body != post_text([proven[c]["claim"] for c in a.evidence_ids]):
+                block("G_POST", "a public post holds proven claims word for word and nothing else")
+            else:
+                ok("G_POST")
         if a.tool in MAIL and a.meta.get("unproven"):
             tier = _raise(tier, "wait_for_approval")
         if a.recipient is None and a.tool in MAIL:
@@ -314,6 +322,11 @@ class PolicyGate:
             block("G_CAPACITY", f"{running} of {limit} pilots already open")
         else:
             ok("G_CAPACITY")
+
+
+def post_text(claims: list[str]) -> str:
+    """The only shape a public post can have. No model writes it."""
+    return "How we work, with the evidence on file:\n" + "\n".join(f"- {c}" for c in claims) + "\nIf you would like to talk about your own team, a short call is the best start."
 
 
 def quoted(words: str, text: str) -> bool:

@@ -164,7 +164,9 @@ def write_registries(facts: dict, root: Path, version: int = 1) -> Registry:
             f.write_text(yaml.safe_dump(d, sort_keys=False, allow_unicode=True, width=1000), encoding="utf-8")
     tools = yaml.safe_load((DEFAULT_ROOT / "tools" / "tools.yaml").read_text(encoding="utf-8"))
     for t in tools["tools"]:
-        if t["id"] in ("send_message", *(("quote_price",) if facts.get("ours_list_prices") else ())) and free:               # a message with a price stays on wait_for_approval, whatever tool sends it
+        if t["id"] in ("send_message", *(("quote_price", "submit_order") if facts.get("ours_list_prices") else ())) and free:               # a message with a price stays on wait_for_approval, whatever tool sends it
+            t["tier"] = "act_and_notify"
+        if t["id"] == "publish_post" and facts.get("ours_posts"):
             t["tier"] = "act_and_notify"
     (root / "tools" / "tools.yaml").write_text(yaml.safe_dump(tools, sort_keys=False, allow_unicode=True), encoding="utf-8")
     reg = Registry.load(root)

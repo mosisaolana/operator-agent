@@ -49,9 +49,10 @@ SHAPE = {
                     "that price's kind. When they ask for something we have no evidence for, such as a number of customers, a certificate, a date or another stack, that is a question too: say plainly that we cannot state it, say what we can show, and ask your next question. pilot_yes: the person who controls the budget accepts the pilot; copy their exact words and set approver. declined: they said no for good. "
                     "needs_owner: only when they want a decision that is the owner's, such as a discount, other payment terms or a contract; put it in ask_owner. When the rules already hold the answer, such as no free work or one single payment, give it yourself as a question. "
                     "other: nothing needs an answer.",
-    "pilot_delivery": 'Return JSON: {"reason": str, "order": true|false, "spec": str}. '
+    "pilot_delivery": 'Return JSON: {"reason": str, "order": true|false, "spec": str, "approval_rule": str|null}. '
                       "Set order=true when the record shows the budget holder's yes; the system then asks the owner to approve before anything is placed, so a missing "
-                      "approval is no reason to wait. Set order=false only when the yes, the product or the work is unclear. spec: what was agreed, in one or two sentences.",
+                      "approval is no reason to wait. Set order=false only when the yes, the product or the work is unclear. spec: what was agreed, in one or two sentences. approval_rule: null, unless owner_rules hold a rule that asks for an approval of exactly this kind of order, for example because of its "
+                      "size, its date or the customer; then the exact words of that rule. A rule about discounts does not count for an order at the listed price.",
     "pilot_update": 'Return JSON: {"reason": str, "body": str}. ' + _SYSTEM + _LETTER + "Tell the customer the new state of their pilot in one or two sentences. State nothing "
                     "that the record does not show.",
     "lead": 'Return JSON: {"reason": str, "follow_up": [person ids from follow_ups_due], "at_risk": true|false, "report": str, "proposal": {"what": str, "why": str}|null, "forecast": int|null, "plan": str|null}. '
@@ -407,6 +408,11 @@ class Team:
                     return self._to_owner(pid, "conversation", why, event_id)
                 if orders and not offered and (letter := self.confirm_order(pid)):
                     self._message("conversation", pid, f"reply:{event_id}", event_id, letter, None, quote="pilot", reply_to=event_id, plain=True)
+                    res = self._order(pid, event_id)
+                    placed = self.s.db.execute("SELECT order_id FROM pilots WHERE person_id=? AND is_open=1", (pid,)).fetchone()
+                    if placed and "write again" in letter:   # we said we would
+                        self.order_update(placed[0], "accepted", f"order:{placed[0]}")
+                    return res
                 return self._order(pid, event_id)
             if not out.get("body"):
                 if intent in ("other", "declined", "takes_back_yes"):
@@ -442,6 +448,9 @@ class Team:
                 return self._to_owner(pid, "pilot_delivery", str(out.get("reason") or "order not placed"), event_id)
             a = Action(tool="submit_order", agent="pilot_delivery", prospect_id=pid, product_id=self._product(pid), logical_id="pilot:1",
                        body=str(out.get("spec") or ""), meta={"in_reply_to": event_id})
+            rule = str(out.get("approval_rule") or "")
+            if len(rule) > 12 and any(quoted(rule, r["text"]) for r in self.s.reg.rules):
+                a.meta["approval_rule"] = rule[:400]
             return self._run(a, event_id)
         return self._until_allowed("pilot_delivery", pid, event_id, act)
 

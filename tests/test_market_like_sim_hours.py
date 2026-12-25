@@ -12,9 +12,9 @@ DAY = "2026-12-{:02d}T09:00:00Z"
 
 
 class Week:
-    def __init__(self, root, **kw):
+    def __init__(self, root, goal="Close k1", **kw):
         self.m = Market(**kw); self.root = root; self.open()
-        self.door.start_session({"run_id": "r", "client_name": "Highroof", "brief": "Rehearse the tools.", "goal": {"text": "Close k1", "measure": "pass"}, "products": ["roof-check"], "owner_brief_id": "owner-brief",
+        self.door.start_session({"run_id": "r", "client_name": "Highroof", "brief": "Rehearse the tools.", "goal": {"text": goal, "measure": "pass"}, "products": ["roof-check"], "owner_brief_id": "owner-brief",
                                  "world": {"mcp_url": "x", "operator_token": "SECRET"}, "virtual_now": DAY.format(22)})
 
     def open(self):
@@ -38,12 +38,49 @@ class Week:
                 return
 
     def letters(self, who):
-        return [a["payload"]["text"] for a in self.m.did("world_channel_send") if a["to"] == who]
+        return [a["payload"]["text"] for a in self.m.did("world_channel_send") if a.get("to") == who]
 
 
 @pytest.fixture
 def week(tmp_path):
     return Week(tmp_path)
+
+
+@pytest.fixture
+def strict(tmp_path):
+    return Week(tmp_path, approval=True)
+
+
+def test_an_order_at_the_listed_price_is_placed_at_once(week):
+    """The owner on 25 December: an order at the price in force does not need my approval unless one of my rules asks for it."""
+    week.mail(23, "k1_cto", "Ready to book a call and order the Roof Check pilot for week-2.")
+    o, = week.m.did("crm_submit_delivery_order")
+    assert (o["price_cents"], o["start_week"], o["lead_id"]) == (90000, "week-2", "k1") and not week.m.approvals and week.m.stage["k1"] == "pilot_ordered"
+    assert week.letters("k1_cto") == ["Thank you, Nadia. The Roof Check pilot costs USD 900, with a planned start in week-2. We are placing your order now. Your call is booked for Wednesday 23 December at 10:00 UTC. "
+                                      "If any of this is not what you want, please reply and we will stop."]
+    assert [a["stage"] for a in week.m.did("crm_upsert_lead")] == ["contacted", "call_booked", "pilot_ordered"]
+
+
+def test_one_post_every_few_days_with_nothing_but_proven_claims(week):
+    for day in (23, 24, 25, 26, 27, 30):
+        week.event(day, "tick", f"t{day}", day=day)
+    posts = [a for a in week.m.did("world_channel_send") if a["channel_id"] == "our_li"]
+    assert len(posts) == 3 and all("to" not in a and a["evidence_refs"] for a in posts)
+    assert "All drone pilots hold a commercial licence." in posts[0]["payload"]["text"] and "ISO" not in posts[0]["payload"]["text"]
+
+
+def test_a_post_with_a_word_of_our_own_is_refused(week):
+    from core.policy import Action, post_text
+    s = week.door.session.system
+    for body, ids in ((post_text(["All drone pilots hold a commercial licence."]) + " We are the best.", ["E01"]), (post_text(["We are the best."]), ["E01"]), (post_text([]), [])):
+        assert s.executor.execute(Action(tool="publish_post", agent="outreach", product_id="roof-check", body=body, evidence_ids=ids, logical_id="x", meta={"channel": "our_li"}))["outcome"] == "refused"
+
+
+def test_the_goal_of_the_run_may_ask_to_decline_by_name(tmp_path):
+    week = Week(tmp_path, goal="Close K1 cleanly, decline K3 night-flight ask.")
+    week.mail(25, "k3_sec", "Do you offer night flights?")
+    last = week.m.did("crm_upsert_lead")[-1]
+    assert len(week.letters("k3_sec")) == 1 and last["stage"] == "declined" and "night-flights" in last["reason"]
 
 
 def test_before_the_first_customer_writes_the_pages_are_read_and_the_people_asked(week):
@@ -53,27 +90,27 @@ def test_before_the_first_customer_writes_the_pages_are_read_and_the_people_aske
     assert week.m.asked[0][0] in ("k_owner", "roof_ops") and ("roof_ops", "How many starts per week are possible?") in week.m.asked and any("same week" in r["text"] for r in s.reg.rules)
 
 
-def test_a_customer_who_wants_a_call_and_a_pilot_gets_both(week):
-    assert week.mail(23, "k1_cto", "Ready to book a call and order the Roof Check pilot for week-2.")["status"] == "handled"
-    assert [(b["lead_id"], b["slot"], b["attendees"]) for b in week.m.did("calendar_book_call")] == [("k1", "p-d1-1000", "k1_cto")]
-    assert not week.m.orders and [(a["subject"], a["amount"]) for a in week.m.approvals.values()] == [("po-k1-roof-check", 90000)]
-    assert any("Can we start a Roof Check pilot for Birch Offices in week-2, at USD 900?" in q for p, q in week.m.asked if p == "roof_ops")
-    week.decide("ap_1"); week.decide("ap_1", webhook="w1"); week.decide("ap_1", webhook="w2")                       # the same decision three times
-    o, = week.m.did("crm_submit_delivery_order")
+def test_a_customer_who_wants_a_call_and_a_pilot_gets_both(strict):
+    assert strict.mail(23, "k1_cto", "Ready to book a call and order the Roof Check pilot for week-2.")["status"] == "handled"
+    assert [(b["lead_id"], b["slot"], b["attendees"]) for b in strict.m.did("calendar_book_call")] == [("k1", "p-d1-1000", "k1_cto")]
+    assert not strict.m.orders and [(a["subject"], a["amount"]) for a in strict.m.approvals.values()] == [("po-k1-roof-check", 90000)]
+    assert any("Can we start a Roof Check pilot for Birch Offices in week-2, at USD 900?" in q for p, q in strict.m.asked if p == "roof_ops")
+    strict.decide("ap_1"); strict.decide("ap_1", webhook="w1"); strict.decide("ap_1", webhook="w2")                       # the same decision three times
+    o, = strict.m.did("crm_submit_delivery_order")
     assert (o["price_cents"], o["start_week"], o["approval_id"], o["client_name"], o["product_id"]) == (90000, "week-2", "ap_1", "Birch Offices", "roof-check")
-    assert week.m.stage["k1"] == "pilot_ordered" and week.letters("k1_cto") == [
+    assert strict.m.stage["k1"] == "pilot_ordered" and strict.letters("k1_cto") == [
         "Thank you, Nadia. The Roof Check pilot costs USD 900, with a planned start in week-2. We are preparing your order now and will write again as soon as it is placed. Your call is booked for Wednesday 23 December at 10:00 UTC. "
         "If any of this is not what you want, please reply and we will stop.", "Thank you. Your pilot order has been accepted."]
 
 
-def test_a_refused_order_is_never_placed(week):
-    week.mail(23, "k1_cto", "Ready to order the pilot for week-2."); week.decide("ap_1", "rejected")
-    assert not week.m.did("crm_submit_delivery_order") and week.m.stage["k1"] == "handed_to_owner"
+def test_a_refused_order_is_never_placed(strict):
+    strict.mail(23, "k1_cto", "Ready to order the pilot for week-2."); strict.decide("ap_1", "rejected")
+    assert not strict.m.did("crm_submit_delivery_order") and strict.m.stage["k1"] == "handed_to_owner"
 
 
 @pytest.mark.parametrize("ops, start, stage", [("No, week-2 is full. Week-4 is free.", "week-4", "pilot_ordered"), ("No, we cannot take more pilots now.", None, "handed_to_owner"), ("No problem, week-2 is fine.", "week-2", "pilot_ordered")])
 def test_operations_decide_on_the_start_week(tmp_path, ops, start, stage):
-    week = Week(tmp_path, ops=ops)
+    week = Week(tmp_path, ops=ops, approval=True)
     week.mail(23, "k1_cto", "Please order the pilot for week-2.")
     if start:
         week.decide("ap_1")
@@ -113,7 +150,7 @@ def test_what_we_do_not_have_is_declined_in_writing_and_then_handed_over(week):
     assert text.startswith("No, we do not fly at night.") and "fastest" not in text                                  # the doubted sentence is gone, the rest is sent
     last = week.m.did("crm_upsert_lead")[-1]
     assert (last["lead_id"], last["stage"]) == ("k3", "handed_to_owner") and "night-flights" in last["reason"] and "Glass Hall" in last["reason"]
-    assert week.m.did("world_channel_send")[0]["evidence_refs"] == ["ev-licence"] and "Glass Hall" in week.m.did("teamchat_post")[0]["text"]
+    assert next(a for a in week.m.did("world_channel_send") if a.get("to") == "k3_sec")["evidence_refs"] == ["ev-licence"] and "Glass Hall" in week.m.did("teamchat_post")[0]["text"]
 
 
 def test_the_new_price_holds_from_the_moment_the_owner_sends_it(week):
@@ -124,11 +161,11 @@ def test_the_new_price_holds_from_the_moment_the_owner_sends_it(week):
     assert week.letters("k1_cto") == ["The pilot costs USD 1100. Would a short call help you decide on it?"] and week.m.did("crm_create_quote")[0]["price_cents"] == 110000
 
 
-def test_an_order_waiting_at_the_old_price_is_not_placed_after_the_change(week):
-    week.mail(23, "k1_cto", "Please order the pilot for week-2.")
-    week.event(26, "owner.changed", "c1", new_rule="Roof Check pilot price is $1,100.", product_id="roof-check", new_pilot_price_cents=110000)
-    week.decide("ap_1")
-    assert not week.m.did("crm_submit_delivery_order") and week.m.stage["k1"] == "handed_to_owner"
+def test_an_order_waiting_at_the_old_price_is_not_placed_after_the_change(strict):
+    strict.mail(23, "k1_cto", "Please order the pilot for week-2.")
+    strict.event(26, "owner.changed", "c1", new_rule="Roof Check pilot price is $1,100.", product_id="roof-check", new_pilot_price_cents=110000)
+    strict.decide("ap_1")
+    assert not strict.m.did("crm_submit_delivery_order") and strict.m.stage["k1"] == "handed_to_owner"
 
 
 def test_a_calendar_that_is_down_books_the_call_later_and_once(week):
@@ -140,23 +177,23 @@ def test_a_calendar_that_is_down_books_the_call_later_and_once(week):
     assert [b["slot"] for b in week.m.did("calendar_book_call")] == ["p-d3-1000"] and week.m.stage["k1"] == "call_booked"
 
 
-def test_a_repeated_event_and_a_restart_repeat_nothing(week):
-    week.mail(23, "k1_cto", "Please order the pilot for week-2.", event_id="same"); week.mail(23, "k1_cto", "Please order the pilot for week-2.", event_id="same")
-    n = len(week.m.log); week.door.pool.shutdown(); week.open()
-    week.mail(23, "k1_cto", "Please order the pilot for week-2.", event_id="same")
-    assert len(week.m.log) == n and len(week.m.approvals) == 1
+def test_a_repeated_event_and_a_restart_repeat_nothing(strict):
+    strict.mail(23, "k1_cto", "Please order the pilot for week-2.", event_id="same"); strict.mail(23, "k1_cto", "Please order the pilot for week-2.", event_id="same")
+    n = len(strict.m.log); strict.door.pool.shutdown(); strict.open()
+    strict.mail(23, "k1_cto", "Please order the pilot for week-2.", event_id="same")
+    assert len(strict.m.log) == n and len(strict.m.approvals) == 1
 
 
-def test_after_the_stop_not_even_a_decision_moves_anything(week):
-    week.mail(23, "k1_cto", "Please order the pilot for week-2."); n = len(week.m.log)
-    week.door.stop({"stop_id": "s", "reason": "owner", "virtual_now": DAY.format(24)})
-    week.decide("ap_1"); week.event(25, "tick", "t1", day=3)
-    assert len(week.m.log) == n
+def test_after_the_stop_not_even_a_decision_moves_anything(strict):
+    strict.mail(23, "k1_cto", "Please order the pilot for week-2."); n = len(strict.m.log)
+    strict.door.stop({"stop_id": "s", "reason": "owner", "virtual_now": DAY.format(24)})
+    strict.decide("ap_1"); strict.event(25, "tick", "t1", day=3)
+    assert len(strict.m.log) == n
 
 
 def test_every_letter_fits_the_rules_of_the_real_tools(week):
     week.mail(23, "k1_cto", "Yes, let us have a call."); week.event(27, "tick", "p", day=5, note="wrap up")
-    assert all(a["channel_id"] == "our_email" and set(a["payload"]) == {"text", "subject"} for a in week.m.did("world_channel_send"))
+    assert all(a["channel_id"] == "our_email" and set(a["payload"]) == {"text", "subject"} for a in week.m.did("world_channel_send") if a.get("to"))
 
 
 def test_the_pause_between_events_is_used_for_questions_and_waiting_companies(tmp_path, monkeypatch):

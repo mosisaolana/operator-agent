@@ -7,7 +7,7 @@ instructions: |
   Write to one person about one product. One ask per message. Cite evidence ids for any claim. A follow-up must add something new and never repeat an earlier message.
 model: deepseek/deepseek-v4.1-flash-1214
 budget: {context_tokens: 3500, max_turns: 3, usd_per_day: 0.5}
-tools: [read_memory, draft_message, send_message, send_followup_approved_template]
+tools: [read_memory, draft_message, send_message, send_followup_approved_template, publish_post]
 context_recipe:
   sources:
     - {name: prospect_file, from: memory/prospect (this prospect only, superseded excluded), max_tokens: 1200, form: yaml}
