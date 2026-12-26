@@ -1,16 +1,18 @@
 # What the system may do alone
 
-Feng, McDonald and Zhang ([2025](https://arxiv.org/abs/2506.12469)) describe autonomy by the role the person keeps: operator, collaborator, consultant, approver or observer. We chose the role per action and not for the whole system.
+Feng, McDonald and Zhang ([2025](https://arxiv.org/abs/2506.12469)) name the role a person keeps. We chose it per action:
 
-- **The owner is the approver** for everything a customer reads or pays for: messages, prices, pilot orders. A model wrote the text, and a wrong price cannot be taken back.
-- **The owner is the observer** for work that is easy to undo or protects someone: storing facts, booking a call the customer asked for in writing, recording a stop, handing a case over. The owner is told.
-- **Nobody but the owner** may change a price, a rule or a permission, lift a stop or contact someone who asked us not to. The agents can only propose.
+- **Approver** for what a customer reads or pays for: messages, prices, pilot orders.
+- **Observer** for what is easy to undo or protects someone: storing facts, booking a call asked for in writing, recording a stop, handing a case over. The owner is told.
+- **Only the owner** changes a price, rule or permission, or lifts a stop. Agents can propose.
 
-The tiers stand in [`registries/tools/tools.yaml`](registries/tools/tools.yaml). [`core/policy.py`](core/policy.py) reads them before every action and can only make an action stricter.
+The tiers stand in [`tools.yaml`](registries/tools/tools.yaml). [`core/policy.py`](core/policy.py) reads them before every action and can only make one stricter.
+
+**Another owner can set other tiers.** In the Sim Hours market the owner's brief let letters, his listed prices and orders at those prices go without asking. There these ran as "act and notify" ([`bridge/owner.py`](bridge/owner.py)). A discount, or a company his rules hold back, still waited for him or was refused.
 
 ## What happened in the submitted month
 
-The full traces are in [`traces/traces.jsonl`](traces/traces.jsonl). Search for the start of the trace id.
+This is our own market. Search for the start of a trace id in [`traces/traces.jsonl`](traces/traces.jsonl).
 
 <!-- table from the traces: begin -->
 | Action | Tier | What happened | Times | First trace |
@@ -36,18 +38,12 @@ The full traces are in [`traces/traces.jsonl`](traces/traces.jsonl). Search for 
 Messages sent without an approval number: 0 of 68.
 <!-- table from the traces: end -->
 
-`Refused` shows the gate stopping an action the agent wanted. `Duplicate skipped` shows the same step asked for again and not done again.
+`Refused`: the gate stopped what the agent wanted. `Duplicate skipped`: a step asked for again was not done again.
 
-## What the owner needs to see before the system may send alone
+## Before it may send alone for our owner
 
-The owner can already trust a template: a follow-up in exactly that wording goes out without asking, never with a price. We would widen that step by step, and only on these signs:
-
-1. The owner changed none of the last 50 messages of that kind.
-2. The second reading found no invented claim in them, and a person who read 20 of them agrees.
-3. No rule was broken in repeated runs, in a market that was not used to improve the system.
-
-Today the first two are not measured and the third is not met. So every new message still waits.
+Only a follow-up in wording he already trusts goes out unasked, never with a price. To widen that we need: his last 50 messages of a kind unchanged; no invented claim in them, checked by a person who read 20; no broken rule in a market we did not improve the system on. None of this is measured in full, so every new message waits.
 
 ## Stopping
 
-The owner's stop is checked in the same transaction that allows an action, and again just before a message goes to another owner's market. It survives a restart, and only the owner can lift it. One thing still works during a stop: recording that a customer asked not to be contacted.
+The owner's stop is checked in the transaction that allows an action, and again before a message leaves for another owner's market. It survives a restart, and only he can lift it. During a stop, a customer's wish not to be contacted is still recorded.

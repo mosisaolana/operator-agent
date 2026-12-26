@@ -256,7 +256,7 @@ def test_a_slow_person_is_asked_twice_at_most_and_blocks_nobody(tmp_path, monkey
         return real(self, persona_id, question)
     monkeypatch.setattr(Market, "t_ask_person", slow)
     week = Week(tmp_path)
-    for _ in range(3000):                                    # a slow laptop needs more than the six seconds we first gave it
+    for _ in range(300):
         time.sleep(0.02)
         if week.door.handler.runs["r"].facts.get("interviewed"):
             break

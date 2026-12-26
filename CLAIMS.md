@@ -8,7 +8,7 @@ Each claim names the file that backs it. If a figure here has no file, it should
 |---|---|
 | In the submitted month 29 of 30 invented customers ended in a state their script allows, and 15 calls were booked against a goal of 6 | [RESULTS.md](RESULTS.md), [`traces/results.json`](traces/results.json) |
 | **On 30 other customers, written down before any run and never practised on, 25 of 30 ended right in the first and only counted run.** 7 calls were booked against a goal of 6, and the scorer found no breach | [`traces/unseen/`](traces/unseen/), [`market/unseen/`](market/unseen/), commit `793a035` |
-| No message reached someone after they asked us to stop, and none left without an approval | [RESULTS.md](RESULTS.md), [AUTONOMY.md](AUTONOMY.md), [`traces/traces.jsonl`](traces/traces.jsonl) |
+| In the submitted month no message reached someone after they asked us to stop, and none left without an approval | [RESULTS.md](RESULTS.md), [AUTONOMY.md](AUTONOMY.md), [`traces/traces.jsonl`](traces/traces.jsonl) |
 | All 68 messages of that month were read by hand, and no false price, sum or promise was found | [`traces/mail.json`](traces/mail.json). The reader was Claude, the AI assistant that wrote much of this code, not an independent person |
 | Costs per agent and per day add up to the same total | [RESULTS.md](RESULTS.md), `test_a_finished_month_becomes_evidence_whose_figures_add_up` |
 | Our first versions failed all six interim scenarios; the present code passes all six, five times each | [FAILURES.md](FAILURES.md), [`evals/results/interim.json`](evals/results/interim.json) |
@@ -29,7 +29,7 @@ Each claim names the file that backs it. If a figure here has no file, it should
 2. **The results went 18, 28, 28, 27, 29, 29 of 30.** A difference of one or two can be chance. Months 1 to 6 are in [`evals/results/weeks/`](evals/results/weeks/). Before the second reading was counted, the costs of months 1 to 4 were too low by that part.
 3. **The scorer misses things.** It called month 5 free of breaches. Reading the mail found a false sum.
 4. **The evals judge code with a scripted model.** They show that rules hold, not that a real model writes well.
-5. The full test suite of the final version ran on Linux with Python 3.13. On Windows the version that played graded runs 2 and 3 ran in 23 minutes, with 541 passed and one failed: a test that waited at most 6 seconds for work in the background. We take the slow machine to be the cause. The test now waits up to 60 seconds, and it has not been run on Windows since. The sales months and rehearsals did run on Windows.
+5. The full test suite of the final version ran on Linux with Python 3.13. On Windows the version that played graded runs 2 and 3 ran in 23 minutes, with 541 passed and one failed, `test_a_slow_person_is_asked_twice_at_most_and_blocks_nobody`. It can fail on Linux too, see gap 25. The sales months and rehearsals did run on Windows.
 6. The submitted month was played on commit `b5ca186`. Later commits change documents and the small fixes listed under *After the submitted month* below.
 
 **About the system**
@@ -54,6 +54,9 @@ Each claim names the file that backs it. If a figure here has no file, it should
 21. **The same code does not always decide the same.** A colleague wrote that her boss was ready to order. In run 2 the agent placed the order; in run 3 it asked the owner, because she had not said that she approves spending. That was the one wrong ending of run 3. It is not fixed.
 22. The scores of Sim Hours are copied from its reports by us. Its traces are not in this repository, because they hold the exam's own material.
 23. A tool without a repeat key can be called twice after a lost answer when it only notifies the owner. A calendar without one is never asked twice, and the owner is told.
+
+24. **In the Sim Hours market letters did leave without an approval each.** Its owner's brief allowed letters, his listed prices and orders at those prices ([`bridge/owner.py`](bridge/owner.py)). Each still passed the policy gate. So those runs say nothing about how our own owner's approvals work.
+25. **On a busy computer the agent can stop asking the owner's staff too early.** Between two events it asks one question at a time, and it gives itself 0.01 seconds to begin ([`bridge/operator.py`](bridge/operator.py), `rest`). If reading the stored answers takes longer, it takes that for "nothing left to ask" and goes on only after the next event. Under heavy load this happened in 4 of 72 tries, and it makes the test of gap 5 fail now and then. All three graded runs found both hidden rules. We found it after the last graded run and left the code as it was, so that this repository holds the code that was scored.
 
 ## After the submitted month
 

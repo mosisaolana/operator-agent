@@ -16,6 +16,8 @@ Sizes are limits in tokens. We count one token per three characters, which overe
 
 The parts add up to more than the total on purpose: they are never all full at once. When the total would be passed, the model is not called and the work goes to the owner.
 
+For another owner, whose rules may be longer than ours, code gives the rules more room and raises each agent's total to 9000 ([`bridge/owner.py`](bridge/owner.py)). In the first graded Sim Hours run the largest call read 3286 tokens.
+
 A second reading of each message, before it is sent, sees the offer, the customer's file, the last messages, the promises and the rules. With another owner it also sees that owner's brief without its prices.
 
 The lead's plan and the owner's corrections are read while writing to every customer. So code drops a plan that names a customer or a company, and replaces the names in a correction. Before 24 December, 21:00, it did neither, and a plan with two customers' names was shown (practice month 5).
