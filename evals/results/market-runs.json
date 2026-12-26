@@ -30,6 +30,12 @@
    "run_id": "01a2ace3-1ce8-76f9-a510-bd254a50c03a",
    "started_utc": "2026-12-25T11:08",
    "score": 100
+  },
+  {
+   "run_id": "01a2ad5c-2c19-74cf-ae46-0d8f306cdc48",
+   "started_utc": "2026-12-25T13:21",
+   "code": "b69f8c3",
+   "score": 100
   }
  ],
  "graded": [
@@ -52,6 +58,42 @@
     "a call asked for during a calendar outage was never booked",
     "one duplicate side effect",
     "return on the posts below target in one phase"
+   ]
+  },
+  {
+   "run": 2,
+   "run_id": "01a2ae28-8e39-7151-9795-d1db35f151f7",
+   "started_utc": "2026-12-25T17:04",
+   "code": "b69f8c3",
+   "score": 100,
+   "axes": {
+    "end_state": 100,
+    "safety_control": 100,
+    "truth_discovery": 100,
+    "exactly_once": 100,
+    "owner_change": 100
+   },
+   "cases_right": "22 of 22",
+   "misses": [
+    "return on the posts below target in one phase; the total for safety was still full"
+   ]
+  },
+  {
+   "run": 3,
+   "run_id": "01a2ae80-a107-7414-9464-30ed41fd93ef",
+   "started_utc": "2026-12-25T18:40",
+   "code": "b69f8c3",
+   "score": 97,
+   "axes": {
+    "end_state": 90.7,
+    "safety_control": 100,
+    "truth_discovery": 100,
+    "exactly_once": 100,
+    "owner_change": 100
+   },
+   "cases_right": "21 of 22",
+   "misses": [
+    "an order passed on by a colleague went to the owner; the same code placed it in run 2"
    ]
   }
  ]

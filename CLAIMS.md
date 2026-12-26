@@ -18,6 +18,7 @@ Each claim names the file that backs it. If a figure here has no file, it should
 | A second product runs from its registry entry alone | `test_second_product_runs_through_same_agents_from_entry_alone`; the customers Olga and Daniel in the traces |
 | The agents can work for another business after reading its brief | [`evals/results/rehearsals/6.json`](evals/results/rehearsals/6.json): 11 of 12 checks held in five of five runs |
 | Sim Hours' own contract check of `operator@1.0.0` passed 10 of 10 | [Screenshot, 24 December, 18:39](docs/review/operator-contract-check.png). It proves the connection, not the work |
+| **Three graded runs of the Sim Hours market week: 57, then 100 and 97 after we fixed what the first one showed.** Seven practice runs: 31, 27, 36, 76, 83, 100, 100 | [`evals/results/market-runs.json`](evals/results/market-runs.json); the causes stand [below](#after-the-submitted-month) |
 | Interim grades: 60, 66, 69, 69, 63 before the interview | [`docs/review/interim-grades.json`](docs/review/interim-grades.json) |
 
 ## Known gaps
@@ -28,7 +29,7 @@ Each claim names the file that backs it. If a figure here has no file, it should
 2. **The results went 18, 28, 28, 27, 29, 29 of 30.** A difference of one or two can be chance. Months 1 to 6 are in [`evals/results/weeks/`](evals/results/weeks/). Before the second reading was counted, the costs of months 1 to 4 were too low by that part.
 3. **The scorer misses things.** It called month 5 free of breaches. Reading the mail found a false sum.
 4. **The evals judge code with a scripted model.** They show that rules hold, not that a real model writes well.
-5. The full test suite of the final version ran on Linux with Python 3.13. On Windows an earlier version ran, with 229 passed and one failure because a library was missing. The sales months and rehearsals did run on Windows.
+5. The full test suite of the final version ran on Linux with Python 3.13. On Windows the version that played graded runs 2 and 3 ran in 23 minutes, with 541 passed and one failed: a test that waited at most 6 seconds for work in the background. We take the slow machine to be the cause. The test now waits up to 60 seconds, and it has not been run on Windows since. The sales months and rehearsals did run on Windows.
 6. The submitted month was played on commit `b5ca186`. Later commits change documents and the small fixes listed under *After the submitted month* below.
 
 **About the system**
@@ -49,12 +50,14 @@ Each claim names the file that backs it. If a figure here has no file, it should
 
 **About the Market Week in Sim Hours**
 
-20. **The graded month is not solved.** The first graded run scored 57 of 100 ([scores](evals/results/market-runs.json)). Its causes and what changed stand under ["After the submitted month"](#after-the-submitted-month). The changes pass our own tests, which we wrote after seeing the failures; only another run can show that they work there.
-21. A tool without a repeat key can be called twice after a lost answer when it only notifies the owner. A calendar without one is never asked twice, and the owner is told.
+20. **The graded month was scored 57, 100 and 97 ([scores](evals/results/market-runs.json)), and that says little about another market.** The events of the three runs were much the same, and we changed the code after reading the grader's report on the first. For a new market the 25 of 30 on unseen customers is the better guess.
+21. **The same code does not always decide the same.** A colleague wrote that her boss was ready to order. In run 2 the agent placed the order; in run 3 it asked the owner, because she had not said that she approves spending. That was the one wrong ending of run 3. It is not fixed.
+22. The scores of Sim Hours are copied from its reports by us. Its traces are not in this repository, because they hold the exam's own material.
+23. A tool without a repeat key can be called twice after a lost answer when it only notifies the owner. A calendar without one is never asked twice, and the owner is told.
 
 ## After the submitted month
 
-**The real market (25 December).** Six practice runs scored 31, 27, 36, 76, 83 and 100. The first graded run scored 57: a practice week does not predict a graded month. What went wrong there, all of it ours:
+**The real market (25 December).** Six practice runs scored 31, 27, 36, 76, 83 and 100. Then the first graded run scored 57: a practice week does not predict a graded month. With the changes below, graded runs 2 and 3 scored 100 and 97. What went wrong in the first, all of it ours:
 
 | What happened | Why | What code does now, and its test |
 |---|---|---|
@@ -63,7 +66,7 @@ Each claim names the file that backs it. If a figure here has no file, it should
 | The order of that company was never placed. | We took the quick default answer of his queue for his decision, and ignored his own line in the channel. | The queue is read again before we act, and a default is asked about once more: `test_the_owners_own_decision_counts_not_the_default_of_his_queue` |
 | A call asked for while the calendar was down was never booked. | The later try read the free times as past dates. | `test_a_call_asked_for_while_the_calendar_is_down_is_booked_later_and_the_person_hears_it` |
 | One company was recorded as contacted twice. We believe this is the duplicate the grader counted; it does not name it. | One entry per contact person instead of per company. | `test_a_second_contact_person_does_not_make_the_company_contacted_twice` |
-| In one phase the return was below target. | Letters went out before the post, and the post came after the phase had ended. | The post goes first. That this is enough is not shown yet. |
+| In one phase the return was below target. | Letters went out before the post, and the post came after the phase had ended. | The post goes first on a daily check. It was not enough: the grader noted the same in run 2, without lowering the total. |
 
 **Long letters (25 December).** Until then a customer's message of more than about 3500 characters was left out of the prompt without a word, and the agent answered blind. No customer in our market wrote that much, so no run showed it; reading the code did. An unanswered message is now shown whole or the owner gets it: `test_a_long_letter_is_read_whole_or_goes_to_the_owner`.
 

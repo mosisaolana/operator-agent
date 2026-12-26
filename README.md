@@ -6,6 +6,8 @@ Five AI agents that sell for an owner over weeks: they find who fits, write, ans
 
 **The submitted month:** 29 of 30 invented customers ended where their script allows, and 15 calls were booked against a goal of 6 ([RESULTS.md](RESULTS.md)). It is one run in our own market. On 30 other customers it had never met, the agent got 25 of 30 right ([what went wrong](CLAIMS.md#after-the-submitted-month)). What this does not show stands in [CLAIMS.md](CLAIMS.md).
 
+**The Sim Hours market week:** three graded runs scored 57, 100 and 97 ([scores](evals/results/market-runs.json)). We fixed what the first run showed before the second, so the later scores show that the fixes work there, not how the agent does in a new market.
+
 ## Start here
 
 | Question | Document |
@@ -26,6 +28,8 @@ py -m venv .venv
 python -m pip install -r requirements.txt
 python -m pytest -q
 ```
+
+The tests take about 3 minutes on a fast Linux machine with four workers (`-n 4`, needs `pytest-xdist`) and took 23 minutes on the owner's Windows laptop.
 
 A sales month without a key or any cost. Plain rules play the agents, so it tests the machinery and not the model:
 

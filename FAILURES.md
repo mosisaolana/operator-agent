@@ -56,8 +56,12 @@ Sim Hours scored these runs, not we ([scores](evals/results/market-runs.json)).
 | Runs | Score | What they showed |
 |---|---|---|
 | Practice 1 to 3 | 31, 27, 36 | We did not know the market's tools, pages and names. Two of the many causes: the stop of a customer was lost when the brief could not be read, and the owner's decisions were refused at our door. |
-| Practice 4 to 6 | 76, 83, 100 | Letters alone bring no return; orders at the listed price do not need the owner. |
+| Practice 4 to 7 | 76, 83, 100, 100 | Letters alone bring no return; orders at the listed price do not need the owner. |
 | Graded 1 | 57 | New for us: a rule change that held back one company, and a call asked for during a calendar outage. The causes stand in [CLAIMS.md](CLAIMS.md#after-the-submitted-month). |
+| Graded 2 | 100 | The three cases lost in run 1 ended right. Orders and calendar were both down for a while; each action was tried again and done once. |
+| Graded 3 | 97 | The same code. One order passed on by a colleague went to the owner instead of being placed. |
+
+Runs 2 and 3 are repeats of a month we had learned from, not a new exam.
 
 ## What these failures have in common
 
